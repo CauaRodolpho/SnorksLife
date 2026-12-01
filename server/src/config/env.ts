@@ -1,0 +1,36 @@
+import 'dotenv/config'
+import { z } from 'zod'
+
+const schema = z.object({
+  PORT: z.coerce.number().int().positive().default(3333),
+  CLIENT_URL: z.string().url().default('http://localhost:5173'),
+  DATABASE_URL: z.string().min(1),
+  JWT_SECRET: z.string().min(48, 'JWT_SECRET deve ter pelo menos 48 caracteres'),
+  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  TRUST_PROXY: z.coerce.number().int().min(0).max(2).default(0),
+  VAPID_PUBLIC_KEY: z.string().optional(),
+  VAPID_PRIVATE_KEY: z.string().optional(),
+  VAPID_SUBJECT: z.string().default('mailto:admin@example.com'),
+  PUSH_SYNC_INTERVAL_MS: z.coerce.number().int().min(60_000).default(300_000),
+  GEMINI_API_KEY: z.string().optional(),
+  GEMINI_MODEL: z.string().default('gemini-3.1-flash-lite'),
+})
+
+const parsed = schema.parse(process.env)
+if ((parsed.VAPID_PUBLIC_KEY && !parsed.VAPID_PRIVATE_KEY) || (!parsed.VAPID_PUBLIC_KEY && parsed.VAPID_PRIVATE_KEY)) {
+  throw new Error('VAPID_PUBLIC_KEY e VAPID_PRIVATE_KEY devem ser configuradas juntas.')
+}
+if (parsed.NODE_ENV === 'production') {
+  if (parsed.JWT_SECRET.includes('troque-por')) {
+    throw new Error('JWT_SECRET padrão não pode ser usado em produção.')
+  }
+  const clientUrl = new URL(parsed.CLIENT_URL)
+  if (clientUrl.protocol !== 'https:') {
+    throw new Error('CLIENT_URL deve usar HTTPS em produção.')
+  }
+  if (parsed.VAPID_SUBJECT.startsWith('mailto:admin@example.com')) {
+    console.warn('[security] VAPID_SUBJECT ainda usa o e-mail de exemplo.')
+  }
+}
+
+export const env = parsed

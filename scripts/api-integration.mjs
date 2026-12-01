@@ -1,0 +1,174 @@
+import assert from 'node:assert/strict'
+import { randomUUID, randomBytes } from 'node:crypto'
+import { once } from 'node:events'
+
+const database = process.env.INTEGRATION_DATABASE_URL
+if (!database) throw new Error('Defina INTEGRATION_DATABASE_URL para um PostgreSQL descartável local com nome terminado em _audit ou _test.')
+const target = new URL(database)
+if (!['localhost', '127.0.0.1'].includes(target.hostname) || !/\/(?:[a-z0-9_]+_audit|[a-z0-9_]+_test)$/.test(target.pathname)) {
+  throw new Error('Integração permitida somente em banco descartável local _audit ou _test.')
+}
+Object.assign(process.env, {
+  DATABASE_URL: database, NODE_ENV: 'test', CLIENT_URL: 'http://localhost:5173',
+  JWT_SECRET: randomBytes(48).toString('hex'), GEMINI_API_KEY: '', VAPID_PUBLIC_KEY: '', VAPID_PRIVATE_KEY: '',
+})
+const { app } = await import('../server/dist/app.js')
+const { prisma } = await import('../server/dist/config/prisma.js')
+const { executeProposal } = await import('../server/dist/services/assistant-actions.service.js')
+const { executeAutomationProposal } = await import('../server/dist/services/assistant-automation.service.js')
+const { processDueAutomations } = await import('../server/dist/services/automation.service.js')
+const server = app.listen(0, '127.0.0.1')
+await once(server, 'listening')
+const base = `http://127.0.0.1:${server.address().port}/api`
+const users = []
+let checks = 0
+async function check(name, action) { await action(); checks++; console.log(`OK ${name}`) }
+async function request(path, { cookie, method = 'GET', body, origin = 'http://localhost:5173' } = {}) {
+  const response = await fetch(base + path, { method, headers: { 'Content-Type': 'application/json', Origin: origin, ...(cookie ? { Cookie: cookie } : {}) }, body: body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout(15_000) })
+  const text = await response.text()
+  return { status: response.status, data: text && response.headers.get('content-type')?.includes('application/json') ? JSON.parse(text) : text, cookie: response.headers.get('set-cookie')?.split(';')[0], headers: response.headers }
+}
+const password = 'Audit-only-password-2026!'
+try {
+  await check('health e readiness', async () => {
+    assert.equal((await request('/health')).data.status, 'ok')
+    assert.equal((await request('/ready')).data.database, 'ok')
+  })
+  await check('rota privada sem sessão', async () => assert.equal((await request('/tasks')).status, 401))
+  const accounts = []
+  for (let i = 0; i < 2; i++) {
+    const email = `audit-${randomUUID()}@example.invalid`
+    const registered = await request('/auth/register', { method: 'POST', body: { name: 'Auditoria', email, password } })
+    assert.equal(registered.status, 201)
+    users.push(registered.data.user.id)
+    assert.match(registered.headers.get('set-cookie'), /HttpOnly/i)
+    assert.equal('sessionVersion' in registered.data.user, false)
+    accounts.push({ email, cookie: registered.cookie, id: registered.data.user.id })
+  }
+  const [a, b] = accounts
+  await check('cadastro e login de duas contas', async () => {
+    const login = await request('/auth/login', { method: 'POST', body: { email: a.email, password } })
+    assert.equal(login.status, 200)
+    assert.equal((await request('/auth/me', { cookie: login.cookie })).data.user.id, a.id)
+    assert.equal((await request('/auth/login', { method: 'POST', body: { email: a.email, password: 'wrong' } })).status, 401)
+  })
+  await check('onboarding persistido', async () => {
+    assert.equal((await request('/onboarding', { cookie: a.cookie, method: 'PUT', body: { areas: ['tasks'], goals: [], timezone: 'America/Sao_Paulo' } })).status, 200)
+    assert.equal((await request('/onboarding', { cookie: a.cookie })).data.onboarding.completed, true)
+  })
+  await check('origem não autorizada', async () => {
+    assert.equal((await request('/tasks', { cookie: a.cookie, method: 'POST', origin: 'https://evil.example', body: { title: 'blocked' } })).status, 403)
+  })
+  const now = new Date().toISOString()
+  const modules = [
+    { path: '/tasks', body: { title: 'Tarefa auditada', priority: 'medium', status: 'pending' } },
+    { path: '/goals', body: { title: 'Meta auditada', progress: 0, status: 'active' } },
+    { path: '/habits', body: { name: 'Hábito auditado', frequency: 'daily', targetPerWeek: 7 } },
+    { path: '/workouts', key: 'workout', list: 'workouts', body: { name: 'Treino auditado', performedAt: now, durationMinutes: 20, exercises: [{ name: 'Agachamento', sets: [{ reps: 10, weightKg: 20, completed: true }] }] } },
+    { path: '/nutrition/meals', key: 'meal', list: 'meals', body: { name: 'Refeição auditada', consumedAt: now, items: [{ name: 'Arroz', calories: 100, proteinGrams: 2, carbGrams: 22, fatGrams: 1 }] } },
+    { path: '/finance/transactions', key: 'transaction', list: 'transactions', body: { type: 'expense', amount: 12.34, description: '=1+1', occurredAt: now } },
+  ]
+  for (const module of modules) {
+    await check(`persistência, edição e isolamento ${module.path}`, async () => {
+      const created = await request(module.path, { cookie: a.cookie, method: 'POST', body: module.body })
+      assert.equal(created.status, 201)
+      const item = module.key ? created.data[module.key] : created.data
+      module.id = item.id
+      const listA = (await request(module.path, { cookie: a.cookie })).data
+      const listB = (await request(module.path, { cookie: b.cookie })).data
+      assert.ok((module.list ? listA[module.list] : listA).some(row => row.id === item.id))
+      assert.equal((module.list ? listB[module.list] : listB).length, 0)
+      assert.equal((await request(`${module.path}/${item.id}`, { cookie: b.cookie, method: 'PUT', body: module.body })).status, 404)
+      assert.equal((await request(`${module.path}/${item.id}`, { cookie: b.cookie, method: 'DELETE' })).status, 404)
+      assert.equal((await request(`${module.path}/${item.id}`, { cookie: a.cookie, method: 'PUT', body: module.body })).status, 200)
+    })
+  }
+  await check('calendário, água e resumos', async () => {
+    const event = await request('/calendar/events', { cookie: a.cookie, method: 'POST', body: { title: 'Evento auditado', startsAt: now } })
+    assert.equal(event.status, 201)
+    assert.equal((await request(`/calendar/events/${event.data.id}`, { cookie: b.cookie, method: 'DELETE' })).status, 404)
+    assert.equal((await request('/nutrition/water', { cookie: a.cookie, method: 'POST', body: { amountMl: 250, consumedAt: now } })).status, 201)
+    for (const path of ['/dashboard', '/analytics', '/finance/summary', '/workouts/summary', '/habits/summary', '/nutrition/summary', '/tasks/summary', '/goals/summary', '/calendar/summary', '/insights', '/notifications', '/account/settings']) {
+      assert.equal((await request(path, { cookie: a.cookie })).status, 200, path)
+    }
+  })
+  await check('vínculos entre registros do mesmo usuário', async () => {
+    const body = { sourceType: 'task', sourceId: modules[0].id, targetType: 'goal', targetId: modules[1].id }
+    assert.equal((await request('/integrations', { cookie: b.cookie, method: 'POST', body })).status, 404)
+    assert.equal((await request('/integrations', { cookie: a.cookie, method: 'POST', body })).status, 201)
+    await request(`/tasks/${modules[0].id}/status`, { cookie: a.cookie, method: 'PATCH', body: { status: 'completed' } })
+    const graph = await request('/integrations', { cookie: a.cookie })
+    assert.equal(graph.data.links[0].source.title, 'Tarefa auditada')
+  })
+  await check('assistente determinístico sem Gemini', async () => {
+    const reply = await request('/assistant/ask', { cookie: a.cookie, method: 'POST', body: { question: 'Qual é meu saldo?' } })
+    assert.equal(reply.status, 200)
+    assert.equal(reply.data.source, 'deterministic')
+    assert.ok((await request('/assistant/history', { cookie: a.cookie })).data.messages.length >= 2)
+  })
+  await check('confirmação concorrente executa uma única tarefa', async () => {
+    const title = `Atomic-${randomUUID()}`
+    const proposal = await prisma.assistantActionProposal.create({ data: { userId: a.id, actionType: 'create_task', payloadJson: JSON.stringify({ title }), expiresAt: new Date(Date.now() + 60_000) } })
+    const results = await Promise.allSettled([executeProposal(a.id, proposal.id), executeProposal(a.id, proposal.id)])
+    assert.equal(results.filter(result => result.status === 'fulfilled').length, 1)
+    assert.equal(await prisma.task.count({ where: { userId: a.id, title } }), 1)
+  })
+  await check('confirmação concorrente executa uma única automação', async () => {
+    const name = `Atomic-${randomUUID()}`
+    const automation = { name, actionType: 'create_task', frequency: 'daily', hour: 8, timezone: 'America/Sao_Paulo', payload: { title: name } }
+    const proposal = await prisma.assistantActionProposal.create({ data: { userId: a.id, actionType: 'create_automation', payloadJson: JSON.stringify({ automation }), expiresAt: new Date(Date.now() + 60_000) } })
+    const results = await Promise.allSettled([executeAutomationProposal(a.id, proposal.id), executeAutomationProposal(a.id, proposal.id)])
+    assert.equal(results.filter(result => result.status === 'fulfilled').length, 1)
+    assert.equal(await prisma.automation.count({ where: { userId: a.id, name } }), 1)
+  })
+  await check('ação composta inválida reverte todos os efeitos', async () => {
+    const title = `Rollback-${randomUUID()}`
+    const proposal = await prisma.assistantActionProposal.create({ data: { userId: a.id, actionType: 'composite', payloadJson: JSON.stringify({ version: 2, actions: [{ actionType: 'create_task', payload: { title } }, { actionType: 'create_task', payload: { title: '' } }] }), expiresAt: new Date(Date.now() + 60_000) } })
+    await assert.rejects(executeProposal(a.id, proposal.id))
+    assert.equal(await prisma.task.count({ where: { userId: a.id, title } }), 0)
+    assert.equal((await prisma.assistantActionProposal.findUnique({ where: { id: proposal.id } })).status, 'pending')
+  })
+  await check('exportação sem credenciais e CSV sem fórmula executável', async () => {
+    const exported = await request('/privacy/export', { cookie: a.cookie })
+    assert.equal(exported.status, 200)
+    assert.equal(JSON.stringify(exported.data).includes('passwordHash'), false)
+    const csv = await request('/privacy/export?format=csv&module=finance', { cookie: a.cookie })
+    assert.ok(csv.data.includes("'=1+1"))
+  })
+  await check('automação atrasada recupera uma única execução do dia', async () => {
+    const title = `Recovery-${randomUUID()}`
+    const automation = await prisma.automation.create({ data: { userId: a.id, name: title, actionType: 'create_task', payloadJson: JSON.stringify({ title }), frequency: 'daily', hour: 0, minute: 0, timezone: 'UTC' } })
+    const now = new Date()
+    await Promise.all([processDueAutomations(now), processDueAutomations(now)])
+    assert.equal(await prisma.task.count({ where: { userId: a.id, title } }), 1)
+    assert.ok((await prisma.automation.findUnique({ where: { id: automation.id } })).lastRunKey)
+  })
+  await check('falha de automação permite nova tentativa sem efeito parcial', async () => {
+    const title = `Retry-${randomUUID()}`
+    const automation = await prisma.automation.create({ data: { userId: a.id, name: title, actionType: 'create_task', payloadJson: '{}', frequency: 'daily', hour: 0, minute: 0, timezone: 'UTC' } })
+    await processDueAutomations()
+    assert.equal((await prisma.automation.findUnique({ where: { id: automation.id } })).lastRunKey, null)
+    await prisma.automation.update({ where: { id: automation.id }, data: { payloadJson: JSON.stringify({ title }) } })
+    await processDueAutomations()
+    assert.equal(await prisma.task.count({ where: { userId: a.id, title } }), 1)
+  })
+  for (const module of modules) {
+    await check(`exclusão ${module.path}`, async () => assert.equal((await request(`${module.path}/${module.id}`, { cookie: a.cookie, method: 'DELETE' })).status, 204))
+  }
+  await check('troca de senha revoga sessão anterior e renova a atual', async () => {
+    const changed = await request('/account/password', { cookie: a.cookie, method: 'PUT', body: { currentPassword: password, newPassword: password + '2' } })
+    assert.equal(changed.status, 204)
+    assert.equal((await request('/auth/me', { cookie: a.cookie })).status, 401)
+    assert.equal((await request('/auth/me', { cookie: changed.cookie })).status, 200)
+  })
+  await check('exclusão de conta exige senha e remove dados vinculados', async () => {
+    assert.equal((await request('/privacy/account', { cookie: b.cookie, method: 'DELETE', body: { password: 'wrong', confirmation: 'EXCLUIR' } })).status, 400)
+    assert.equal((await request('/privacy/account', { cookie: b.cookie, method: 'DELETE', body: { password, confirmation: 'EXCLUIR' } })).status, 204)
+    assert.equal((await request('/auth/me', { cookie: b.cookie })).status, 401)
+  })
+  console.log(`Integração OK: ${checks} verificações reais com PostgreSQL descartável.`)
+} finally {
+  await prisma.user.deleteMany({ where: { id: { in: users } } })
+  await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()))
+  await prisma.$disconnect()
+}
