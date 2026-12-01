@@ -1,0 +1,101 @@
+import { useEffect, useMemo, useState } from 'react'
+import { CalendarDays, Dumbbell, Gauge, Pencil, Plus, Search, Timer, Trash2 } from 'lucide-react'
+import { Button } from '@/components/ui/Button'
+import { Card } from '@/components/ui/Card'
+import { EmptyState } from '@/components/feedback/EmptyState'
+import { ErrorState } from '@/components/feedback/ErrorState'
+import { LoadingState } from '@/components/feedback/LoadingState'
+import { WorkoutFormModal } from '@/features/workouts/WorkoutFormModal'
+import { createWorkout, deleteWorkout, getWorkoutSummary, listWorkouts, updateWorkout } from '@/features/workouts/workout.service'
+import type { Workout, WorkoutInput, WorkoutSummary } from '@/features/workouts/workout.types'
+
+const fullDate = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' })
+const emptySummary: WorkoutSummary = { workoutCount: 0, durationMinutes: 0, exerciseCount: 0, setCount: 0, volumeKg: 0, weekly: [] }
+
+export function WorkoutsPage() {
+  const [workouts, setWorkouts] = useState<Workout[]>([])
+  const [summary, setSummary] = useState<WorkoutSummary>(emptySummary)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [search, setSearch] = useState('')
+  const [modalOpen, setModalOpen] = useState(false)
+  const [editing, setEditing] = useState<Workout | null>(null)
+  const [deletingId, setDeletingId] = useState<string | null>(null)
+
+  async function load() {
+    try {
+      setError(''); setLoading(true)
+      const [workoutData, summaryData] = await Promise.all([listWorkouts(), getWorkoutSummary()])
+      setWorkouts(workoutData); setSummary(summaryData)
+    } catch (e) { setError(e instanceof Error ? e.message : 'Não foi possível carregar os treinos.') } finally { setLoading(false) }
+  }
+
+  useEffect(() => { void load() }, [])
+
+  const visible = useMemo(() => {
+    const query = search.trim().toLowerCase()
+    if (!query) return workouts
+    return workouts.filter((w) => w.name.toLowerCase().includes(query) || w.exercises.some((e) => e.name.toLowerCase().includes(query)))
+  }, [workouts, search])
+
+  const chartMax = Math.max(1, ...summary.weekly.map((item) => item.workouts))
+
+  async function save(input: WorkoutInput) {
+    if (editing) await updateWorkout(editing.id, input)
+    else await createWorkout(input)
+    await load()
+  }
+
+  async function remove(workout: Workout) {
+    if (!window.confirm(`Excluir o treino “${workout.name}”?`)) return
+    try { setDeletingId(workout.id); await deleteWorkout(workout.id); await load() } catch (e) { setError(e instanceof Error ? e.message : 'Não foi possível excluir o treino.') } finally { setDeletingId(null) }
+  }
+
+  if (loading) return <LoadingState label="Carregando seus treinos..." />
+  if (error && workouts.length === 0) return <ErrorState title="Não foi possível carregar os treinos" description={error} onRetry={() => void load()} />
+
+  return <div className="space-y-6">
+    <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div><p className="text-xs font-bold tracking-[0.18em] text-app-primary">ATIVIDADE FÍSICA</p><h1 className="mt-2 text-3xl font-bold tracking-tight">Treinos</h1><p className="mt-2 max-w-2xl text-sm text-app-muted">Registre o que realmente foi feito e acompanhe volume, duração e consistência.</p></div>
+      <Button onClick={() => { setEditing(null); setModalOpen(true) }}><Plus size={17}/>Novo treino</Button>
+    </div>
+
+    {error ? <div className="rounded-xl bg-app-danger/10 px-4 py-3 text-sm text-app-danger">{error}</div> : null}
+
+    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <Metric label="Treinos" value={summary.workoutCount.toString()} icon={Dumbbell}/>
+      <Metric label="Tempo total" value={`${summary.durationMinutes} min`} icon={Timer}/>
+      <Metric label="Exercícios" value={summary.exerciseCount.toString()} icon={Gauge}/>
+      <Metric label="Volume total" value={`${summary.volumeKg.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} kg`} icon={Dumbbell}/>
+    </div>
+
+    <div className="grid gap-4 xl:grid-cols-[1.5fr_1fr]">
+      <Card className="p-5 sm:p-6">
+        <div><h2 className="font-semibold">Consistência nas últimas 6 semanas</h2><p className="mt-1 text-xs text-app-muted">Quantidade real de treinos por semana.</p></div>
+        <div className="mt-6 grid min-h-44 grid-cols-6 items-end gap-3">
+          {summary.weekly.map((item) => <div key={item.week} className="flex h-40 flex-col justify-end gap-2"><div className="flex flex-1 items-end justify-center"><div title={`${item.workouts} treino(s)`} className="w-6 rounded-t-lg bg-app-primary" style={{ height: `${Math.max(item.workouts > 0 ? 8 : 0, (item.workouts / chartMax) * 100)}%` }}/></div><span className="text-center text-[10px] text-app-muted">{new Date(`${item.week}T12:00:00`).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}</span></div>)}
+        </div>
+      </Card>
+      <Card className="p-5 sm:p-6"><p className="text-sm font-medium text-app-muted">Resumo acumulado</p><div className="mt-5 space-y-4 text-sm"><Row label="Séries registradas" value={summary.setCount.toString()}/><Row label="Exercícios executados" value={summary.exerciseCount.toString()}/><Row label="Minutos treinados" value={summary.durationMinutes.toString()}/><Row label="Volume movimentado" value={`${summary.volumeKg.toLocaleString('pt-BR',{maximumFractionDigits:1})} kg`}/></div></Card>
+    </div>
+
+    <Card>
+      <div className="flex flex-col gap-3 border-b border-app-border p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5"><div><h2 className="font-semibold">Histórico de treinos</h2><p className="mt-1 text-xs text-app-muted">Treinos salvos na sua conta.</p></div><label className="flex items-center gap-2 rounded-xl border border-app-border bg-surface px-3 py-2 text-sm"><Search size={15} className="text-app-muted"/><input value={search} onChange={(e)=>setSearch(e.target.value)} placeholder="Buscar treino ou exercício..." className="min-w-0 bg-transparent outline-none placeholder:text-app-muted"/></label></div>
+      {workouts.length === 0 ? <EmptyState icon={Dumbbell} title="Nenhum treino registrado" description="Crie seu primeiro treino e registre exercícios, séries, repetições, carga e duração." actionLabel="Criar primeiro treino" onAction={() => { setEditing(null); setModalOpen(true) }}/>
+      : visible.length === 0 ? <div className="p-8 text-center text-sm text-app-muted">Nenhum treino encontrado.</div>
+      : <div className="divide-y divide-app-border">{visible.map((workout) => {
+          const sets = workout.exercises.reduce((total, exercise) => total + exercise.sets.length, 0)
+          const volume = workout.exercises.reduce((total, exercise) => total + exercise.sets.reduce((sum,set)=>sum+(set.weightKg??0)*(set.reps??0),0),0)
+          return <div key={workout.id} className="p-4 sm:p-5">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between"><div><div className="flex items-center gap-2"><h3 className="font-semibold">{workout.name}</h3><span className="rounded-lg bg-app-primary-soft px-2 py-1 text-[10px] font-bold text-app-primary">{workout.exercises.length} EXERCÍCIOS</span></div><p className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-app-muted"><span className="flex items-center gap-1"><CalendarDays size={13}/>{fullDate.format(new Date(workout.performedAt))}</span><span>{workout.durationMinutes ?? 0} min</span><span>{sets} séries</span><span>{volume.toLocaleString('pt-BR',{maximumFractionDigits:1})} kg volume</span></p></div><div className="flex gap-1"><Button variant="ghost" className="size-9 p-0" onClick={()=>{setEditing(workout);setModalOpen(true)}}><Pencil size={15}/></Button><Button variant="ghost" className="size-9 p-0 text-app-danger" disabled={deletingId===workout.id} onClick={()=>void remove(workout)}><Trash2 size={15}/></Button></div></div>
+            <div className="mt-4 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">{workout.exercises.map((exercise)=><div key={exercise.id ?? exercise.name} className="rounded-xl bg-surface-muted p-3"><p className="text-sm font-semibold">{exercise.name}</p><p className="mt-1 text-xs text-app-muted">{exercise.sets.map((s)=>`${s.reps ?? 0} reps${s.weightKg != null ? ` × ${s.weightKg}kg` : ''}`).join(' • ')}</p></div>)}</div>
+          </div>
+        })}</div>}
+    </Card>
+
+    <WorkoutFormModal open={modalOpen} workout={editing} onClose={()=>{setModalOpen(false);setEditing(null)}} onSubmit={save}/>
+  </div>
+}
+
+function Metric({label,value,icon:Icon}:{label:string;value:string;icon:typeof Dumbbell}) { return <Card className="p-5"><div className="flex items-start justify-between"><div><p className="text-sm text-app-muted">{label}</p><p className="mt-2 text-xl font-bold tracking-tight">{value}</p></div><div className="grid size-10 place-items-center rounded-xl bg-app-primary-soft text-app-primary"><Icon size={18}/></div></div></Card> }
+function Row({label,value}:{label:string;value:string}) { return <div className="flex justify-between border-b border-app-border pb-3 last:border-0 last:pb-0"><span className="text-app-muted">{label}</span><strong>{value}</strong></div> }

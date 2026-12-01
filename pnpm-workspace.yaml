@@ -1,0 +1,14 @@
+packages:
+  - '.'
+  - 'server'
+
+overrides:
+  effect: '3.22.1'
+  tinypool: '2.1.2'
+
+allowBuilds:
+  '@google/genai': true
+  '@prisma/engines': true
+  esbuild: true
+  prisma: true
+  protobufjs: true

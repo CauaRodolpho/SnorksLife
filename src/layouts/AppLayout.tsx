@@ -1,0 +1,24 @@
+import { Outlet } from 'react-router'
+import { Header } from '@/components/layout/Header'
+import { MobileNavigation } from '@/components/layout/MobileNavigation'
+import { Sidebar } from '@/components/layout/Sidebar'
+import { CommandPalette } from '@/components/search/CommandPalette'
+import { ConnectivityBanner } from '@/components/layout/ConnectivityBanner'
+
+export function AppLayout() {
+  return (
+    <div className="min-h-screen bg-app-bg text-app-text">
+      <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-xl focus:bg-surface focus:p-4">Ir para o conteúdo</a>
+      <Sidebar />
+      <div className="lg:pl-64">
+        <Header />
+        <ConnectivityBanner />
+        <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-[1600px] px-3 pb-32 pt-4 sm:px-6 sm:pt-6 lg:px-8 lg:pb-10 lg:pt-8">
+          <Outlet />
+        </main>
+      </div>
+      <MobileNavigation />
+      <CommandPalette />
+    </div>
+  )
+}
