@@ -14,7 +14,7 @@ Data: 01/12/2026. Base: fase 35 existente. Nenhum deploy externo foi executado.
 | 6 — IA e automações | Caminhos locais validados; provedores pendentes | Local-first, timeout, rate limit, histórico recente, rotinas transacionais, recuperação no mesmo dia e retry. Gemini real e push exigem configuração do proprietário |
 | 7 — Mobile/PWA | Melhorias implementadas; validação parcial | Sete modais compartilham foco/Escape; navegador validou tarefas em 320/375/1440 px, tema claro/escuro e retorno do foco. Instalação Android, atualização com múltiplas abas e offline em dispositivo não aprovados |
 | 8 — Documentação/deploy | Preparada; imagem Docker pendente | README/segurança/deployment atualizados; Vercel e Render preparados; Compose config aprovado. Build da imagem encontrou EAI_AGAIN no DNS do Docker ao acessar npm |
-| 9 — Demonstração pública | Pendente | Necessários repositório, contas de hospedagem, PostgreSQL real, variáveis do proprietário e validação HTTPS. Nenhuma URL pública disponível |
+| 9 — Demonstração pública | Pendente | Repositório CauaRodolpho/Lifetracker definido; PR rascunho #1 aberto. Pendentes contas de hospedagem, PostgreSQL gratuito real, variáveis e validação HTTPS. Nenhuma URL pública disponível |
 
 ## Verificações finais executadas
 
@@ -61,3 +61,7 @@ A suíte de integração cria somente contas temporárias e remove somente os ID
 Uma tentativa de edição em lote de logs falhou e esvaziou arquivos de serviços durante o trabalho. Eles foram restaurados do ZIP original e as correções desta sessão reaplicadas; typechecks, builds e testes completos passaram depois da recuperação. Nenhuma migration ou dado original foi alterado.
 
 A entrega no GitHub usa uma branch separada de revisão; a main não é atualizada automaticamente. Nenhum deploy externo foi feito. Variáveis privadas foram criadas somente nos arquivos locais ignorados; seus valores não aparecem neste relatório.
+
+## Entrega GitHub
+
+PR rascunho: https://github.com/CauaRodolpho/Lifetracker/pull/1. Branch: codex/lifetracker-v1-audit. Main preservada. Banco proposto: Neon Free; nenhum recurso pago foi criado.
