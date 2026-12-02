@@ -7,7 +7,7 @@ interface BeforeInstallPromptEvent extends Event {
 
 export function useInstallPrompt() {
   const [promptEvent, setPromptEvent] = useState<BeforeInstallPromptEvent | null>(null)
-  const [installed, setInstalled] = useState(false)
+  const [installed, setInstalled] = useState(() => window.matchMedia('(display-mode: standalone)').matches || Boolean((navigator as Navigator & { standalone?: boolean }).standalone))
 
   useEffect(() => {
     const beforeInstall = (event: Event) => {
@@ -30,9 +30,9 @@ export function useInstallPrompt() {
     if (!promptEvent) return false
     await promptEvent.prompt()
     const choice = await promptEvent.userChoice
-    if (choice.outcome === 'accepted') setPromptEvent(null)
+    setPromptEvent(null)
     return choice.outcome === 'accepted'
   }
 
-  return { canInstall: Boolean(promptEvent) && !installed, install }
+  return { canInstall: Boolean(promptEvent) && !installed, installed, install }
 }

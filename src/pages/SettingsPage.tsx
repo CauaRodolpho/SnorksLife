@@ -6,6 +6,7 @@ import { getSettings, updateSettings } from '@/features/account/account.service'
 import type { UserSettings } from '@/features/account/account.types'
 import { useThemeStore } from '@/store/theme.store'
 import { disablePush, enablePush, getPushStatus, sendTestPush } from '@/features/push/push.service'
+import { useInstallPrompt } from '@/features/pwa/use-install-prompt'
 
 const defaults: UserSettings = { theme: 'system', language: 'pt-BR', timezone: 'America/Sao_Paulo', notifications: true, habitReminders: true, taskReminders: true, goalReminders: true, nutritionReminders: false, workoutReminders: false, weeklySummary: true }
 
@@ -14,6 +15,7 @@ function Toggle({ checked, onChange, label, description, icon: Icon }: { checked
 }
 
 export function SettingsPage() {
+  const { canInstall, installed, install } = useInstallPrompt()
   const [settings, setSettings] = useState<UserSettings>(defaults)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
@@ -51,6 +53,15 @@ export function SettingsPage() {
   return <div className="mx-auto grid max-w-5xl gap-6">
     <div><p className="text-sm font-semibold text-app-primary">Personalização</p><h1 className="mt-1 text-2xl font-bold text-app-text sm:text-3xl">Configurações</h1><p className="mt-2 text-sm text-app-muted">Suas preferências ficam vinculadas à conta e persistidas no banco.</p></div>
     {(message||error)&&<div className={`rounded-xl border px-4 py-3 text-sm ${error?'border-app-danger/30 bg-app-danger/10 text-app-danger':'border-app-success/30 bg-app-success/10 text-app-success'}`}>{error||message}</div>}
+    <Card>
+      <div className="p-5">
+        <h2 className="font-bold text-app-text">Instalar LifeTracker</h2>
+        {installed ? <p className="mt-2 text-sm text-app-muted">Você está usando o LifeTracker no modo aplicativo.</p> : <>
+          <p className="mt-2 text-sm text-app-muted">Adicione à tela inicial para abrir em uma janela própria. O acesso aos seus dados precisa de internet.</p>
+          {canInstall ? <Button className="mt-4" onClick={() => void install().catch(() => setError('Não foi possível abrir a instalação. Use o menu do navegador.'))}>Instalar aplicativo</Button> : <div className="mt-3 space-y-2 text-sm text-app-muted"><p><strong>Android / Chrome:</strong> abra o menu ⋮ e escolha “Instalar aplicativo” ou “Adicionar à tela inicial”.</p><p><strong>iPhone / Safari:</strong> toque em Compartilhar → Adicionar à Tela de Início → Adicionar.</p><p><strong>Computador:</strong> procure o ícone de instalação na barra de endereço do Chrome ou Edge. Se estiver em um navegador integrado, abra o site no navegador do dispositivo.</p></div>}
+        </>}
+      </div>
+    </Card>
     <Card>
       <div className="border-b border-app-border p-5"><div className="flex items-center gap-2"><MoonStar size={19} className="text-app-primary"/><h2 className="font-bold text-app-text">Aparência e região</h2></div></div>
       <div className="grid gap-4 p-5 sm:grid-cols-3">
