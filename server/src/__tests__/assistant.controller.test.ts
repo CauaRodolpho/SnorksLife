@@ -20,6 +20,21 @@ beforeEach(() => {
   mocks.action.mockResolvedValue({ id: 'proposal' })
 })
 describe('assistant local-first', () => {
+  it.each(['Como criar um hábito?', 'Onde registrar água?', 'Como começar no LifeTracker?', 'Qual a diferença entre tarefas e metas?'])('explica o app sem propor alterações: %s', async question => {
+    const res = { json: vi.fn() } as unknown as Response
+    await askAssistant({ userId: 'user', body: { question } } as unknown as Request, res)
+    expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ intent: 'app.help', source: 'deterministic', evidence: expect.arrayContaining([expect.objectContaining({ path: expect.any(String) })]) }))
+    expect(mocks.action).not.toHaveBeenCalled()
+    expect(mocks.automation).not.toHaveBeenCalled()
+    expect(mocks.tools).not.toHaveBeenCalled()
+    expect(mocks.interpret).not.toHaveBeenCalled()
+  })
+  it('pergunta sobre a semana continua consultando os dados', async () => {
+    const res = { json: vi.fn() } as unknown as Response
+    await askAssistant({ userId: 'user', body: { question: 'Como foi minha semana no geral?' } } as unknown as Request, res)
+    expect(mocks.answer).toHaveBeenCalledOnce()
+    expect(res.json).not.toHaveBeenCalledWith(expect.objectContaining({ intent: 'app.help' }))
+  })
   it('responde consulta conhecida sem chamar detectores ou Gemini', async () => {
     const res = { json: vi.fn() } as unknown as Response
     await askAssistant({ userId: 'user', body: { question: 'Qual é meu saldo?' } } as unknown as Request, res)

@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import { useEffect, useState } from 'react'
 import { Bell, BellRing, Dumbbell, Flag, Languages, ListChecks, MoonStar, Salad, Save, Sparkles } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
@@ -61,6 +62,7 @@ export function SettingsPage() {
   return <div className="mx-auto grid max-w-5xl gap-6">
     <div><p className="text-sm font-semibold text-app-primary">Personalização</p><h1 className="mt-1 text-2xl font-bold text-app-text sm:text-3xl">Configurações</h1><p className="mt-2 text-sm text-app-muted">Suas preferências ficam vinculadas à conta e persistidas no banco.</p></div>
     {(message||error)&&<div className={`rounded-xl border px-4 py-3 text-sm ${error?'border-app-danger/30 bg-app-danger/10 text-app-danger':'border-app-success/30 bg-app-success/10 text-app-success'}`}>{error||message}</div>}
+    <Card className="p-5"><h2 className="font-bold text-app-text">Precisa de ajuda para começar?</h2><p className="mt-2 text-sm text-app-muted">Conheça as áreas e experimente sugestões que você pode editar antes de salvar.</p><Link to="/guide" className="mt-3 inline-flex min-h-11 items-center rounded-xl bg-app-primary px-4 text-sm font-semibold text-white">Conhecer o app</Link></Card>
     <Card>
       <div className="p-5">
         <h2 className="font-bold text-app-text">Instalar LifeTracker</h2>
@@ -80,7 +82,7 @@ export function SettingsPage() {
       </div>
     </Card>
     <Card>
-      <div className="border-b border-app-border p-5"><div className="flex items-center gap-2"><Bell size={19} className="text-app-primary"/><h2 className="font-bold text-app-text">Notificações</h2></div><p className="mt-1 text-sm text-app-muted">Escolha quais dados podem gerar alertas na central de notificações do LifeTracker.</p></div>
+      <div className="border-b border-app-border p-5"><div className="flex items-center gap-2"><Bell size={19} className="text-app-primary"/><h2 className="font-bold text-app-text">Notificações</h2></div><p className="mt-1 text-sm text-app-muted">Estas opções controlam apenas os lembretes. Desativá-las não esconde módulos nem apaga seus dados.</p></div>
       <div className="grid gap-3 p-5 sm:grid-cols-2">
         <Toggle checked={settings.notifications} onChange={(v)=>patch('notifications',v)} label="Notificações gerais" description="Chave principal para todos os avisos." icon={Bell}/>
         <Toggle checked={settings.weeklySummary} onChange={(v)=>patch('weeklySummary',v)} label="Resumo semanal" description="Resumo da evolução da semana." icon={Sparkles}/>

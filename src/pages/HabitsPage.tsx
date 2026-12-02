@@ -1,3 +1,5 @@
+import { useSuggestionLaunch } from '@/features/getting-started/use-suggestion-launch'
+import { habitSuggestions } from '@/features/getting-started/suggestions'
 import { useEffect, useMemo, useState } from 'react'
 import { Check, Flame, Pencil, Plus, Repeat2, Search, Target, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
@@ -22,6 +24,8 @@ export function HabitsPage() {
   const [modalOpen,setModalOpen]=useState(false)
   const [busyId,setBusyId]=useState<string|null>(null)
 
+
+ const { initialDraft, clearSuggestion } = useSuggestionLaunch(habitSuggestions, setModalOpen, setEditing)
   async function load(){try{setLoading(true);setError('');const [h,s]=await Promise.all([listHabits(),getHabitSummary()]);setHabits(h);setSummary(s)}catch(e){setError(e instanceof Error?e.message:'Não foi possível carregar seus hábitos.')}finally{setLoading(false)}}
   useEffect(()=>{void load()},[])
   const filtered=useMemo(()=>{const q=search.trim().toLowerCase();return q?habits.filter(h=>h.name.toLowerCase().includes(q)||(h.description??'').toLowerCase().includes(q)):habits},[habits,search])
@@ -49,6 +53,6 @@ export function HabitsPage() {
     <Card className="mt-6"><div className="flex flex-col gap-3 border-b border-app-border p-5 sm:flex-row sm:items-center sm:justify-between"><div><h2 className="font-semibold">Seus hábitos</h2><p className="mt-1 text-xs text-app-muted">{habits.length} hábito(s) criado(s).</p></div><div className="relative w-full sm:w-72"><Search className="absolute left-3 top-1/2 -translate-y-1/2 text-app-muted" size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Buscar hábito" className="w-full rounded-xl border border-app-border bg-surface py-2.5 pl-9 pr-3 text-sm outline-none focus:border-app-primary"/></div></div>
       {habits.length===0?<EmptyState icon={Repeat2} title="Nenhum hábito criado" description="Crie seu primeiro hábito. Todas as métricas continuarão zeradas até você começar a registrar conclusões." actionLabel="Criar primeiro hábito" onAction={()=>{setEditing(null);setModalOpen(true)}}/>:<div className="divide-y divide-app-border">{filtered.map(habit=><div key={habit.id} className="p-5"><div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between"><div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><h3 className="font-semibold">{habit.name}</h3>{!habit.isActive?<span className="rounded-full bg-surface-muted px-2 py-1 text-[10px] font-semibold uppercase text-app-muted">Inativo</span>:null}<span className="rounded-full bg-surface-muted px-2 py-1 text-xs text-app-muted">{frequencyLabel(habit)}</span></div>{habit.description?<p className="mt-1 text-sm text-app-muted">{habit.description}</p>:null}<div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-xs text-app-muted"><span><strong className="text-app-text">{habit.currentStreak}</strong> {habit.frequency==='weekly'?'semana(s)':'dia(s)'} de sequência</span><span><strong className="text-app-text">{habit.consistency30d}%</strong> consistência em 30 dias</span>{habit.frequency==='weekly'?<span><strong className="text-app-text">{habit.thisWeekCount}/{habit.targetPerWeek}</strong> nesta semana</span>:null}</div></div><div className="flex items-center gap-2"><Button variant={habit.completedToday?'secondary':'primary'} disabled={!habit.isActive||busyId===habit.id} onClick={()=>void toggle(habit.id)}>{habit.completedToday?<><Check size={16}/>Concluído hoje</>:<><Check size={16}/>Marcar hoje</>}</Button><Button variant="ghost" className="size-9 p-0" onClick={()=>{setEditing(habit);setModalOpen(true)}}><Pencil size={15}/></Button><Button variant="ghost" className="size-9 p-0 text-app-danger" onClick={()=>void remove(habit.id)}><Trash2 size={15}/></Button></div></div></div>)}</div>}
     </Card>
-    <HabitFormModal open={modalOpen} habit={editing} onClose={()=>setModalOpen(false)} onSubmit={submit}/>
+    <HabitFormModal initialDraft={initialDraft} open={modalOpen} habit={editing} onClose={()=>{setModalOpen(false);clearSuggestion()}} onSubmit={submit}/>
   </div>
 }

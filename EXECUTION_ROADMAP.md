@@ -65,3 +65,15 @@ A entrega no GitHub usa uma branch separada de revisão; a main não é atualiza
 ## Entrega GitHub
 
 PR rascunho: https://github.com/CauaRodolpho/Lifetracker/pull/1. Branch: codex/lifetracker-v1-audit. Main preservada. Banco proposto: Neon Free; nenhum recurso pago foi criado.
+
+
+## Primeiros passos e apresentação do produto — 02/12/2026
+
+- Etapa 1: ajuda contextual nas áreas, nomes Relatórios/Vínculos e esclarecimento de que os toggles controlam lembretes.
+- Etapa 2: sugestões editáveis em hábitos, tarefas e metas; água, leitura, frequência de treinos, planejamento semanal, revisão de gastos e reserva financeira. Abrir uma sugestão não chama APIs de criação. Formulários existentes continuam exigindo confirmação.
+- Etapa 3: cartão Comece por aqui no início, dispensável por conta neste navegador; ajuda sempre reaberta pelo menu ou Configurações.
+- Etapa 4: apresentação guiada em /guide, escolha de interesse, explicações e revisão da sugestão. Sem dependência de Gemini e sem registros automáticos.
+- Etapa 5: catálogo de explicações compartilhado entre interface e assistente. Perguntas de ajuda não acionam detectores de ações; consultas e propostas confirmáveis existentes preservadas.
+- Etapa 6: 43 testes Vitest e 2 testes Node aprovados; typechecks web/API, builds web/API, bundle e scanner aprovados. O teste Node precisou executar com acesso ao localhost; não houve alteração no teste para contornar a restrição.
+- Água: sugestão de rotina, sem quantidade clínica fixa; volume consumido continua no módulo Alimentação e água. Treino sugerido é um hábito de frequência, não uma sessão fictícia. Meta financeira é texto/progresso manual, sem transferência automática.
+- Publicação e revisão visual ainda em execução no momento deste registro. Nenhuma migration ou dado existente alterado.

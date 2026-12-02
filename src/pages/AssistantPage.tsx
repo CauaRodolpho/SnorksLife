@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import { useEffect, useRef, useState } from 'react'
 import { Bot, Check, ExternalLink, LoaderCircle, Send, Sparkles, Trash2, UserRound, X } from 'lucide-react'
 import { useNavigate } from 'react-router'
@@ -7,6 +8,9 @@ import { askAssistant, cancelAssistantAction, clearAssistantHistory, confirmAssi
 type ChatMessage = AssistantHistoryMessage & { suggestions?: string[]; source?: 'gemini-action'|'gemini-tools'|'gemini-router'|'deterministic'; confidence?: number; toolsUsed?: string[]; actionProposal?:AssistantActionProposal; actionState?:'pending'|'confirmed'|'cancelled' }
 
 const starterQuestions = [
+  'Como começar no LifeTracker?',
+  'Como usar os hábitos?',
+  'Qual a diferença entre tarefas e metas?',
   'Quanto gastei este mês?',
   'Qual é meu saldo?',
   'Quantas vezes treinei este mês?',
@@ -79,10 +83,11 @@ export function AssistantPage(){
 
   return <div className="mx-auto flex min-h-[calc(100vh-9rem)] max-w-5xl flex-col gap-5">
     <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-      <div><div className="flex flex-wrap items-center gap-2"><p className="text-sm font-semibold text-app-primary">Dados reais, respostas verificáveis</p><span className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${aiStatus.enabled?'border-app-success/30 bg-app-success/10 text-app-success':'border-app-border bg-surface-muted text-app-muted'}`}>{aiStatus.enabled?`Gemini disponível • ${aiStatus.model}`:'Modo local'}</span></div><h1 className="mt-1 flex items-center gap-2 text-2xl font-bold text-app-text sm:text-3xl"><Sparkles className="text-app-primary"/>Assistente LifeTracker</h1><p className="mt-2 max-w-2xl text-sm text-app-muted">Pergunte do seu jeito. Primeiro tentamos entender localmente; o Gemini só entra como fallback. Números e cálculos continuam vindo exclusivamente do banco.</p></div>
+      <div><div className="flex flex-wrap items-center gap-2"><p className="text-sm font-semibold text-app-primary">Dados reais, respostas verificáveis</p><span className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${aiStatus.enabled?'border-app-success/30 bg-app-success/10 text-app-success':'border-app-border bg-surface-muted text-app-muted'}`}>{aiStatus.enabled?`Gemini disponível • ${aiStatus.model}`:'Modo local'}</span></div><h1 className="mt-1 flex items-center gap-2 text-2xl font-bold text-app-text sm:text-3xl"><Sparkles className="text-app-primary"/>Assistente LifeTracker</h1><p className="mt-2 max-w-2xl text-sm text-app-muted">Peça uma explicação sobre o app, consulte seus registros ou solicite uma ação. Qualquer proposta de alteração precisa da sua confirmação.</p></div>
       {messages.length>0&&<button onClick={clear} className="flex items-center gap-2 self-start rounded-xl border border-app-border px-3 py-2 text-sm text-app-muted transition hover:bg-surface-muted hover:text-app-text"><Trash2 size={16}/>Limpar histórico</button>}
     </div>
 
+    <Link to="/guide" className="inline-flex min-h-11 items-center self-start rounded-xl border border-app-primary/30 bg-app-primary-soft px-4 text-sm font-semibold text-app-primary">Me apresente o app passo a passo →</Link>
     <Card className="flex min-h-0 flex-1 flex-col overflow-hidden">
       <div className="flex-1 space-y-5 overflow-y-auto p-4 sm:p-6">
         {messages.length===0&&<div className="mx-auto grid max-w-2xl place-items-center py-10 text-center">

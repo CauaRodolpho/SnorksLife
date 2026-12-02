@@ -29,7 +29,7 @@ export function IntegrationsPage(){
 
   if(loading)return <div className="py-16 text-center text-app-muted">Carregando conexões...</div>
   return <div className="space-y-6">
-    <div><p className="text-sm font-semibold text-app-primary">VIDA CONECTADA</p><h1 className="mt-1 flex items-center gap-2 text-3xl font-bold text-app-text"><Link2 className="text-app-primary"/>Integrações</h1><p className="mt-2 max-w-2xl text-sm text-app-muted">Relacione registros de áreas diferentes sem duplicar informações. Ex.: uma meta pode estar ligada às tarefas, hábitos e treinos que contribuem para ela.</p></div>
+    <div><p className="text-sm font-semibold text-app-primary">VIDA CONECTADA</p><h1 className="mt-1 flex items-center gap-2 text-3xl font-bold text-app-text"><Link2 className="text-app-primary"/>Vínculos entre registros</h1><p className="mt-2 max-w-2xl text-sm text-app-muted">Relacione registros de áreas diferentes sem duplicar informações. Ex.: uma meta pode estar ligada às tarefas, hábitos e treinos que contribuem para ela.</p></div>
     {error&&<div className="rounded-xl border border-app-danger/30 bg-app-danger/10 p-3 text-sm text-app-danger">{error}</div>}
     <Card>
       <form onSubmit={submit} className="grid gap-4 p-5 lg:grid-cols-[1fr_1fr_auto]">

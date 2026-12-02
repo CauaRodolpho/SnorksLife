@@ -1,3 +1,5 @@
+import { useSuggestionLaunch } from '@/features/getting-started/use-suggestion-launch'
+import { taskSuggestions } from '@/features/getting-started/suggestions'
 import { useEffect, useMemo, useState } from 'react'
 import { AlertTriangle, CheckCircle2, Circle, Clock3, ListChecks, Pencil, Plus, Search, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
@@ -30,6 +32,8 @@ export function TasksPage() {
   const [modalOpen,setModalOpen]=useState(false)
   const [busyId,setBusyId]=useState<string|null>(null)
 
+
+ const { initialDraft, clearSuggestion } = useSuggestionLaunch(taskSuggestions, setModalOpen, setEditing)
   async function load(){try{setLoading(true);setError('');const [t,s]=await Promise.all([listTasks(),getTaskSummary()]);setTasks(t);setSummary(s)}catch(e){setError(e instanceof Error?e.message:'Não foi possível carregar suas tarefas.')}finally{setLoading(false)}}
   useEffect(()=>{void load()},[])
 
@@ -64,6 +68,6 @@ export function TasksPage() {
 
       {tasks.length===0?<EmptyState icon={ListChecks} title="Nenhuma tarefa criada" description="Sua lista começa vazia. Crie a primeira tarefa para começar a organizar suas prioridades." actionLabel="Criar primeira tarefa" onAction={()=>{setEditing(null);setModalOpen(true)}}/>:filtered.length===0?<div className="p-10 text-center text-sm text-app-muted">Nenhuma tarefa encontrada com esses filtros.</div>:<div className="divide-y divide-app-border">{filtered.map(task=><div key={task.id} className="p-5"><div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between"><div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><h3 className={`font-semibold ${task.status==='completed'?'text-app-muted line-through':''}`}>{task.title}</h3><span className="rounded-full bg-surface-muted px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-app-muted">{priorityLabel[task.priority]}</span><span className="rounded-full bg-surface-muted px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-app-muted">{statusLabel[task.status]}</span>{task.isOverdue?<span className="rounded-full bg-red-500/10 px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-app-danger">Atrasada</span>:task.isDueToday?<span className="rounded-full bg-amber-500/10 px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-amber-600">Hoje</span>:null}</div>{task.description?<p className="mt-1 text-sm text-app-muted">{task.description}</p>:null}<p className="mt-2 text-xs text-app-muted">Prazo: <strong className="text-app-text">{formatDate(task.dueAt)}</strong>{task.completedAt?` • concluída em ${formatDate(task.completedAt)}`:''}</p></div><div className="flex flex-wrap items-center gap-2">{task.status!=='completed'?<><Button variant="secondary" disabled={busyId===task.id} onClick={()=>void setStatus(task,task.status==='pending'?'in_progress':'pending')}>{task.status==='pending'?<><Clock3 size={15}/>Iniciar</>:<><Circle size={15}/>Pausar</>}</Button><Button disabled={busyId===task.id} onClick={()=>void setStatus(task,'completed')}><CheckCircle2 size={15}/>Concluir</Button></>:<Button variant="secondary" disabled={busyId===task.id} onClick={()=>void setStatus(task,'pending')}><Circle size={15}/>Reabrir</Button>}<Button variant="ghost" aria-label="Editar tarefa" className="size-11 p-0" onClick={()=>{setEditing(task);setModalOpen(true)}}><Pencil size={15}/></Button><Button variant="ghost" aria-label="Excluir tarefa" className="size-11 p-0 text-app-danger" onClick={()=>void remove(task.id)}><Trash2 size={15}/></Button></div></div></div>)}</div>}
     </Card>
-    <TaskFormModal open={modalOpen} task={editing} onClose={()=>setModalOpen(false)} onSubmit={submit}/>
+    <TaskFormModal initialDraft={initialDraft} open={modalOpen} task={editing} onClose={()=>{setModalOpen(false);clearSuggestion()}} onSubmit={submit}/>
   </div>
 }

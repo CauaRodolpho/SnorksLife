@@ -1,3 +1,5 @@
+import { SuggestionPicker } from '@/features/getting-started/SuggestionPicker'
+import { taskSuggestions } from '@/features/getting-started/suggestions'
 import { ModalDialog } from '@/components/ui/ModalDialog'
 import { useEffect, useState } from 'react'
 import { X } from 'lucide-react'
@@ -14,7 +16,7 @@ function toLocalInput(value?: string | null) {
   return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
 }
 
-export function TaskFormModal({ open, task, onClose, onSubmit }: { open: boolean; task: Task | null; onClose: () => void; onSubmit: (input: TaskInput) => Promise<void> }) {
+export function TaskFormModal({ open, task, onClose, onSubmit, initialDraft }: { initialDraft?: TaskInput; open: boolean; task: Task | null; onClose: () => void; onSubmit: (input: TaskInput) => Promise<void> }) {
   const [form, setForm] = useState<TaskInput>(initial)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
@@ -28,8 +30,8 @@ export function TaskFormModal({ open, task, onClose, onSubmit }: { open: boolean
       priority: task.priority,
       status: task.status,
       dueAt: task.dueAt ?? null,
-    } : initial)
-  }, [open, task])
+    } : structuredClone(initialDraft ?? initial))
+  }, [open, task, initialDraft])
 
   if (!open) return null
 
@@ -53,7 +55,7 @@ export function TaskFormModal({ open, task, onClose, onSubmit }: { open: boolean
         <div><h2 className="font-semibold">{task ? 'Editar tarefa' : 'Nova tarefa'}</h2><p className="mt-1 text-xs text-app-muted">Organize o que precisa ser feito com prazo e prioridade.</p></div>
         <Button variant="ghost" className="size-11 p-0" aria-label="Fechar formulário" onClick={onClose}><X size={17}/></Button>
       </div>
-      <form onSubmit={submit} className="space-y-4 p-5">
+      <form onSubmit={submit} className="space-y-4 p-5">{!task && <SuggestionPicker suggestions={taskSuggestions} onSelect={setForm} onReset={()=>setForm({...initial})}/>} 
         <Input label="Título" placeholder="Ex.: Finalizar tela do dashboard" value={form.title} onChange={e=>setForm({...form,title:e.target.value})} required />
         <label className="grid gap-1.5 text-sm"><span className="font-medium">Descrição (opcional)</span><textarea rows={3} className="resize-none rounded-xl border border-app-border bg-surface px-3.5 py-2.5 outline-none focus:border-app-primary" placeholder="Detalhes importantes da tarefa" value={form.description ?? ''} onChange={e=>setForm({...form,description:e.target.value})}/></label>
         <div className="grid gap-4 sm:grid-cols-2">

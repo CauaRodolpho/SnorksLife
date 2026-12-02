@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lifetracker-shell-v4'
+const CACHE_NAME = 'lifetracker-shell-v5'
 const APP_SHELL = ['/offline.html', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png']
 
 self.addEventListener('install', event => {

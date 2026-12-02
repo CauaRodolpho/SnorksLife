@@ -4,6 +4,7 @@ import { MobileNavigation } from '@/components/layout/MobileNavigation'
 import { Sidebar } from '@/components/layout/Sidebar'
 import { CommandPalette } from '@/components/search/CommandPalette'
 import { ConnectivityBanner } from '@/components/layout/ConnectivityBanner'
+import { PageGuide } from '@/features/getting-started/PageGuide'
 
 export function AppLayout() {
   return (
@@ -14,6 +15,7 @@ export function AppLayout() {
         <Header />
         <ConnectivityBanner />
         <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-[1600px] px-3 pb-32 pt-4 sm:px-6 sm:pt-6 lg:px-8 lg:pb-10 lg:pt-8">
+          <PageGuide />
           <Outlet />
         </main>
       </div>

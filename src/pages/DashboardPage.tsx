@@ -1,3 +1,4 @@
+import { GettingStartedCard } from '@/features/getting-started/GettingStartedCard'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import {
@@ -92,6 +93,7 @@ export function DashboardPage() {
 
   return (
     <div className="space-y-6">
+      <GettingStartedCard />
       <section className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-app-primary"><Sparkles size={16} /> HOJE NO LIFETRACKER</div>

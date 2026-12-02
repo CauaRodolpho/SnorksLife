@@ -35,7 +35,7 @@ export function AnalyticsPage() {
   if (error || !data) return <ErrorState title="Não foi possível carregar Analytics" description={error || 'Dados indisponíveis.'} onRetry={() => void load()} />
 
   return <div>
-    <div className="mb-7"><p className="text-sm font-medium text-app-primary">EVOLUÇÃO REAL</p><h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">Analytics</h1><p className="mt-2 max-w-3xl text-sm leading-6 text-app-muted">Uma leitura dos últimos {data.periodDays} dias usando somente informações registradas por você. Nenhum score artificial ou dado fictício é criado.</p></div>
+    <div className="mb-7"><p className="text-sm font-medium text-app-primary">EVOLUÇÃO REAL</p><h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">Relatórios</h1><p className="mt-2 max-w-3xl text-sm leading-6 text-app-muted">Uma leitura dos últimos {data.periodDays} dias usando somente informações registradas por você. Nenhum score artificial ou dado fictício é criado.</p></div>
 
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
       <Metric label="Saldo atual" value={money(data.finance.balance)} hint={`${data.finance.transactions30d} movimentação(ões) nos últimos 30 dias`} icon={CircleDollarSign}/>

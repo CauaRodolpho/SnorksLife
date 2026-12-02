@@ -1,3 +1,4 @@
+import { findGuide } from '../services/app-guide.js'
 import { routeId } from '../utils/request-params.js'
 import type { Request, Response } from 'express'
 import { z } from 'zod'
@@ -18,8 +19,9 @@ export async function askAssistant(req:Request,res:Response){
 
   await prisma.assistantMessage.create({data:{userId,role:'user',content:parsed.data.question}})
   const normalized=parsed.data.question.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
-  const actionRequested=/\b(crie|criar|adicione|adicionar|registre|registrar|agende|agendar|lembre|lembrar|diariamente|semanalmente)\b|\btod[oa]s?\s+(dia|semana|segunda|terca|quarta|quinta|sexta|sabado|domingo)/.test(normalized)
-  const localResult=actionRequested?null:await answerAssistant(userId,parsed.data.question)
+  const help = findGuide(parsed.data.question)
+  const actionRequested=!help && /\b(crie|criar|adicione|adicionar|registre|registrar|agende|agendar|lembre|lembrar|diariamente|semanalmente)\b|\btod[oa]s?\s+(dia|semana|segunda|terca|quarta|quinta|sexta|sabado|domingo)/.test(normalized)
+  const localResult=help ? { intent: 'app.help', answer: `${help.description} ${help.example}`, evidence: [{ label: help.name, value: 'Abrir explicação', path: help.path }], suggestions: ['Como começar no LifeTracker?', 'Como usar os hábitos?', 'Qual a diferença entre tarefas e metas?'] } : actionRequested?null:await answerAssistant(userId,parsed.data.question)
   const automationProposal=actionRequested?await detectAutomationProposal(userId,parsed.data.question):null
   if(automationProposal){
     const content='Revise a automação abaixo antes de confirmar. Ela ainda não foi criada.'

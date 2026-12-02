@@ -8,10 +8,11 @@ import { globalSearch } from '@/features/search/search.service'
 import type { SearchResult, SearchResultType } from '@/features/search/search.types'
 
 const modules = [
+  { label: 'Conhecer o app', keywords: 'ajuda guia começar exemplos', path: '/guide', icon: Sparkles },
   { label: 'Visão geral', keywords: 'dashboard inicio home', path: '/dashboard', icon: LayoutDashboard },
-  { label: 'Financeiro', keywords: 'dinheiro receita despesa saldo', path: '/finance', icon: CircleDollarSign },
+  { label: 'Finanças', keywords: 'dinheiro receita despesa saldo', path: '/finance', icon: CircleDollarSign },
   { label: 'Treinos', keywords: 'academia exercício musculação', path: '/workouts', icon: Dumbbell },
-  { label: 'Nutrição', keywords: 'alimentação refeição água calorias', path: '/nutrition', icon: Salad },
+  { label: 'Alimentação e água', keywords: 'alimentação refeição água calorias', path: '/nutrition', icon: Salad },
   { label: 'Hábitos', keywords: 'rotina consistência streak', path: '/habits', icon: ChartNoAxesCombined },
   { label: 'Tarefas', keywords: 'todo pendente prioridade', path: '/tasks', icon: ListChecks },
   { label: 'Metas', keywords: 'objetivo progresso', path: '/goals', icon: Goal },

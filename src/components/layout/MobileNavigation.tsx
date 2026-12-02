@@ -15,14 +15,15 @@ const primaryItems = [
 ]
 
 const moreItems = [
+  { label: 'Conhecer o app', path: '/guide', icon: Sparkles },
   { label: 'Hábitos', path: '/habits', icon: Repeat2 },
   { label: 'Treinos', path: '/workouts', icon: Dumbbell },
-  { label: 'Nutrição', path: '/nutrition', icon: Salad },
+  { label: 'Alimentação e água', path: '/nutrition', icon: Salad },
   { label: 'Metas', path: '/goals', icon: Goal },
-  { label: 'Analytics', path: '/analytics', icon: BarChart3 },
-  { label: 'Insights', path: '/insights', icon: Lightbulb },
+  { label: 'Relatórios', path: '/analytics', icon: BarChart3 },
+  { label: 'Sugestões', path: '/insights', icon: Lightbulb },
   { label: 'Automações', path: '/automations', icon: CalendarClock },
-  { label: 'Conexões', path: '/integrations', icon: Link2 },
+  { label: 'Vínculos', path: '/integrations', icon: Link2 },
   { label: 'Notificações', path: '/notifications', icon: Bell },
   { label: 'Perfil', path: '/profile', icon: UserRound },
   { label: 'Configurações', path: '/settings', icon: Settings },
