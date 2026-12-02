@@ -15,7 +15,7 @@
     "test:watch": "vitest",
     "build": "tsc -p tsconfig.build.json",
     "start:prod": "node dist/server.js",
-    "db:deploy": "prisma migrate deploy",
+    "db:deploy": "node scripts/deploy-migrations.mjs",
     "db:status": "prisma migrate status",
     "vapid:generate": "web-push generate-vapid-keys --json"
   },
