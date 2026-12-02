@@ -23,6 +23,7 @@ const AssistantPage = lazy(() => import('@/pages/AssistantPage').then(m => ({ de
 const AutomationsPage = lazy(() => import('@/pages/AutomationsPage').then(m => ({ default: m.AutomationsPage })))
 const InsightsPage = lazy(() => import('@/pages/InsightsPage').then(m => ({ default: m.InsightsPage })))
 const IntegrationsPage = lazy(() => import('@/pages/IntegrationsPage').then(m => ({ default: m.IntegrationsPage })))
+const GuidePage = lazy(() => import('@/pages/GuidePage').then(m => ({ default: m.GuidePage })))
 
 function PageFallback() {
   return <div className="py-16"><LoadingState /></div>
@@ -41,6 +42,7 @@ export function AppRoutes() {
           <Route element={<OnboardingGate />}>
             <Route element={<AppLayout />}>
               <Route path="/dashboard" element={<DashboardPage />} />
+              <Route path="/guide" element={<GuidePage />} />
               <Route path="/finance" element={<FinancePage />} />
               <Route path="/workouts" element={<WorkoutsPage />} />
               <Route path="/nutrition" element={<NutritionPage />} />
@@ -65,3 +67,4 @@ export function AppRoutes() {
     </Suspense>
   )
 }
+
