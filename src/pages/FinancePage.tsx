@@ -148,11 +148,11 @@ export function FinancePage() {
                   <div className={`grid size-10 shrink-0 place-items-center rounded-xl ${transaction.type === 'income' ? 'bg-app-success/10 text-app-success' : 'bg-app-danger/10 text-app-danger'}`}>{transaction.type === 'income' ? <ArrowUpRight size={18} /> : <ArrowDownRight size={18} />}</div>
                   <div className="min-w-0"><p className="truncate font-semibold">{transaction.description}</p><p className="mt-1 text-xs text-app-muted">{transaction.category || 'Sem categoria'} • {fullDate.format(new Date(transaction.occurredAt))}</p></div>
                 </div>
-                <div className="flex items-center justify-between gap-3 pl-13 sm:pl-0">
+                <div className="flex flex-wrap items-center justify-between gap-3 sm:flex-nowrap">
                   <strong className={transaction.type === 'income' ? 'text-app-success' : 'text-app-danger'}>{transaction.type === 'income' ? '+' : '-'} {money.format(transaction.amount)}</strong>
-                  <div className="flex gap-1">
-                    <Button variant="ghost" className="size-9 p-0" title="Editar" onClick={() => { setEditing(transaction); setModalOpen(true) }}><Pencil size={15} /></Button>
-                    <Button variant="ghost" className="size-9 p-0 text-app-danger hover:text-app-danger" title="Excluir" disabled={deletingId === transaction.id} onClick={() => void removeTransaction(transaction)}><Trash2 size={15} /></Button>
+                  <div className="ml-auto flex shrink-0 gap-2">
+                    <Button variant="ghost" iconOnly className="border border-app-border" aria-label={`Editar ${transaction.description}`} title="Editar" onClick={() => { setEditing(transaction); setModalOpen(true) }}><Pencil size={20} /></Button>
+                    <Button variant="ghost" iconOnly className="border border-app-danger/30 text-app-danger hover:text-app-danger" aria-label={`Excluir ${transaction.description}`} title="Excluir" disabled={deletingId === transaction.id} onClick={() => void removeTransaction(transaction)}><Trash2 size={20} /></Button>
                   </div>
                 </div>
               </div>

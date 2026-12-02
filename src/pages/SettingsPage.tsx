@@ -16,6 +16,14 @@ function Toggle({ checked, onChange, label, description, icon: Icon }: { checked
 
 export function SettingsPage() {
   const { canInstall, installed, install } = useInstallPrompt()
+  const [showInstallHelp, setShowInstallHelp] = useState(false)
+  const [installBusy, setInstallBusy] = useState(false)
+  async function installApp() {
+    if (!canInstall) { setShowInstallHelp(true); return }
+    setInstallBusy(true)
+    try { await install() } catch { setShowInstallHelp(true) }
+    finally { setInstallBusy(false) }
+  }
   const [settings, setSettings] = useState<UserSettings>(defaults)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
@@ -58,7 +66,8 @@ export function SettingsPage() {
         <h2 className="font-bold text-app-text">Instalar LifeTracker</h2>
         {installed ? <p className="mt-2 text-sm text-app-muted">Você está usando o LifeTracker no modo aplicativo.</p> : <>
           <p className="mt-2 text-sm text-app-muted">Adicione à tela inicial para abrir em uma janela própria. O acesso aos seus dados precisa de internet.</p>
-          {canInstall ? <Button className="mt-4" onClick={() => void install().catch(() => setError('Não foi possível abrir a instalação. Use o menu do navegador.'))}>Instalar aplicativo</Button> : <div className="mt-3 space-y-2 text-sm text-app-muted"><p><strong>Android / Chrome:</strong> abra o menu ⋮ e escolha “Instalar aplicativo” ou “Adicionar à tela inicial”.</p><p><strong>iPhone / Safari:</strong> toque em Compartilhar → Adicionar à Tela de Início → Adicionar.</p><p><strong>Computador:</strong> procure o ícone de instalação na barra de endereço do Chrome ou Edge. Se estiver em um navegador integrado, abra o site no navegador do dispositivo.</p></div>}
+          <Button className="mt-4 min-h-11" disabled={installBusy} onClick={() => void installApp()}>{installBusy ? 'Abrindo instalação...' : 'Instalar aplicativo'}</Button>
+          {showInstallHelp && <div role="status" className="mt-3 space-y-2 text-sm text-app-muted"><p>A confirmação automática ainda não está disponível neste navegador. Você pode instalar pelo menu:</p><p><strong>Android / Brave ou Chrome:</strong> abra o menu ⋮ e escolha “Instalar aplicativo” ou “Adicionar à tela inicial”.</p><p><strong>iPhone / Safari:</strong> toque em Compartilhar → Adicionar à Tela de Início → Adicionar.</p><p><strong>Computador:</strong> procure o ícone de instalação na barra de endereço do Chrome ou Edge. Se estiver em um navegador integrado, abra o site no navegador do dispositivo.</p></div>}
         </>}
       </div>
     </Card>

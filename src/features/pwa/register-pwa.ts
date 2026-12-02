@@ -1,6 +1,9 @@
+import { initializeInstallPrompt } from './use-install-prompt'
+
 export let pwaRegistration: ServiceWorkerRegistration | undefined
 
 export function registerPwa() {
+  initializeInstallPrompt()
   if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return
   const register = () => {
     navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).then(registration => {
