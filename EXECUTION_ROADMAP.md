@@ -77,3 +77,13 @@ PR rascunho: https://github.com/CauaRodolpho/Lifetracker/pull/1. Branch: codex/l
 - Etapa 6: 43 testes Vitest e 2 testes Node aprovados; typechecks web/API, builds web/API, bundle e scanner aprovados. O teste Node precisou executar com acesso ao localhost; não houve alteração no teste para contornar a restrição.
 - Água: sugestão de rotina, sem quantidade clínica fixa; volume consumido continua no módulo Alimentação e água. Treino sugerido é um hábito de frequência, não uma sessão fictícia. Meta financeira é texto/progresso manual, sem transferência automática.
 - Publicação e revisão visual ainda em execução no momento deste registro. Nenhuma migration ou dado existente alterado.
+
+### Resultado da publicação e validação
+
+- Versão funcional publicada: commit 3e8a7ca987cab7151986a7058c85e102f644c015. Vercel READY e Render Live confirmados.
+- /guide abriu no navegador autenticado. Fluxo rotina → água → revisar → formulário preenchido → editar → criar do zero → cancelar validado, mantendo zero hábitos. Rascunhos de tarefa semanal e reserva financeira também abertos e cancelados; nenhum registro criado na conta existente.
+- Conta sintética separada: 9 verificações HTTPS reais (cadastro, onboarding, ausência de registros automáticos, ajuda app.help sem proposta/IA externa, salvar/editar hábito, logout/login). Conta e registros de teste removidos por confirmação de identidade própria.
+- Smoke público: frontend, health, ready, manifesto e service worker responderam 200 e passaram na validação de conteúdo.
+- Correções de publicação: rota /guide incluída no envio; Prisma CLI passou a usar conexão direta Neon, com preferência por DIRECT_URL ou DATABASE_URL_UNPOOLED e derivação do hostname Neon quando necessário. Runtime mantém a conexão compartilhada DATABASE_URL. db:deploy consulta status primeiro e só aplica migrations se necessário. Executável do Prisma resolvido por prisma/build/index.js e validado localmente. SQL e migrations preservados.
+- Layout desktop observado. O viewport solicitado de 375 px não foi aplicado pelo navegador integrado (largura observada 1105 px); não foi declarado teste mobile completo. Validação em aparelho Android/iPhone continua pendente.
+
