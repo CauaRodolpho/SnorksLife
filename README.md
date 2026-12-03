@@ -170,3 +170,8 @@ A participação do responsável pelo projeto incluiu idealização, definição
 
 A trajetória abordou integração frontend/API, autenticação por cookies, modelagem relacional, migrations, variáveis de ambiente, Docker, validação de entradas, testes, PWA e integração de IA. Problemas concretos incluíram arquivos extraídos incompletamente, imports inconsistentes, tipos incompatíveis, geração Prisma ESM e diferenças entre compilar e conseguir iniciar o processo. Esses episódios demonstram por que código gerado precisa de revisão e execução verificável.
 
+
+
+### Preparação do beta público
+
+As páginas /privacy, /terms e /help são públicas. Recuperação por código está em /recover: gere e guarde um código no Perfil antes de perder a senha; não há envio de recuperação por e-mail. Consulte BETA_READINESS.md para evidências, procedimento seguro de backup e pendências antes de divulgação ampla.

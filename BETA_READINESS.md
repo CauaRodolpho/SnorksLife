@@ -66,3 +66,18 @@ Anotar somente resultado por tarefa, duração aproximada, dificuldade relatada 
 
 - ANPD: https://www.gov.br/anpd/pt-br/centrais-de-conteudo/materiais-educativos-e-publicacoes/guia-orientativo-sobre-seguranca-da-informacao-para-agentes-de-tratamento-de-pequeno-porte
 - Limitações da hospedagem: páginas oficiais dos planos Render Free, Vercel Hobby e Neon Free; reconferir limites antes da expansão.
+
+## Resultado final desta execução
+
+- Preflight completo aprovado: typechecks, 47 testes Vitest, 2 testes Node, builds web/API, bundle budget e scanner.
+- 28 verificações de integração de domínio e isolamento + 11 de recuperação executadas no PostgreSQL descartável.
+- Nova migration aditiva (somente campo nullable de hash de recuperação) aplicada com sucesso no banco local e publicada via deploy do Render; os seis SQL anteriores foram preservados.
+- Commit funcional f43a1c8cb8140ba95fc3ae017ea9c73e765b11fe: Vercel READY e Render Live observados.
+- Sete verificações HTTPS adicionais com conta sintética: cadastro, geração, exportação sem código/hash, redefinição, sessão anterior revogada, reutilização rejeitada e novo login. Conta removida verificando o próprio id/e-mail antes da exclusão. Usuários existentes não foram alterados.
+- Smoke público aprovado para frontend, health, ready, manifesto e SW. Ajuda pública confirmou banco acessível no navegador.
+- Landing observada em desktop e largura efetiva 390 px (scrollWidth 375, sem overflow horizontal); login e recuperação observados nessa largura. Isso é emulação, não instalação em telefone físico. Override de viewport teve aplicação atrasada; somente a largura efetivamente observada foi considerada.
+- Ajustes de contraste: ação principal clara 4,92:1; ação principal escura 5,95:1; cores semânticas claras de sucesso 5,33:1, aviso 5,35:1 e erro 5,17:1 contra branco. São amostras das cores base, não uma certificação completa de acessibilidade.
+- Contêiner descartável e preview local encerrados. Preview local ficou inacessível ao navegador; revisão visual realizada no site publicado.
+- Pendências externas permanecem abertas: revisão jurídica/identificação formal, decisões e automação de backup de produção, monitoramento contínuo, e-mail verificado, Android/iPhone físicos e teste de sete dias com pessoas reais.
+
+Parecer: adequado para beta pequeno e acompanhado nos fluxos verificados. Não certificado para divulgação ampla nem operação crítica.

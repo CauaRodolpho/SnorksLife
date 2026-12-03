@@ -9,10 +9,11 @@
   --text: #111318;
   --text-muted: #69707d;
   --primary: #6558f5;
+  --primary-foreground: #ffffff;
   --primary-soft: #eceafe;
-  --success: #1ca673;
-  --warning: #e89b28;
-  --danger: #e45353;
+  --success: #137a55;
+  --warning: #916111;
+  --danger: #c53b3b;
 }
 
 .dark {
@@ -23,6 +24,7 @@
   --text: #f4f4f5;
   --text-muted: #9a9aa3;
   --primary: #8b80ff;
+  --primary-foreground: #111114;
   --primary-soft: #211e45;
   --success: #42c895;
   --warning: #f2b84b;
@@ -56,6 +58,8 @@ body {
 }
 button, input, textarea, select { font: inherit; }
 button { cursor: pointer; }
+/* Primary actions need dark text on the lighter purple used in dark mode. */
+.bg-app-primary.text-white { color: var(--primary-foreground); }
 ::selection { background: var(--primary); color: white; }
 
 
