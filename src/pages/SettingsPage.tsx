@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
 import { useEffect, useState } from 'react'
-import { Bell, BellRing, Dumbbell, Flag, Languages, ListChecks, MoonStar, Salad, Save, Sparkles } from 'lucide-react'
+import { Bell, BellRing, Dumbbell, Flag, Languages, ListChecks, MoonStar, Salad, Save, Sparkles, MessageCircle } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { getSettings, updateSettings } from '@/features/account/account.service'
@@ -10,6 +10,7 @@ import { disablePush, enablePush, getPushStatus, sendTestPush } from '@/features
 import { useInstallPrompt } from '@/features/pwa/use-install-prompt'
 
 const defaults: UserSettings = { theme: 'system', language: 'pt-BR', timezone: 'America/Sao_Paulo', notifications: true, habitReminders: true, taskReminders: true, goalReminders: true, nutritionReminders: false, workoutReminders: false, weeklySummary: true }
+const supportUrl = `https://wa.me/5516996247033?text=${encodeURIComponent('Olá! Preciso de suporte com o LifeTracker.')}`
 
 function Toggle({ checked, onChange, label, description, icon: Icon }: { checked: boolean; onChange: (v:boolean)=>void; label:string; description:string; icon: React.ComponentType<{size?:number; className?:string}> }) {
   return <label className="flex cursor-pointer items-center gap-4 rounded-xl border border-app-border p-4 transition hover:bg-surface-muted/60"><div className="grid size-10 shrink-0 place-items-center rounded-xl bg-app-primary-soft text-app-primary"><Icon size={18}/></div><div className="min-w-0 flex-1"><p className="text-sm font-semibold text-app-text">{label}</p><p className="mt-0.5 text-xs text-app-muted">{description}</p></div><input className="sr-only" type="checkbox" checked={checked} onChange={(e)=>onChange(e.target.checked)}/><span className={`relative h-6 w-11 shrink-0 rounded-full transition ${checked ? 'bg-app-primary' : 'bg-surface-muted border border-app-border'}`}><span className={`absolute top-1 size-4 rounded-full bg-white shadow transition ${checked ? 'left-6' : 'left-1'}`}/></span></label>
@@ -63,6 +64,12 @@ export function SettingsPage() {
     <div><p className="text-sm font-semibold text-app-primary">Personalização</p><h1 className="mt-1 text-2xl font-bold text-app-text sm:text-3xl">Configurações</h1><p className="mt-2 text-sm text-app-muted">Suas preferências ficam vinculadas à conta e persistidas no banco.</p></div>
     {(message||error)&&<div className={`rounded-xl border px-4 py-3 text-sm ${error?'border-app-danger/30 bg-app-danger/10 text-app-danger':'border-app-success/30 bg-app-success/10 text-app-success'}`}>{error||message}</div>}
     <Card className="p-5"><h2 className="font-bold text-app-text">Precisa de ajuda para começar?</h2><p className="mt-2 text-sm text-app-muted">Conheça as áreas e experimente sugestões que você pode editar antes de salvar.</p><Link to="/guide" className="mt-3 inline-flex min-h-11 items-center rounded-xl bg-app-primary px-4 text-sm font-semibold text-white">Conhecer o app</Link></Card>
+    <Card className="p-5">
+      <div className="flex items-center gap-2"><MessageCircle size={20} className="shrink-0 text-app-primary" aria-hidden="true"/><h2 className="font-bold text-app-text">Suporte</h2></div>
+      <p className="mt-2 text-sm leading-6 text-app-muted">Encontrou um problema, tem uma dúvida ou quer sugerir uma melhoria? Fale com o responsável pelo LifeTracker.</p>
+      <a href={supportUrl} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-app-primary px-4 py-2.5 text-sm font-semibold text-white transition hover:opacity-90"><MessageCircle size={18} className="shrink-0" aria-hidden="true"/>Falar com o suporte no WhatsApp<span className="sr-only"> (abre em outra aba)</span></a>
+      <p className="mt-3 text-xs leading-5 text-app-muted">WhatsApp: (16) 99624-7033. Você revisa e envia a mensagem pelo WhatsApp.</p>
+    </Card>
     <Card>
       <div className="p-5">
         <h2 className="font-bold text-app-text">Instalar LifeTracker</h2>
@@ -107,3 +114,4 @@ export function SettingsPage() {
     <div className="flex justify-end"><Button onClick={save} disabled={saving}><Save size={16}/>{saving?'Salvando...':'Salvar configurações'}</Button></div>
   </div>
 }
+
