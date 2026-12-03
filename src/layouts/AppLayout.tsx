@@ -1,3 +1,4 @@
+import { PublicFooter } from '@/components/layout/PublicFooter'
 import { Outlet } from 'react-router'
 import { Header } from '@/components/layout/Header'
 import { MobileNavigation } from '@/components/layout/MobileNavigation'
@@ -17,6 +18,7 @@ export function AppLayout() {
         <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-[1600px] px-3 pb-32 pt-4 sm:px-6 sm:pt-6 lg:px-8 lg:pb-10 lg:pt-8">
           <PageGuide />
           <Outlet />
+          <PublicFooter/>
         </main>
       </div>
       <MobileNavigation />

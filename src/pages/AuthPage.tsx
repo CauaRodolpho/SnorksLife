@@ -1,3 +1,4 @@
+import { PublicFooter } from '@/components/layout/PublicFooter'
 import { useState } from 'react'
 import { Activity, ArrowRight, LoaderCircle } from 'lucide-react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router'
@@ -73,7 +74,10 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
           {isLogin ? 'Ainda não possui conta? ' : 'Já possui conta? '}
           <Link className="font-semibold text-app-primary hover:underline" to={isLogin ? '/register' : '/login'}>{isLogin ? 'Criar conta' : 'Entrar'}</Link>
         </p>
+        {isLogin && <Link to="/recover" className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-app-primary">Esqueci minha senha</Link>}
+        {!isLogin && <p className="mt-4 text-xs leading-5 text-app-muted">Antes de cadastrar, leia as <Link className="underline" to="/terms">condições do beta</Link> e o <Link className="underline" to="/privacy">aviso de privacidade</Link>. Evite registrar informações que você não quer armazenar neste serviço.</p>}
       </form>
+      <PublicFooter/>
     </main>
   )
 }

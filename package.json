@@ -24,8 +24,8 @@
     "build:api": "pnpm --dir server build",
     "prod:up": "docker compose --env-file .env.production.compose -f compose.prod.yml up -d --build",
     "prod:down": "docker compose --env-file .env.production.compose -f compose.prod.yml down",
-    "backup:db": "sh scripts/backup-postgres.sh",
-    "restore:db": "sh scripts/restore-postgres.sh",
+    "backup:db": "node scripts/backup-db.mjs backup",
+    "restore:db": "node scripts/backup-db.mjs restore-test",
     "security:check": "node scripts/security-check.mjs",
     "preflight": "pnpm quality && pnpm security:check",
     "bundle:check": "node scripts/bundle-check.mjs",
@@ -33,7 +33,8 @@
     "prod:validate": "node scripts/validate-prod-env.mjs .env.production.compose",
     "deploy:vercel:prepare": "node scripts/prepare-vercel.mjs",
     "smoke": "node scripts/smoke-test.mjs",
-    "deploy:compose": "sh scripts/deploy-compose.sh"
+    "deploy:compose": "sh scripts/deploy-compose.sh",
+    "test:readiness": "pnpm build:api && node scripts/readiness-integration.mjs"
   },
   "dependencies": {
     "framer-motion": "^12.23.0",

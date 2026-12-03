@@ -1,3 +1,4 @@
+import { RecoveryCodeCard } from '@/features/auth/RecoveryCodeCard'
 import { useEffect, useState } from 'react'
 import { CalendarDays, Download, FileSpreadsheet, KeyRound, Mail, Save, ShieldCheck, Trash2, UserRound } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
@@ -72,6 +73,7 @@ export function ProfilePage() {
   return <div className="mx-auto grid max-w-5xl gap-6">
     <div><p className="text-sm font-semibold text-app-primary">Sua conta</p><h1 className="mt-1 text-2xl font-bold text-app-text sm:text-3xl">Perfil</h1><p className="mt-2 text-sm text-app-muted">Gerencie seus dados pessoais e a segurança da conta.</p></div>
     {(message || error) && <div className={`rounded-xl border px-4 py-3 text-sm ${error ? 'border-app-danger/30 bg-app-danger/10 text-app-danger' : 'border-app-success/30 bg-app-success/10 text-app-success'}`}>{error || message}</div>}
+    <RecoveryCodeCard />
     <Card className="overflow-hidden">
       <div className="flex flex-col gap-5 border-b border-app-border p-5 sm:flex-row sm:items-center">
         <div className="grid size-20 place-items-center rounded-3xl bg-app-primary-soft text-2xl font-bold text-app-primary">{initials(profile?.name ?? '')}</div>

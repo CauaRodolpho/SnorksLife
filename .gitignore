@@ -16,4 +16,6 @@ server/src/generated/
 
 server/.env
 coverage/
+backups/
+*.dump
 .env.production.compose

@@ -52,7 +52,7 @@ export async function changePassword(req: AuthenticatedRequest, res: Response) {
   if (!valid) return res.status(400).json({ message: 'Senha atual incorreta.' })
 
   const passwordHash = await bcrypt.hash(parsed.data.newPassword, 12)
-  await prisma.user.update({ where: { id: req.userId }, data: { passwordHash } })
+  await prisma.user.update({ where: { id: req.userId }, data: { passwordHash, recoveryCodeHash: null } })
   res.cookie('lifetracker_session', signSession({ sub: req.userId, email: req.userEmail, version: passwordSessionVersion(passwordHash) }), sessionCookieOptions)
   return res.status(204).send()
 }
