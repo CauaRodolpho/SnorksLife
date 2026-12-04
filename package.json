@@ -16,7 +16,7 @@
     "db:studio": "pnpm --dir server db:studio",
     "db:migrate": "pnpm --dir server db:migrate",
     "setup": "pnpm install && pnpm --dir server prisma:generate",
-    "test": "pnpm --dir server test && node --test scripts/smoke-test.test.mjs",
+    "test": "pnpm --dir server test && node --test scripts/smoke-test.test.mjs scripts/operations-guards.test.mjs",
     "test:integration": "pnpm build:api && node scripts/api-integration.mjs",
     "check": "pnpm typecheck && pnpm --dir server typecheck && pnpm test",
     "db:up": "docker compose -f compose.dev.yml up -d",
@@ -34,7 +34,9 @@
     "deploy:vercel:prepare": "node scripts/prepare-vercel.mjs",
     "smoke": "node scripts/smoke-test.mjs",
     "deploy:compose": "sh scripts/deploy-compose.sh",
-    "test:readiness": "pnpm build:api && node scripts/readiness-integration.mjs"
+    "test:readiness": "pnpm build:api && node scripts/readiness-integration.mjs",
+    "test:load:local": "pnpm build:api && node scripts/local-load.mjs",
+    "backup:drill": "node scripts/backup-drill.mjs"
   },
   "dependencies": {
     "framer-motion": "^12.23.0",

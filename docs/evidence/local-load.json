@@ -1,0 +1,51 @@
+{
+  "generatedAt": "2026-12-04T01:44:46.066Z",
+  "scope": "localhost HTTP → Express → Prisma → PostgreSQL; synthetic single tenant; warm process; no TLS or external providers",
+  "environment": {
+    "node": "v24.21.0",
+    "platform": "win32",
+    "arch": "x64",
+    "logicalCpus": 12
+  },
+  "dataset": {
+    "accounts": 1,
+    "tasks": 100,
+    "transactions": 100,
+    "habits": 20
+  },
+  "results": [
+    {
+      "concurrency": 1,
+      "requests": 40,
+      "failures": 0,
+      "p50Ms": 9.82,
+      "p95Ms": 22.14,
+      "elapsedMs": 550,
+      "requestsPerSecond": 72.72
+    },
+    {
+      "concurrency": 4,
+      "requests": 40,
+      "failures": 0,
+      "p50Ms": 25.56,
+      "p95Ms": 44.1,
+      "elapsedMs": 287,
+      "requestsPerSecond": 139.46
+    },
+    {
+      "concurrency": 8,
+      "requests": 40,
+      "failures": 0,
+      "p50Ms": 53.17,
+      "p95Ms": 92.81,
+      "elapsedMs": 289,
+      "requestsPerSecond": 138.49
+    }
+  ],
+  "limitations": [
+    "120 read requests only; not a saturation test",
+    "Does not estimate production capacity, users or availability",
+    "Memory rate limits remain enabled",
+    "No concurrent writes or real network latency"
+  ]
+}

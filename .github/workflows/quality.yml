@@ -1,0 +1,59 @@
+name: Quality and isolated integration
+on:
+  push:
+    branches: [main, codex/lifetracker-v1-audit]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: quality-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: audit
+          POSTGRES_PASSWORD: disposable-ci-only
+          POSTGRES_DB: snorkslife_audit
+        ports: ['5432:5432']
+        options: >-
+          --label snorkslife.purpose=backup-drill
+          --health-cmd "pg_isready -U audit -d snorkslife_audit"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    env:
+      DATABASE_URL: postgresql://audit:disposable-ci-only@127.0.0.1:5432/snorkslife_audit
+      DIRECT_URL: postgresql://audit:disposable-ci-only@127.0.0.1:5432/snorkslife_audit
+      INTEGRATION_DATABASE_URL: postgresql://audit:disposable-ci-only@127.0.0.1:5432/snorkslife_audit
+      JWT_SECRET: disposable-ci-only-key-with-at-least-forty-eight-characters
+      NODE_ENV: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.25.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --dir server prisma:generate
+      - run: pnpm --dir server db:deploy
+      - run: pnpm preflight
+      - run: pnpm test:integration
+      - run: pnpm test:readiness
+      - run: pnpm test:load:local
+      - run: pnpm backup:drill
+        env:
+          AUDIT_PG_CONTAINER: ${{ job.services.postgres.id }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: synthetic-load-report
+          path: docs/evidence/local-load.json
+          if-no-files-found: ignore
+          retention-days: 7

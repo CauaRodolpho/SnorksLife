@@ -27,6 +27,8 @@ const GuidePage = lazy(() => import('@/pages/GuidePage').then(m => ({ default: m
 const LandingPage = lazy(() => import('@/pages/LandingPage').then(m => ({ default: m.LandingPage })))
 const ServiceInfoPage = lazy(() => import('@/pages/ServiceInfoPage').then(m => ({ default: m.ServiceInfoPage })))
 const RecoverPage = lazy(() => import('@/pages/RecoverPage').then(m => ({ default: m.RecoverPage })))
+const DemoPage = lazy(() => import('@/pages/DemoPage').then(m => ({ default: m.DemoPage })))
+const CaseStudyPage = lazy(() => import('@/pages/CaseStudyPage').then(m => ({ default: m.CaseStudyPage })))
 
 function PageFallback() {
   return <div className="py-16"><LoadingState /></div>
@@ -37,6 +39,8 @@ export function AppRoutes() {
     <Suspense fallback={<PageFallback />}>
       <Routes>
         <Route path="/" element={<LandingPage />} />
+        <Route path="/demo" element={<DemoPage />} />
+        <Route path="/case-study" element={<CaseStudyPage />} />
         <Route path="/privacy" element={<ServiceInfoPage kind="privacy" />} />
         <Route path="/terms" element={<ServiceInfoPage kind="terms" />} />
         <Route path="/help" element={<ServiceInfoPage kind="help" />} />

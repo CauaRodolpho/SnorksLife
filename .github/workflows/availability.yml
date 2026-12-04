@@ -1,0 +1,19 @@
+name: Public beta availability sample
+on:
+  schedule:
+    - cron: '17 12 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Allow the free API to wake before checking
+        run: curl --fail --silent --show-error --max-time 90 --retry 2 --retry-delay 5 https://lifetracker-ruddy.vercel.app/api/ready > /dev/null
+      - run: node scripts/smoke-test.mjs https://lifetracker-ruddy.vercel.app

@@ -1,74 +1,65 @@
-> SnorksLife é o nome atual do projeto, anteriormente chamado LifeTracker e Ritunexo. A troca preserva contas e registros. Identificadores técnicos antigos são mantidos por compatibilidade. A disponibilidade de marca ainda não foi confirmada.
-
 # SnorksLife
 
-SnorksLife centraliza finanças, treinos, alimentação, hábitos, tarefas, metas e agenda em uma aplicação pessoal. O objetivo é reduzir informações espalhadas e apresentar uma visão do progresso a partir dos registros de cada conta. Uma conta nova começa vazia.
+**Aplicação de organização pessoal, da concepção à publicação, desenvolvida com apoio de IA.** Tarefas, hábitos, metas, finanças, treinos e alimentação em uma experiência integrada. Contas reais começam sem registros; sugestões são editáveis.
 
-## Estado da versão
+[Produto](https://lifetracker-ruddy.vercel.app/) · [Demo fictícia](https://lifetracker-ruddy.vercel.app/demo) · [Estudo de caso](https://lifetracker-ruddy.vercel.app/case-study)
 
-A base da fase 35 foi preservada e recebeu correções de compilação, inicialização, segurança e integração. Os resultados executados e as pendências ficam em [EXECUTION_ROADMAP.md](EXECUTION_ROADMAP.md).
+![Prévia ilustrativa com dados fictícios](public/portfolio/overview.svg)
 
-Esta versão ainda precisa da validação de publicação, Gemini real, entrega Web Push e instalação Android. Build aprovado não equivale a produção aprovada.
+> Beta gratuito e acompanhado. Vercel + Render + Neon. Suspensão por inatividade pode atrasar a primeira resposta. Sem SLA ou garantia de gratuidade permanente. LifeTracker e Ritunexo são nomes anteriores; identificadores e endereço foram preservados por compatibilidade. Disponibilidade jurídica da marca ainda não confirmada.
 
-## Funcionalidades implementadas
+## Para avaliar em cinco minutos
 
-- Dashboard com resumos, prioridades e atividade recente.
-- Finanças: receitas/despesas, categorias textuais, histórico e indicadores; armazenamento em centavos.
-- Treinos: exercícios, séries, repetições, carga e duração.
-- Nutrição: refeições, alimentos, macros, hidratação e metas diárias.
-- Hábitos: frequências, histórico de conclusões, sequência e consistência.
-- Tarefas e metas: prioridades, prazos, status e progresso.
-- Calendário com eventos próprios e itens dos outros módulos.
-- Analytics e insights determinísticos.
-- Perfil, preferências, onboarding e notificações internas.
-- Assistente local com Gemini opcional, histórico e propostas com confirmação.
-- Automações para tarefas recorrentes, lembretes e resumos.
-- Vínculos entre registros, exportação JSON/CSV e exclusão de conta confirmada por senha.
-- PWA e infraestrutura opcional de Web Push.
+1. Explore a demo, sem conta compartilhada ou dados pessoais.
+2. Leia [como a IA participou](docs/AI_DEVELOPMENT.md) e [as decisões](docs/DECISIONS.md).
+3. Confira [a matriz de evidências](docs/EVIDENCE.md) e [os resultados desta rodada](docs/VALIDATION.md).
+4. Reproduza os testes. O código pode exigir acesso ao repositório privado; a demo não altera essa permissão.
 
-Projetos pessoais e planejamento semanal dedicado não possuem módulos próprios.
+## Problema, contribuição e IA
 
-## Arquitetura e stack
+Reduzir registros espalhados entre ferramentas, permitindo começar por uma área da rotina. O beta ainda precisa de validação de utilidade e retenção com pessoas reais.
 
-Frontend: React 19, TypeScript, Vite 7, Tailwind 4, React Router, Zustand, Framer Motion e Lucide. React Hook Form e Zod constam nas dependências; os formulários também usam estado local e validações nativas.
+Cauã Rodolpho idealizou o produto, definiu requisitos e prioridades, deu feedback de usabilidade, configurou plataformas e conduziu a evolução com IA. ChatGPT/Codex apoiou planejamento, geração/edição de código, diagnóstico, documentação e execução de verificações. Não se apresenta o código como integralmente escrito à mão nem o projeto como prova automática de senioridade.
 
-Backend: Node.js, Express 5, TypeScript, Prisma 7 com adapter PostgreSQL, Zod, bcryptjs, JWT, web-push e SDK Google GenAI. Banco PostgreSQL 17.
+O [registro da colaboração](docs/AI_DEVELOPMENT.md) é uma síntese retrospectiva, sem prompts originais integrais ou produtividade percentual inventada.
 
-```text
-src/
-  app/          aplicação e providers
-  components/   componentes compartilhados e layout
-  features/     contratos, serviços HTTP e formulários por módulo
-  pages/        telas
-  routes/       navegação
-  store/        sessão e tema
-server/
-  prisma/       schema e seis migrations originais
-  src/
-    config/       ambiente e Prisma
-    controllers/  HTTP e regras dos módulos
-    middleware/   autenticação, origem e limites
-    routes/       endpoints
-    services/     assistente, automações, insights e notificações
-    validators/   entradas Zod
-    __tests__/    testes Vitest
-scripts/        verificações, integração, backup e publicação
-public/         manifest, ícones e service worker
+## Funcionalidades
+
+| Área | Entrega |
+|---|---|
+| Rotina | Painel, tarefas, hábitos, metas, calendário e sugestões editáveis |
+| Registros | Finanças em centavos, treinos, refeições, macros e água personalizada |
+| Resumos | Relatórios, revisão semanal exportável e insights determinísticos |
+| Assistente | Consultas locais; Gemini opcional; propostas de escrita confirmadas |
+| Conta | Autenticação, preferências, exportação, exclusão e recuperação por código |
+| Experiência | PWA, temas, guia, ajuda pública e demo com dados fictícios |
+
+Web Push exige configuração e validação física. Não há recuperação por e-mail nem sincronização de dados offline.
+
+## Arquitetura
+
+```mermaid
+flowchart LR
+  Browser[Navegador / PWA] --> Web[React / Vercel]
+  Web -->|mesma origem /api| API[Express + Zod / Render]
+  API --> ORM[Prisma + pg]
+  ORM --> DB[(PostgreSQL / Neon)]
+  API -. opcional .-> Gemini[Gemini]
 ```
 
-O workspace pnpm contém a aplicação web e `server`. O lockfile deve ser versionado e usado com instalação congelada.
+React 19, TypeScript, Vite 7, Tailwind 4, React Router e Zustand. Node 22, Express 5, Prisma 7, PostgreSQL, Zod, bcrypt e JWT. Workspace pnpm com lockfile. Backend modular em um processo; controllers ainda contêm parte das regras. Não é uma arquitetura de microserviços.
 
-## Requisitos e instalação
+`src/{pages,features,components,routes,store}` contém a interface e contratos. `server/src/{controllers,services,validators,middleware}` contém a API. `server/prisma` contém esquema e migrations. `scripts` contém verificações/operação. [Arquitetura detalhada](docs/ARCHITECTURE.md).
 
-Use Node.js 22 LTS (ou versão suportada pelas dependências), pnpm 11.25.0 e Docker para o PostgreSQL local. O campo `packageManager` fixa o pnpm. Se Corepack estiver disponível, execute `corepack enable`.
+## Execução local
+
+Node 22, pnpm 11.25.0 e PostgreSQL. Compose local usa 17; CI usa 18. Ative Corepack se disponível.
 
 ```sh
 pnpm install --frozen-lockfile
 ```
 
-Copie `.env.example` para `.env` e `server/.env.example` para `server/.env`. Gere um `JWT_SECRET` aleatório com pelo menos 48 caracteres. Não use o placeholder em produção. Não publique esses arquivos.
-
-O frontend usa `VITE_API_URL`. Somente variáveis públicas podem receber o prefixo `VITE_`. Banco, JWT, Gemini e VAPID privada pertencem exclusivamente ao backend.
+Copie `.env.example` para `.env` e `server/.env.example` para `server/.env`. Configure JWT aleatório com pelo menos 48 caracteres. Credenciais do Compose são exclusivamente locais. Somente variáveis públicas recebem `VITE_`; nunca exponha banco, JWT, Gemini ou VAPID privada.
 
 ```sh
 pnpm db:up
@@ -76,104 +67,47 @@ pnpm --dir server prisma:generate
 pnpm --dir server db:deploy
 ```
 
-`db:deploy` aplica migrations existentes. Não é necessário criar novamente migrations históricas mencionadas nos documentos das fases. Nunca execute reset em dados reais.
+Em terminais separados: `pnpm dev:api` e `pnpm dev`. Web: http://localhost:5173. API: http://localhost:3333/api. Use o mesmo hostname. Aplique migrations existentes; nunca use reset em dados reais.
 
-Em terminais separados:
-
-```sh
-pnpm dev:api
-pnpm dev
-```
-
-Frontend: http://localhost:5173. API: http://localhost:3333/api. Use o mesmo hostname nos dois endereços para os cookies locais.
-
-O `pnpm setup` instala dependências e gera o cliente; pressupõe que as variáveis locais já foram configuradas. Scripts `.sh` de backup e Compose exigem shell compatível; build, testes, scanner de segurança e integração usam ferramentas multiplataforma.
-
-## Autenticação e segurança
-
-Cadastro/login validam entradas e armazenam senha com bcrypt. O JWT usa HS256, issuer, audience e validade de sete dias em cookie HTTP-only. Em produção: HTTPS, Secure e SameSite Strict.
-
-Cada requisição privada verifica também uma versão de sessão derivada do hash da senha. Trocar a senha invalida tokens anteriores e renova o cookie atual. O logout limpa o cookie; não implementa uma lista de revogação individual de tokens copiados.
-
-As rotas filtram dados pelo usuário autenticado. Há controle de origem nas escritas, CORS restrito, limites de autenticação/API/assistente e cabeçalhos HTTP. O limiter é em memória e exige store compartilhado antes de escalar horizontalmente.
-
-Propostas do assistente são reservadas atomicamente na mesma transação dos efeitos. Endpoint de push aceita apenas provedores conhecidos. Logs de erro omitem corpos, chaves e endpoints privados. O scanner de segredos é uma verificação heurística, não uma garantia de ausência de credenciais.
-
-## Banco e modelagem
-
-`User` possui registros financeiros, treinos, refeições, hábitos, tarefas, metas, eventos, preferências, notificações, subscriptions, mensagens, propostas, automações e vínculos. Treinos possuem exercícios/séries; refeições possuem alimentos; hábitos possuem conclusões.
-
-As seis migrations originais foram preservadas. Relações com a conta usam cascatas. `LifeLink` usa referências polimórficas validadas na aplicação; seus destinos não possuem FKs. Os arquivos de backup usam `pg_dump` e `pg_restore`; retenção, criptografia e restauração precisam de operação real no serviço escolhido.
-
-## Assistente e Gemini
-
-Consultas conhecidas são respondidas localmente. Pedidos explícitos de criação podem gerar propostas pelo Gemini. Consultas não reconhecidas podem usar ferramentas de leitura e classificação de intenção. Os números são calculados pelo backend; resultados das ferramentas não são enviados ao modelo nessa implementação.
-
-`GEMINI_API_KEY` é opcional e fica no servidor. Sem ela, o assistente determinístico continua disponível; geração de propostas por linguagem natural depende do provedor. O texto livre da pergunta é enviado ao Gemini quando esse caminho é necessário, portanto evite informações pessoais desnecessárias.
-
-As chamadas têm timeout e a rota possui rate limit. O projeto não configura cobrança nem garante disponibilidade de free tier. O histórico retorna as 100 mensagens mais recentes. Propostas pendentes ainda não são reconstruídas visualmente após recarregar o chat.
-
-## Automações
-
-O processo Express executa o scheduler. Uma rotina atrasada pode ser recuperada no mesmo dia, respeitando seu fuso e frequência. A marcação e os efeitos são transacionais; uma falha permite nova tentativa. Não há recomposição automática de todos os dias perdidos.
-
-Serviços que suspendem o processo não garantem pontualidade. Para múltiplas instâncias ou horários garantidos será necessário definir um worker/cron durável. Essa alteração não foi feita silenciosamente.
-
-## Mobile e PWA
-
-Os sete modais de cadastro compartilham gerenciamento de foco, Escape, retorno do foco e rolagem limitada à tela. Há tema claro/escuro, safe areas, foco visível e suporte CSS a movimento reduzido.
-
-O service worker armazena o shell e recursos estáticos visitados; não armazena a API e não sincroniza escritas offline. Uma página nunca visitada pode depender de um chunk ainda não armazenado. Atualizações aguardam o ciclo do service worker. Instalação Android e entrega push real ainda exigem validação em dispositivo e HTTPS.
-
-## Qualidade e testes
+## Qualidade e reprodução
 
 ```sh
-pnpm typecheck
-pnpm --dir server typecheck
-pnpm test
-pnpm build
-pnpm bundle:check
-pnpm build:api
-pnpm security:check
 pnpm preflight
 ```
 
-A suíte de integração exige PostgreSQL local descartável com nome terminado em `_audit` ou `_test`. Ela recusa outros destinos e remove somente as contas que cria. Configure `INTEGRATION_DATABASE_URL` no seu shell e execute:
+Executa tipos frontend/API, Vitest, testes Node do smoke, builds, orçamento de chunks e scanner heurístico. Não certifica cobertura integral, segurança ou acessibilidade.
+
+Com `INTEGRATION_DATABASE_URL` configurada exclusivamente para PostgreSQL **local descartável terminado em `_audit`**, aplique migrations nesse banco e execute:
 
 ```sh
 pnpm test:integration
+pnpm test:readiness
+pnpm test:load:local
 ```
 
-Foram executados 35 testes unitários, 2 testes Node do smoke e 28 verificações de integração na rodada registrada no roadmap. A integração cobre autenticação, CRUDs principais, isolamento entre duas contas, concorrência, automações, exportação e revogação após troca de senha. Não substitui E2E de todas as telas nem testes dos provedores externos.
+As suítes recusam destinos remotos e removem suas próprias contas sintéticas. O ensaio de backup usa `pnpm backup:drill` em contêiner local rotulado. [Operação](docs/OPERATIONS.md) · [Resultados](docs/VALIDATION.md) · [CI](.github/workflows/quality.yml) · [Amostra diária](.github/workflows/availability.yml).
 
-## Publicação
+## Segurança e operação
 
-Veja [DEPLOYMENT.md](DEPLOYMENT.md). O frontend pode usar Vercel; a API mantém Express em serviço separado. `render.yaml` prepara uma alternativa gratuita para demonstração, com suspensão por inatividade. PostgreSQL gerenciado deve ser configurado pelo proprietário.
+Cookie HTTP-only, Secure/Strict em produção; sessão vinculada à senha; filtros por conta; origem, Zod e rate limits. Código de recuperação é guardado como hash e usado uma vez. Sem senha e sem o código previamente guardado, não há recuperação automática garantida.
 
-O `vercel.json` inicial configura SPA e cabeçalhos, mas ainda não possui uma API real. Depois de hospedar a API, defina `API_ORIGIN` com sua origem HTTPS e execute `pnpm deploy:vercel:prepare`. Isso prepara o proxy `/api` e não executa deploy.
+Gemini, quando usado, pode receber o texto livre da pergunta; a chave fica no servidor. Propostas exigem confirmação. A API pessoal não entra no cache do service worker. [Fluxos e limites](docs/ARCHITECTURE.md).
 
-Em produção use `VITE_API_URL=/api` e `CLIENT_URL` igual à origem pública do frontend. O proxy preserva o desenho de cookies na mesma origem. Não aponte diretamente o navegador para uma API cross-site esperando que cookies Strict funcionem.
+O proxy `/api` já aponta para o Render. `CLIENT_URL` deve corresponder à origem pública e o frontend usa `/api`. A CLI Prisma prefere conexão direta quando configurada. [Deploy](DEPLOYMENT.md).
 
-## Limitações e próximos trabalhos
+Backup automático de produção e central de alertas ainda não estão ativos. Scripts e ensaios sintéticos não garantem recuperação de dados reais. `/privacy`, `/terms` e `/help` explicam o beta; revisão jurídica, responsável, retenção e transferências internacionais permanecem pendentes.
 
-- Validar Gemini, VAPID, instalação Android e fluxos completos no domínio público.
-- Unificar cálculos de dia/mês pelo fuso salvo de cada usuário em todos os módulos.
-- Fortalecer a unicidade das conclusões diárias de hábitos sob concorrência.
-- Paginar históricos extensos e ampliar agregações no banco.
-- Resolver vínculos órfãos após excluir registros e recuperar propostas no histórico do chat.
-- Ampliar a auditoria de acessibilidade e os E2E para todas as páginas.
-- Configurar política de privacidade, retenção e backups operacionais.
+## Limites e evolução
 
-## Engenharia assistida por IA e aprendizados
+- Limiter em memória e scheduler no processo: coordenação necessária antes de múltiplas instâncias.
+- Paginação, agregações, fuso por usuário, concorrência de hábitos e vínculos órfãos precisam evoluir.
+- Dispositivos físicos, leitor de tela, Gemini e push reais exigem validação específica.
+- Backup de produção, alertas, revisão jurídica e beta humano precedem divulgação ampla.
 
-O SnorksLife é um estudo de caso de engenharia de software assistida por IA ao longo de 35 fases. O ChatGPT auxiliou na geração de código, propostas de arquitetura, explicações técnicas e diagnóstico de problemas.
+O ensaio local de carga não estima usuários suportados em produção. [Operação e crescimento](docs/OPERATIONS.md) · [Prontidão do beta](BETA_READINESS.md).
 
-A participação do responsável pelo projeto incluiu idealização, definição de requisitos, direcionamento, configuração do ambiente, execução das orientações, investigação de erros e aprendizado. Isso não representa autoria humana integral do código gerado pela IA.
+## Apresentação
 
-A trajetória abordou integração frontend/API, autenticação por cookies, modelagem relacional, migrations, variáveis de ambiente, Docker, validação de entradas, testes, PWA e integração de IA. Problemas concretos incluíram arquivos extraídos incompletamente, imports inconsistentes, tipos incompatíveis, geração Prisma ESM e diferenças entre compilar e conseguir iniciar o processo. Esses episódios demonstram por que código gerado precisa de revisão e execução verificável.
+[Estudo de caso](docs/PORTFOLIO_CASE_STUDY.md) · [Guia de entrevista](docs/INTERVIEW_GUIDE.md) · [Uso de IA](docs/AI_DEVELOPMENT.md) · [Decisões](docs/DECISIONS.md).
 
-
-
-### Preparação do beta público
-
-As páginas /privacy, /terms e /help são públicas. Recuperação por código está em /recover: gere e guarde um código no Perfil antes de perder a senha; não há envio de recuperação por e-mail. Consulte BETA_READINESS.md para evidências, procedimento seguro de backup e pendências antes de divulgação ampla.
+Contato: [cauarodolpho@gmail.com](mailto:cauarodolpho@gmail.com). Documentos de fases na raiz preservam histórico e contagens antigas; para o estado atual use este README e `docs/VALIDATION.md`.
