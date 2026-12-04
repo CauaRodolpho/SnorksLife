@@ -7,7 +7,7 @@ const taskPayload = z.object({
 })
 
 const weeklySummaryPayload = z.object({
-  title: z.string().trim().min(1).max(120).default('Resumo semanal do LifeTracker'),
+  title: z.string().trim().min(1).max(120).default('Resumo semanal do Ritunexo'),
 })
 const habitReminderPayload = z.object({
   habitName: z.string().trim().min(1).max(120),

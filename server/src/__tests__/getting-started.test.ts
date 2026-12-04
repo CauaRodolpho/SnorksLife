@@ -6,6 +6,13 @@ import { goalInputSchema } from '../validators/goal.validators.js'
 import { findGuide } from '../services/app-guide.js'
 
 describe('sugestões de primeiros passos', () => {
+  it('apresenta a nova marca e mantém compatibilidade com perguntas usando o nome antigo', () => {
+    for (const name of ['Ritunexo', 'LifeTracker']) {
+      const guide = findGuide(`O que é ${name}?`)
+      expect(guide?.path).toBe('/guide')
+      expect(guide?.description).toContain('Ritunexo')
+    }
+  })
   it('todos os rascunhos são aceitos pelos validadores reais da API', () => {
     for (const item of habitSuggestions) expect(habitInputSchema.safeParse(item.values).success, item.id).toBe(true)
     for (const item of taskSuggestions) expect(taskInputSchema.safeParse(item.values).success, item.id).toBe(true)

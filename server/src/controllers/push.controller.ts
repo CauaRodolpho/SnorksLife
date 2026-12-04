@@ -65,7 +65,7 @@ export async function testPush(req: Request, res: Response) {
   const { userId } = req as AuthenticatedRequest
   if (!getPushConfig().enabled) return res.status(503).json({ message: 'Web Push ainda não foi configurado.' })
   const result = await sendPushToUser(userId, {
-    title: 'LifeTracker',
+    title: 'Ritunexo',
     body: 'Web Push funcionando neste dispositivo.',
     url: '/notifications',
     tag: 'lifetracker-test',

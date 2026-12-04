@@ -13,7 +13,7 @@ export function AutomationsPage(){
   const [form,setForm]=useState({
     name:'',actionType:'create_task' as AutomationAction,frequency:'daily' as 'daily'|'weekly',
     daysOfWeek:[1,2,3,4,5] as number[],time:'08:00',
-    taskTitle:'',priority:'medium',summaryTitle:'Resumo semanal do LifeTracker',habitName:'',reminderTitle:'Lembrete',reminderMessage:'',
+    taskTitle:'',priority:'medium',summaryTitle:'Resumo semanal do Ritunexo',habitName:'',reminderTitle:'Lembrete',reminderMessage:'',
   })
 
   async function load(){try{const r=await listAutomations();setItems(r.automations)}catch(e){setError(e instanceof Error?e.message:'Falha ao carregar.')}finally{setLoading(false)}}
@@ -47,7 +47,7 @@ export function AutomationsPage(){
   if(loading)return <div className="py-16 text-center text-app-muted">Carregando automações...</div>
 
   return <div className="space-y-6">
-    <div><p className="text-sm font-semibold text-app-primary">Custo de execução: zero IA</p><h1 className="mt-1 flex items-center gap-2 text-3xl font-bold text-app-text"><CalendarClock className="text-app-primary"/>Automações</h1><p className="mt-2 max-w-2xl text-sm text-app-muted">Crie rotinas recorrentes executadas pelo próprio backend do LifeTracker. Depois de salvas, elas não precisam chamar Gemini.</p></div>
+    <div><p className="text-sm font-semibold text-app-primary">Custo de execução: zero IA</p><h1 className="mt-1 flex items-center gap-2 text-3xl font-bold text-app-text"><CalendarClock className="text-app-primary"/>Automações</h1><p className="mt-2 max-w-2xl text-sm text-app-muted">Crie rotinas recorrentes executadas pelo próprio backend do Ritunexo. Depois de salvas, elas não precisam chamar Gemini.</p></div>
 
     {error&&<div className="rounded-xl border border-app-danger/30 bg-app-danger/10 p-3 text-sm text-app-danger">{error}</div>}
 

@@ -38,7 +38,7 @@ export function MobileNavigation() {
     {open&&<div className="fixed inset-0 z-50 bg-black/45 backdrop-blur-sm lg:hidden" onClick={()=>setOpen(false)}>
       <section onClick={e=>e.stopPropagation()} className="absolute inset-x-0 bottom-0 max-h-[78dvh] overflow-y-auto rounded-t-3xl border-t border-app-border bg-surface px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3 shadow-2xl">
         <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-app-border"/>
-        <div className="mb-3 flex items-center justify-between px-1"><div><p className="text-sm font-bold text-app-text">Todos os módulos</p><p className="text-xs text-app-muted">Acesso rápido ao LifeTracker</p></div><button onClick={()=>setOpen(false)} className="grid size-11 place-items-center rounded-xl text-app-muted hover:bg-surface-muted" aria-label="Fechar menu"><X size={20}/></button></div>
+        <div className="mb-3 flex items-center justify-between px-1"><div><p className="text-sm font-bold text-app-text">Todos os módulos</p><p className="text-xs text-app-muted">Acesso rápido ao Ritunexo</p></div><button onClick={()=>setOpen(false)} className="grid size-11 place-items-center rounded-xl text-app-muted hover:bg-surface-muted" aria-label="Fechar menu"><X size={20}/></button></div>
         <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">{moreItems.map(({label,path,icon:Icon})=><NavLink key={path} to={path} className={({isActive})=>`flex min-h-20 flex-col items-center justify-center gap-2 rounded-2xl border p-2 text-center text-xs font-semibold transition ${isActive?'border-app-primary bg-app-primary-soft text-app-primary':'border-app-border bg-app-bg text-app-muted'}`}><Icon size={21}/><span>{label}</span></NavLink>)}</div>
       </section>
     </div>}

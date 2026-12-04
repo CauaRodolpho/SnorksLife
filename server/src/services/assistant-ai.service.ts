@@ -58,7 +58,7 @@ export async function interpretAssistantQuestion(question:string) {
     const response=await ai.models.generateContent({
       model: env.GEMINI_MODEL,
       contents: [
-        'Classifique a pergunta do usuário em UMA intenção permitida do LifeTracker.',
+        'Classifique a pergunta do usuário em UMA intenção permitida do Ritunexo.',
         'Não responda a pergunta e não calcule dados.',
         'Interprete linguagem informal, abreviações e sinônimos em português do Brasil.',
         'Se a pergunta exigir algo fora da lista disponível, use unknown.',

@@ -43,7 +43,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
       <form onSubmit={handleSubmit} className="w-full max-w-md rounded-3xl border border-app-border bg-surface p-6 shadow-2xl shadow-black/10 sm:p-8">
         <div className="mb-8 flex items-center gap-3">
           <div className="grid size-11 place-items-center rounded-2xl bg-app-primary text-white"><Activity size={22} /></div>
-          <div><p className="font-bold">LifeTracker</p><p className="text-xs text-app-muted">Seu painel pessoal</p></div>
+          <div><p className="font-bold">Ritunexo</p><p className="text-xs text-app-muted">Seu painel pessoal</p></div>
         </div>
 
         <h1 className="text-2xl font-bold">{isLogin ? 'Bem-vindo de volta' : 'Crie sua conta'}</h1>

@@ -1,3 +1,4 @@
+import { TodayRoutineCard } from '@/features/dashboard/TodayRoutineCard'
 import { GettingStartedCard } from '@/features/getting-started/GettingStartedCard'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
@@ -75,7 +76,7 @@ export function DashboardPage() {
   useEffect(() => { void loadDashboard() }, [])
 
   if (status === 'loading') return <LoadingState />
-  if (status === 'error' || !data) return <ErrorState title="Não foi possível carregar seu dashboard" description="Verifique se a API do LifeTracker está rodando e tente novamente." onRetry={() => void loadDashboard()} />
+  if (status === 'error' || !data) return <ErrorState title="Não foi possível carregar seu dashboard" description="Verifique se a API do Ritunexo está rodando e tente novamente." onRetry={() => void loadDashboard()} />
 
   const { summary, today, finance30, latestWorkout, activeGoals, upcomingEvents, recentActivity, intelligence } = data
   const firstName = user?.name?.trim().split(/\s+/)[0] ?? 'você'
@@ -94,6 +95,7 @@ export function DashboardPage() {
   return (
     <div className="space-y-6">
       <GettingStartedCard />
+      <TodayRoutineCard habits={data.today.habits} onRefresh={loadDashboard} />
       <section className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-app-primary"><Sparkles size={16} /> HOJE NO LIFETRACKER</div>
@@ -199,7 +201,7 @@ export function DashboardPage() {
       <section>
         <Card>
           <div className="flex items-center justify-between border-b border-app-border px-5 py-4"><div><h2 className="font-semibold">Atividade recente</h2><p className="mt-1 text-xs text-app-muted">Últimas ações registradas em diferentes áreas da sua vida.</p></div><Link to="/analytics" className="text-xs font-semibold text-app-primary">Ver Analytics</Link></div>
-          <div className="p-3">{recentActivity.length === 0 ? <EmptyState icon={ListChecks} title="Nenhuma atividade ainda" description="Financeiro, treinos, refeições, hábitos e tarefas aparecerão aqui conforme você usar o LifeTracker." actionLabel="Começar a organizar" onAction={() => navigate('/tasks')} /> : <div className="grid gap-1 md:grid-cols-2">{recentActivity.map((item) => <ActivityRow key={`${item.type}-${item.id}`} item={item} />)}</div>}</div>
+          <div className="p-3">{recentActivity.length === 0 ? <EmptyState icon={ListChecks} title="Nenhuma atividade ainda" description="Financeiro, treinos, refeições, hábitos e tarefas aparecerão aqui conforme você usar o Ritunexo." actionLabel="Começar a organizar" onAction={() => navigate('/tasks')} /> : <div className="grid gap-1 md:grid-cols-2">{recentActivity.map((item) => <ActivityRow key={`${item.type}-${item.id}`} item={item} />)}</div>}</div>
         </Card>
       </section>
     </div>

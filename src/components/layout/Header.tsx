@@ -35,9 +35,9 @@ export function Header() {
 
   return (
     <header className="mobile-safe-top sticky top-0 z-20 flex min-h-16 items-center justify-between border-b border-app-border bg-app-bg/90 px-3 backdrop-blur-xl sm:px-6 lg:px-8">
-      <div className="min-w-0"><p className="truncate text-sm font-semibold text-app-text">{user ? `Olá, ${user.name}` : 'LifeTracker'}</p><p className="hidden text-xs text-app-muted sm:block">Organize o que importa, acompanhe sua evolução.</p></div>
+      <div className="min-w-0"><p className="truncate text-sm font-semibold text-app-text">{user ? `Olá, ${user.name}` : 'Ritunexo'}</p><p className="hidden text-xs text-app-muted sm:block">Organize o que importa, acompanhe sua evolução.</p></div>
       <div className="flex items-center gap-1 sm:gap-2">
-        {canInstall && <button onClick={() => void install()} className="flex size-10 items-center justify-center rounded-xl text-app-primary transition hover:bg-surface-muted sm:h-10 sm:w-auto sm:gap-2 sm:px-3" aria-label="Instalar LifeTracker"><Download size={18} /><span className="hidden sm:inline">Instalar</span></button>}
+        {canInstall && <button onClick={() => void install()} className="flex size-10 items-center justify-center rounded-xl text-app-primary transition hover:bg-surface-muted sm:h-10 sm:w-auto sm:gap-2 sm:px-3" aria-label="Instalar Ritunexo"><Download size={18} /><span className="hidden sm:inline">Instalar</span></button>}
         <button onClick={() => window.dispatchEvent(new Event('lifetracker:open-search'))} className="grid h-10 place-items-center rounded-xl px-3 text-app-muted transition hover:bg-surface-muted sm:min-w-[118px] sm:grid-cols-[auto_1fr] sm:gap-2" aria-label="Abrir busca global"><Search size={19} /><span className="hidden items-center justify-between gap-2 text-xs sm:flex"><span>Buscar</span><kbd className="rounded-md border border-app-border bg-surface-muted px-1.5 py-0.5 text-[10px]">Ctrl K</kbd></span></button>
         <button onClick={() => navigate('/notifications')} className="relative grid size-10 place-items-center rounded-xl text-app-muted transition hover:bg-surface-muted" aria-label={`${unread} notificações não lidas`}>
           <Bell size={19} />

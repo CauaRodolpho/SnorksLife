@@ -123,7 +123,7 @@ export function CommandPalette() {
       <section className="w-full max-w-2xl overflow-hidden rounded-2xl border border-app-border bg-surface shadow-2xl" role="dialog" aria-modal="true" aria-labelledby="command-palette-title">
         <div className="flex items-center gap-3 border-b border-app-border px-4 sm:px-5"><h2 id="command-palette-title" className="sr-only">Busca global</h2>
           {loading ? <LoaderCircle className="animate-spin text-app-muted" size={20} /> : <Search className="text-app-muted" size={20} />}
-          <input ref={inputRef} value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={onKeyDown} className="h-14 min-w-0 flex-1 bg-transparent text-sm text-app-text outline-none placeholder:text-app-muted" placeholder="Buscar tarefas, metas, treinos, eventos..." aria-label="Buscar no LifeTracker" />
+          <input ref={inputRef} value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={onKeyDown} className="h-14 min-w-0 flex-1 bg-transparent text-sm text-app-text outline-none placeholder:text-app-muted" placeholder="Buscar tarefas, metas, treinos, eventos..." aria-label="Buscar no Ritunexo" />
           <button onClick={() => setOpen(false)} className="grid size-8 place-items-center rounded-lg text-app-muted hover:bg-surface-muted" aria-label="Fechar busca"><X size={17} /></button>
         </div>
 
