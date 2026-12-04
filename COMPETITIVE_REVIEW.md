@@ -39,3 +39,5 @@ Rotinas ordenadas e personalizadas, catálogo de refeições reutilizáveis e vi
 ## Validação
 
 Preflight aprovado: tipos do frontend e da API, 47 testes Vitest, 2 testes de smoke, builds, orçamento de bundle e scanner de segredos. Após adicionar a checagem de compatibilidade entre nomes, 48 testes Vitest passaram. A publicação e revisão visual são verificadas separadamente. A marca não deve ser apresentada como registrada até concluir a análise específica.
+
+Publicação 494c8f9: frontend Vercel READY. Smoke HTTPS passou em frontend, health, ready/banco, manifesto e service worker após a inicialização do Render. Sessão existente preservada e rotina de hoje confirmadas no navegador. Primeira tentativa de smoke expirou durante a atualização da API; repetição aprovada. Revisão visual final de relatórios e hidratação em andamento.

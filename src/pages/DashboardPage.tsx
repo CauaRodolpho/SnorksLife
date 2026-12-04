@@ -98,7 +98,7 @@ export function DashboardPage() {
       <TodayRoutineCard habits={data.today.habits} onRefresh={loadDashboard} />
       <section className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-app-primary"><Sparkles size={16} /> HOJE NO LIFETRACKER</div>
+          <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-app-primary"><Sparkles size={16} /> HOJE NO RITUNEXO</div>
           <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Olá, {firstName}. O que importa hoje?</h1>
           <p className="mt-2 text-sm capitalize text-app-muted">{date.format(new Date())} • {todayItems === 0 ? 'sem prioridades cadastradas para hoje' : `${todayItems} item(ns) pedindo sua atenção`}</p>
         </div>
