@@ -42,7 +42,7 @@ A suíte de integração cria somente contas temporárias e remove somente os ID
 - Histórico retorna mensagens recentes; vínculos resolvem registros concluídos e fora das opções recentes.
 - Rotinas recuperam horários perdidos no mesmo dia; marcação e efeito são atômicos e permitem retry.
 - Sete modais com foco/Escape; skip link; labels de controles de tarefas e assistente; movimento reduzido.
-- Service worker limpa apenas caches do LifeTracker, não armazena API nem HTML de erro e não força ativação imediata.
+- Service worker limpa apenas caches do SnorksLife, não armazena API nem HTML de erro e não força ativação imediata.
 - Build congelado e scanner Node; smoke verifica MIME e conteúdo, evitando falsos positivos HTTP 200.
 
 ## Pendências que impedem chamar a versão de produção aprovada
@@ -86,4 +86,3 @@ PR rascunho: https://github.com/CauaRodolpho/Lifetracker/pull/1. Branch: codex/l
 - Smoke público: frontend, health, ready, manifesto e service worker responderam 200 e passaram na validação de conteúdo.
 - Correções de publicação: rota /guide incluída no envio; Prisma CLI passou a usar conexão direta Neon, com preferência por DIRECT_URL ou DATABASE_URL_UNPOOLED e derivação do hostname Neon quando necessário. Runtime mantém a conexão compartilhada DATABASE_URL. db:deploy consulta status primeiro e só aplica migrations se necessário. Executável do Prisma resolvido por prisma/build/index.js e validado localmente. SQL e migrations preservados.
 - Layout desktop observado. O viewport solicitado de 375 px não foi aplicado pelo navegador integrado (largura observada 1105 px); não foi declarado teste mobile completo. Validação em aparelho Android/iPhone continua pendente.
-

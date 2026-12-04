@@ -6,11 +6,11 @@ export const appGuide = [
   { path: '/workouts', name: 'Treinos', description: 'Registre treinos realizados, exercícios, séries e cargas para acompanhar seu histórico.', example: 'Para planejar treinar três vezes por semana, crie um hábito. Registre aqui somente as sessões realizadas.' },
   { path: '/nutrition', name: 'Alimentação e água', description: 'Registre refeições e a água que você bebeu. Ajuste os valores conforme sua rotina.', example: 'Registre apenas o que consumiu. Um hábito de beber água ajuda na rotina, mas não registra automaticamente o volume aqui.' },
   { path: '/calendar', name: 'Agenda', description: 'Organize compromissos com data e horário e consulte os registros que aparecem no calendário.', example: 'Exemplo: consulta ou reunião. Lembretes dependem das suas preferências e da disponibilidade do serviço.' },
-  { path: '/analytics', name: 'Relatórios', description: 'Veja resumos e tendências dos registros que você já fez no Ritunexo.', example: 'Comece registrando sua rotina. Sem registros, os gráficos ainda não têm informações para mostrar.' },
+  { path: '/analytics', name: 'Relatórios', description: 'Veja resumos e tendências dos registros que você já fez no SnorksLife.', example: 'Comece registrando sua rotina. Sem registros, os gráficos ainda não têm informações para mostrar.' },
   { path: '/assistant', name: 'Assistente', description: 'Tire dúvidas sobre o app, consulte seus registros ou peça ajuda para criar uma tarefa.', example: 'Exemplo: “Como usar os hábitos?” ou “Qual é meu saldo?”. Revise as propostas antes de confirmar qualquer alteração.' },
   { path: '/automations', name: 'Automações', description: 'Configure regras para gerar ações ou lembretes em horários definidos.', example: 'Recurso avançado: comece organizando sua rotina manualmente. No plano gratuito, a execução pode atrasar quando o servidor estiver inativo.' },
   { path: '/insights', name: 'Sugestões da sua rotina', description: 'Encontre observações baseadas no que você registrou para ajudar a revisar sua rotina.', example: 'As sugestões dependem dos seus dados e não substituem sua decisão.' },
-  { path: '/integrations', name: 'Vínculos entre registros', description: 'Relacione registros do Ritunexo para enxergar como eles contribuem para seus objetivos.', example: 'Exemplo: vincular uma tarefa a uma meta. São relações dentro do app, não conexões com serviços externos.' },
+  { path: '/integrations', name: 'Vínculos entre registros', description: 'Relacione registros do SnorksLife para enxergar como eles contribuem para seus objetivos.', example: 'Exemplo: vincular uma tarefa a uma meta. São relações dentro do app, não conexões com serviços externos.' },
 ] as const
 
 export function findGuide(question: string) {
@@ -22,5 +22,5 @@ export function findGuide(question: string) {
     if (path === '/settings') return { path, name: 'Configurações', description: 'Em Configurações você pode instalar o aplicativo, escolher tema e controlar lembretes. Desligar uma notificação não esconde o módulo.', example: 'A instalação abre a confirmação do navegador quando disponível. Caso contrário, o botão mostra as instruções.' }
     return appGuide.find(item => item.path === path)
   }
-  if (/(app|ritunexo|lifetracker|comec|ajud)/.test(q)) return { path: '/guide', name: 'Conhecer o app', description: 'O Ritunexo reúne tarefas, hábitos, metas, finanças, treinos e alimentação. Comece com uma área e use uma sugestão editável.', example: 'Tarefa é algo a concluir; hábito é algo a repetir; meta é um objetivo acompanhado ao longo do tempo. Você decide o que usar.' }
+  if (/(app|snorkslife|snorks life|ritunexo|lifetracker|comec|ajud)/.test(q)) return { path: '/guide', name: 'Conhecer o app', description: 'O SnorksLife reúne tarefas, hábitos, metas, finanças, treinos e alimentação. Comece com uma área e use uma sugestão editável.', example: 'Tarefa é algo a concluir; hábito é algo a repetir; meta é um objetivo acompanhado ao longo do tempo. Você decide o que usar.' }
 }

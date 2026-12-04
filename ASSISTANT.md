@@ -1,4 +1,4 @@
-# Assistente LifeTracker — Fase 21
+# Assistente SnorksLife — Fase 21
 
 O assistente atual é determinístico: interpreta um conjunto controlado de intenções e executa consultas reais no PostgreSQL.
 

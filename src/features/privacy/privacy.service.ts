@@ -13,7 +13,7 @@ async function download(path: string) {
   const blob = await response.blob()
   const disposition = response.headers.get('content-disposition') ?? ''
   const match = disposition.match(/filename="([^"]+)"/)
-  const filename = match?.[1] ?? 'lifetracker-export'
+  const filename = match?.[1] ?? 'snorkslife-export'
   const url = URL.createObjectURL(blob)
   const anchor = document.createElement('a')
   anchor.href = url

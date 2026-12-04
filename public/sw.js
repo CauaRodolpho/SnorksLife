@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lifetracker-shell-v7'
+const CACHE_NAME = 'lifetracker-shell-v8'
 const APP_SHELL = ['/offline.html', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png']
 
 self.addEventListener('install', event => {
@@ -47,7 +47,7 @@ self.addEventListener('push', event => {
   let data = {}
   try { data = event.data ? event.data.json() : {} } catch { data = { body: event.data?.text() } }
 
-  const title = data.title || 'Ritunexo'
+  const title = data.title || 'SnorksLife'
   const options = {
     body: data.body || 'Você possui uma nova atualização.',
     icon: '/icon-192.png',

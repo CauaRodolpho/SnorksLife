@@ -164,7 +164,7 @@ export async function detectActionProposal(userId:string,question:string){
     const interaction=await ai.interactions.create({
       model:env.GEMINI_MODEL,
       input:[
-        'Você detecta pedidos de AÇÃO do Ritunexo.',
+        'Você detecta pedidos de AÇÃO do SnorksLife.',
         'Só chame funções se o usuário estiver explicitamente pedindo para CRIAR/REGISTRAR/ADICIONAR algo.',
         'Você pode chamar VÁRIAS funções quando o pedido tiver várias ações.',
         'Exemplo: "crie uma tarefa para treinar amanhã e coloque no calendário" = uma tarefa + um evento.',

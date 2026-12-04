@@ -89,7 +89,7 @@ export async function exportUserData(req: AuthenticatedRequest, res: Response) {
       lifeLinks: user.lifeLinks,
     }
 
-    res.setHeader('Content-Disposition', `attachment; filename="lifetracker-export-${new Date().toISOString().slice(0, 10)}.json"`)
+    res.setHeader('Content-Disposition', `attachment; filename="snorkslife-export-${new Date().toISOString().slice(0, 10)}.json"`)
     res.setHeader('Content-Type', 'application/json; charset=utf-8')
     return res.send(JSON.stringify(payload, null, 2))
   }
@@ -142,7 +142,7 @@ export async function exportUserData(req: AuthenticatedRequest, res: Response) {
       return res.status(400).json({ message: 'Módulo CSV inválido.' })
   }
 
-  res.setHeader('Content-Disposition', `attachment; filename="lifetracker-${moduleName}-${new Date().toISOString().slice(0, 10)}.csv"`)
+  res.setHeader('Content-Disposition', `attachment; filename="snorkslife-${moduleName}-${new Date().toISOString().slice(0, 10)}.csv"`)
   res.setHeader('Content-Type', 'text/csv; charset=utf-8')
   return res.send('\uFEFF' + toCsv(rows))
 }

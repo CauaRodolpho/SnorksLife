@@ -1,4 +1,4 @@
-# LifeTracker — Privacidade, Exportação e Backup
+# SnorksLife — Privacidade, Exportação e Backup
 
 ## Exportação do usuário
 `GET /api/privacy/export?format=json` exporta uma cópia abrangente dos dados ativos da conta.

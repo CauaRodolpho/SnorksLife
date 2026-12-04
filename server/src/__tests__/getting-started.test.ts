@@ -7,10 +7,10 @@ import { findGuide } from '../services/app-guide.js'
 
 describe('sugestões de primeiros passos', () => {
   it('apresenta a nova marca e mantém compatibilidade com perguntas usando o nome antigo', () => {
-    for (const name of ['Ritunexo', 'LifeTracker']) {
+    for (const name of ['SnorksLife', 'Snorks Life', 'Ritunexo', 'LifeTracker']) {
       const guide = findGuide(`O que é ${name}?`)
       expect(guide?.path).toBe('/guide')
-      expect(guide?.description).toContain('Ritunexo')
+      expect(guide?.description).toContain('SnorksLife')
     }
   })
   it('todos os rascunhos são aceitos pelos validadores reais da API', () => {

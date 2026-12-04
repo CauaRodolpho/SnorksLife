@@ -20,7 +20,7 @@ beforeEach(() => {
   mocks.action.mockResolvedValue({ id: 'proposal' })
 })
 describe('assistant local-first', () => {
-  it.each(['Como criar um hábito?', 'Onde registrar água?', 'Como começar no Ritunexo?', 'Qual a diferença entre tarefas e metas?'])('explica o app sem propor alterações: %s', async question => {
+  it.each(['Como criar um hábito?', 'Onde registrar água?', 'Como começar no SnorksLife?', 'Qual a diferença entre tarefas e metas?'])('explica o app sem propor alterações: %s', async question => {
     const res = { json: vi.fn() } as unknown as Response
     await askAssistant({ userId: 'user', body: { question } } as unknown as Request, res)
     expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ intent: 'app.help', source: 'deterministic', evidence: expect.arrayContaining([expect.objectContaining({ path: expect.any(String) })]) }))

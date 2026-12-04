@@ -30,7 +30,7 @@ export async function detectAutomationProposal(userId:string,question:string){
     const interaction=await ai.interactions.create({
       model:env.GEMINI_MODEL,
       input:[
-        'Você detecta pedidos para CRIAR AUTOMAÇÕES recorrentes no Ritunexo.',
+        'Você detecta pedidos para CRIAR AUTOMAÇÕES recorrentes no SnorksLife.',
         'Só chame a função se o usuário usar recorrência: todo dia, toda semana, segunda/quarta/sexta, diariamente, semanalmente etc.',
         'Não crie automação para ações pontuais.',
         'Tipos permitidos: create_task, weekly_summary, habit_reminder, custom_reminder.',

@@ -1,4 +1,4 @@
-# LifeTracker PWA
+# SnorksLife PWA
 
 A Fase 18 adiciona instalação como aplicativo usando Web App Manifest e Service Worker.
 

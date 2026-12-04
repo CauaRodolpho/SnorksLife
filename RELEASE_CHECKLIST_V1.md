@@ -1,4 +1,4 @@
-# LifeTracker V1.0 — Checklist de lançamento
+# SnorksLife V1.0 — Checklist de lançamento
 
 ## Obrigatório
 - [ ] `pnpm prod:validate`

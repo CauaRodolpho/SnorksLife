@@ -10,7 +10,7 @@ import { disablePush, enablePush, getPushStatus, sendTestPush } from '@/features
 import { useInstallPrompt } from '@/features/pwa/use-install-prompt'
 
 const defaults: UserSettings = { theme: 'system', language: 'pt-BR', timezone: 'America/Sao_Paulo', notifications: true, habitReminders: true, taskReminders: true, goalReminders: true, nutritionReminders: false, workoutReminders: false, weeklySummary: true }
-const supportUrl = `https://wa.me/5516996247033?text=${encodeURIComponent('Olá! Preciso de suporte com o Ritunexo.')}`
+const supportUrl = `https://wa.me/5516996247033?text=${encodeURIComponent('Olá! Preciso de suporte com o SnorksLife.')}`
 
 function Toggle({ checked, onChange, label, description, icon: Icon }: { checked: boolean; onChange: (v:boolean)=>void; label:string; description:string; icon: React.ComponentType<{size?:number; className?:string}> }) {
   return <label className="flex cursor-pointer items-center gap-4 rounded-xl border border-app-border p-4 transition hover:bg-surface-muted/60"><div className="grid size-10 shrink-0 place-items-center rounded-xl bg-app-primary-soft text-app-primary"><Icon size={18}/></div><div className="min-w-0 flex-1"><p className="text-sm font-semibold text-app-text">{label}</p><p className="mt-0.5 text-xs text-app-muted">{description}</p></div><input className="sr-only" type="checkbox" checked={checked} onChange={(e)=>onChange(e.target.checked)}/><span className={`relative h-6 w-11 shrink-0 rounded-full transition ${checked ? 'bg-app-primary' : 'bg-surface-muted border border-app-border'}`}><span className={`absolute top-1 size-4 rounded-full bg-white shadow transition ${checked ? 'left-6' : 'left-1'}`}/></span></label>
@@ -66,14 +66,14 @@ export function SettingsPage() {
     <Card className="p-5"><h2 className="font-bold text-app-text">Precisa de ajuda para começar?</h2><p className="mt-2 text-sm text-app-muted">Conheça as áreas e experimente sugestões que você pode editar antes de salvar.</p><Link to="/guide" className="mt-3 inline-flex min-h-11 items-center rounded-xl bg-app-primary px-4 text-sm font-semibold text-white">Conhecer o app</Link></Card>
     <Card className="p-5">
       <div className="flex items-center gap-2"><MessageCircle size={20} className="shrink-0 text-app-primary" aria-hidden="true"/><h2 className="font-bold text-app-text">Suporte</h2></div>
-      <p className="mt-2 text-sm leading-6 text-app-muted">Encontrou um problema, tem uma dúvida ou quer sugerir uma melhoria? Fale com o responsável pelo Ritunexo.</p>
+      <p className="mt-2 text-sm leading-6 text-app-muted">Encontrou um problema, tem uma dúvida ou quer sugerir uma melhoria? Fale com o responsável pelo SnorksLife.</p>
       <a href={supportUrl} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-app-primary px-4 py-2.5 text-sm font-semibold text-white transition hover:opacity-90"><MessageCircle size={18} className="shrink-0" aria-hidden="true"/>Falar com o suporte no WhatsApp<span className="sr-only"> (abre em outra aba)</span></a>
       <p className="mt-3 text-xs leading-5 text-app-muted">WhatsApp: (16) 99624-7033. Você revisa e envia a mensagem pelo WhatsApp.</p>
     </Card>
     <Card>
       <div className="p-5">
-        <h2 className="font-bold text-app-text">Instalar Ritunexo</h2>
-        {installed ? <p className="mt-2 text-sm text-app-muted">Você está usando o Ritunexo no modo aplicativo.</p> : <>
+        <h2 className="font-bold text-app-text">Instalar SnorksLife</h2>
+        {installed ? <p className="mt-2 text-sm text-app-muted">Você está usando o SnorksLife no modo aplicativo.</p> : <>
           <p className="mt-2 text-sm text-app-muted">Adicione à tela inicial para abrir em uma janela própria. O acesso aos seus dados precisa de internet.</p>
           <Button className="mt-4 min-h-11" disabled={installBusy} onClick={() => void installApp()}>{installBusy ? 'Abrindo instalação...' : 'Instalar aplicativo'}</Button>
           {showInstallHelp && <div role="status" className="mt-3 space-y-2 text-sm text-app-muted"><p>A confirmação automática ainda não está disponível neste navegador. Você pode instalar pelo menu:</p><p><strong>Android / Brave ou Chrome:</strong> abra o menu ⋮ e escolha “Instalar aplicativo” ou “Adicionar à tela inicial”.</p><p><strong>iPhone / Safari:</strong> toque em Compartilhar → Adicionar à Tela de Início → Adicionar.</p><p><strong>Computador:</strong> procure o ícone de instalação na barra de endereço do Chrome ou Edge. Se estiver em um navegador integrado, abra o site no navegador do dispositivo.</p></div>}
@@ -101,7 +101,7 @@ export function SettingsPage() {
       </div>
     </Card>
     <Card>
-      <div className="border-b border-app-border p-5"><div className="flex items-center gap-2"><BellRing size={19} className="text-app-primary"/><h2 className="font-bold text-app-text">Web Push</h2></div><p className="mt-1 text-sm text-app-muted">Receba alertas no dispositivo mesmo quando o Ritunexo não estiver aberto.</p></div>
+      <div className="border-b border-app-border p-5"><div className="flex items-center gap-2"><BellRing size={19} className="text-app-primary"/><h2 className="font-bold text-app-text">Web Push</h2></div><p className="mt-1 text-sm text-app-muted">Receba alertas no dispositivo mesmo quando o SnorksLife não estiver aberto.</p></div>
       <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
         <div><p className="font-semibold text-app-text">{pushEnabled ? 'Servidor de push disponível' : 'Web Push não configurado no servidor'}</p><p className="mt-1 text-sm text-app-muted">{pushDevices} dispositivo(s) inscrito(s) nesta conta.</p></div>
         <div className="flex flex-wrap gap-2">

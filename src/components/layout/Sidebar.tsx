@@ -15,7 +15,7 @@ export function Sidebar() {
     <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 border-r border-app-border bg-surface lg:flex lg:flex-col">
       <div className="flex h-20 items-center gap-3 px-6">
         <div className="grid size-10 place-items-center rounded-2xl bg-app-primary text-white shadow-lg shadow-black/10"><Activity size={21} /></div>
-        <div><p className="text-base font-bold tracking-tight text-app-text">Ritunexo</p><p className="text-xs text-app-muted">Seu painel pessoal</p></div>
+        <div><p className="text-base font-bold tracking-tight text-app-text">SnorksLife</p><p className="text-xs text-app-muted">Seu painel pessoal</p></div>
       </div>
 
       <nav className="flex-1 space-y-1 px-3 py-3">

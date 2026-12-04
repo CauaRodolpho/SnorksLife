@@ -34,7 +34,7 @@ export async function routeWithGeminiTools(userId:string,question:string){
     const interaction=await ai.interactions.create({
       model:env.GEMINI_MODEL,
       input:[
-        'Você é o roteador de ferramentas do Ritunexo.',
+        'Você é o roteador de ferramentas do SnorksLife.',
         'Escolha somente as funções necessárias para responder a pergunta.',
         'Você pode chamar várias funções em paralelo quando a pergunta combinar áreas.',
         'Nunca invente números. Não responda com números por conta própria.',

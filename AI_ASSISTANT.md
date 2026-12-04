@@ -1,7 +1,7 @@
-# LifeTracker Assistente — Fase 22.1 (Gemini + local-first)
+# SnorksLife Assistente — Fase 22.1 (Gemini + local-first)
 
 ## Prioridade: custo zero
-O LifeTracker tenta interpretar cada pergunta localmente primeiro.
+O SnorksLife tenta interpretar cada pergunta localmente primeiro.
 
 Fluxo:
 1. usuário envia a pergunta;

@@ -1,4 +1,4 @@
-# Ritunexo — análise e evolução da marca
+# SnorksLife — análise e evolução da marca
 
 Pesquisa pública em 03/12/2026. Comparação de páginas oficiais e descrição de loja; não foram instalados APKs nem criadas contas nos concorrentes. Funcionalidades anunciadas não foram certificadas por teste prático. Nenhum código, marca, texto promocional ou tela foi copiado.
 
@@ -15,11 +15,11 @@ Pesquisa pública em 03/12/2026. Comparação de páginas oficiais e descrição
 1. Rotina de hoje na tela inicial: até oito hábitos ativos do painel, conclusão e desfazer explícitos, estado de salvamento e erro. Hábitos de dias úteis são ocultados no fim de semana; frequência semanal continua sob escolha do usuário. Não representa uma rotina ordenada configurável nem um calendário completo.
 2. Revisão de períodos de sete dias nos Relatórios, escolhidos dentre os seis intervalos já fornecidos pela API. Contagem de registros reais, resultado financeiro e download TXT local. Datas sem conversão indevida de dia por UTC. O painel não julga a vida nem prescreve mudanças.
 3. Água em quantidade personalizada, além dos atalhos: inteiro de 1 a 10.000 ml, conforme o validador existente. O app registra consumo informado e não recomenda um volume universal.
-4. Rebranding visível e PWA para Ritunexo, com histórico de nome preservado.
+4. Rebranding visível e PWA para SnorksLife, com histórico de nome preservado.
 
 ## Nome e compatibilidade
 
-Ritunexo combina ritmo e nexo: acompanhar uma rotina e relacionar os registros. Buscas exatas por Ritunexo e por Ritunexo em lojas não retornaram resultados nesta pesquisa. Isso não garante exclusividade, domínio disponível ou registrabilidade. A busca formal no INPI continua pendente.
+SnorksLife foi escolhido pelo responsável pelo projeto em 03/12/2026, substituindo Ritunexo. A pesquisa anterior sem resultados referia-se exclusivamente a Ritunexo e não se aplica a SnorksLife. A disponibilidade de SnorksLife não foi confirmada; a verificação de usos anteriores, marcas semelhantes e INPI permanece pendente. Não foi criada identidade visual baseada em personagens de terceiros.
 
 O nome foi alterado nas telas, instruções, suporte, título HTML, manifesto, notificações e textos de ajuda. Conta, cookies, chaves de preferências, eventos internos, id/scope/start_url da PWA e URL de hospedagem são preservados para manter compatibilidade. O repositório e a infraestrutura ainda podem conter identificadores lifetracker. Não houve compra de domínio ou registro de marca.
 
@@ -40,4 +40,4 @@ Rotinas ordenadas e personalizadas, catálogo de refeições reutilizáveis e vi
 
 Preflight aprovado: tipos do frontend e da API, 47 testes Vitest, 2 testes de smoke, builds, orçamento de bundle e scanner de segredos. Após adicionar a checagem de compatibilidade entre nomes, 48 testes Vitest passaram. A publicação e revisão visual são verificadas separadamente. A marca não deve ser apresentada como registrada até concluir a análise específica.
 
-Publicação 494c8f9: frontend Vercel READY. Smoke HTTPS passou em frontend, health, ready/banco, manifesto e service worker após a inicialização do Render. Sessão existente preservada e rotina de hoje confirmadas no navegador. Primeira tentativa de smoke expirou durante a atualização da API; repetição aprovada. Revisão visual final de relatórios e hidratação em andamento.
+Publicação 494c8f9: frontend Vercel READY. Smoke HTTPS passou em frontend, health, ready/banco, manifesto e service worker após a inicialização do Render. Sessão existente preservada e rotina de hoje confirmadas no navegador. Primeira tentativa de smoke expirou durante a atualização da API; repetição aprovada. Render confirmou Deploy succeeded|Live. Relatórios e hidratação personalizada foram conferidos visualmente no desktop. A emulação móvel não aplicou a largura solicitada nesta sessão; validação em celular físico permanece pendente.

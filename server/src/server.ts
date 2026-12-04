@@ -8,7 +8,7 @@ const stopScheduler = startNotificationScheduler()
 const stopAutomationScheduler = startAutomationScheduler()
 
 const server = app.listen(env.PORT, '0.0.0.0', () => {
-  console.log(`Ritunexo API ativa na porta ${env.PORT}`)
+  console.log(`SnorksLife API ativa na porta ${env.PORT}`)
 })
 
 async function shutdown(signal: string) {

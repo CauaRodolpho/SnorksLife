@@ -1,4 +1,4 @@
-# Publicação do LifeTracker
+# Publicação do SnorksLife
 
 ## Estado
 

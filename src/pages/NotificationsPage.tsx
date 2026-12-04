@@ -81,7 +81,7 @@ export function NotificationsPage() {
       <button onClick={() => setFilter('unread')} className={`rounded-xl px-4 py-2 text-sm font-medium transition ${filter === 'unread' ? 'bg-app-primary text-white' : 'border border-app-border bg-surface text-app-muted hover:text-app-text'}`}>Não lidas ({unread})</button>
     </div>
 
-    {visible.length === 0 ? <EmptyState icon={Bell} title={filter === 'unread' ? 'Nenhuma notificação não lida' : 'Nenhuma notificação por enquanto'} description="O Ritunexo cria alertas somente quando existe algo real que precisa da sua atenção." /> : <Card className="overflow-hidden p-0">
+    {visible.length === 0 ? <EmptyState icon={Bell} title={filter === 'unread' ? 'Nenhuma notificação não lida' : 'Nenhuma notificação por enquanto'} description="O SnorksLife cria alertas somente quando existe algo real que precisa da sua atenção." /> : <Card className="overflow-hidden p-0">
       <div className="divide-y divide-app-border">
         {visible.map((item) => {
           const Icon = icons[item.type as keyof typeof icons] ?? Bell

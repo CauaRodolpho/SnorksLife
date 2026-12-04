@@ -96,7 +96,7 @@ async function executeAutomation(automation:any, prisma:Prisma.TransactionClient
         userId:automation.userId,
         fingerprint:`automation:${automation.id}:${automation.lastRunKey ?? Date.now()}:weekly`,
         type:'weekly_summary',level:'info',
-        title:payload.title||'Resumo semanal do Ritunexo',
+        title:payload.title||'Resumo semanal do SnorksLife',
         message,actionPath:'/analytics',sourceType:'automation',sourceId:automation.id,
       },
     })

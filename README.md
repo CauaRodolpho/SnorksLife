@@ -1,8 +1,8 @@
-> Ritunexo é o novo nome do projeto anteriormente chamado LifeTracker. A mudança de marca não altera a autoria, as contas ou os registros existentes. Identificadores técnicos antigos são mantidos por compatibilidade. Pesquisa de nome na web não equivale a registro de marca.
+> SnorksLife é o nome atual do projeto, anteriormente chamado LifeTracker e Ritunexo. A troca preserva contas e registros. Identificadores técnicos antigos são mantidos por compatibilidade. A disponibilidade de marca ainda não foi confirmada.
 
-# Ritunexo
+# SnorksLife
 
-Ritunexo centraliza finanças, treinos, alimentação, hábitos, tarefas, metas e agenda em uma aplicação pessoal. O objetivo é reduzir informações espalhadas e apresentar uma visão do progresso a partir dos registros de cada conta. Uma conta nova começa vazia.
+SnorksLife centraliza finanças, treinos, alimentação, hábitos, tarefas, metas e agenda em uma aplicação pessoal. O objetivo é reduzir informações espalhadas e apresentar uma visão do progresso a partir dos registros de cada conta. Uma conta nova começa vazia.
 
 ## Estado da versão
 
@@ -166,7 +166,7 @@ Em produção use `VITE_API_URL=/api` e `CLIENT_URL` igual à origem pública do
 
 ## Engenharia assistida por IA e aprendizados
 
-O Ritunexo é um estudo de caso de engenharia de software assistida por IA ao longo de 35 fases. O ChatGPT auxiliou na geração de código, propostas de arquitetura, explicações técnicas e diagnóstico de problemas.
+O SnorksLife é um estudo de caso de engenharia de software assistida por IA ao longo de 35 fases. O ChatGPT auxiliou na geração de código, propostas de arquitetura, explicações técnicas e diagnóstico de problemas.
 
 A participação do responsável pelo projeto incluiu idealização, definição de requisitos, direcionamento, configuração do ambiente, execução das orientações, investigação de erros e aprendizado. Isso não representa autoria humana integral do código gerado pela IA.
 

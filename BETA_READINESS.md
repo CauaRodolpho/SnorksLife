@@ -1,4 +1,4 @@
-# LifeTracker — auditoria de prontidão do beta
+# SnorksLife — auditoria de prontidão do beta
 
 Data: 02/12/2026. Objetivo: produto utilizável por pessoas reais. Este documento não é certificação jurídica, teste de carga nem garantia de disponibilidade.
 

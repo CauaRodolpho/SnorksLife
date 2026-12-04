@@ -1,4 +1,4 @@
-# LifeTracker Web Push — Fase 19
+# SnorksLife Web Push — Fase 19
 
 ## 1. Gerar VAPID
 ```bash

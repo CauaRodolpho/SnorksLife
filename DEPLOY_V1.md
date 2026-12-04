@@ -1,4 +1,4 @@
-# LifeTracker V1.0 — Deploy Final
+# SnorksLife V1.0 — Deploy Final
 
 ## Requisitos
 - Node.js 20.19+ para comandos locais
