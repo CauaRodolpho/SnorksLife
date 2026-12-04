@@ -31,7 +31,11 @@ Fonte: [JSON agregado com ambiente](evidence/local-load.json). Uma execução pe
 
 ## CI, publicação e interface
 
-Workflows de qualidade e amostra diária foram preparados sem credenciais de produção. Só um run remoto concluído permite afirmar CI aprovada. O deploy desta rodada e as interações da demo serão conferidos após a publicação; o registro será atualizado com o resultado observado.
+CI remota concluída com success no commit c95d95fbabb130454cf8f01745b928a2c287a1d6: https://github.com/CauaRodolpho/Lifetracker/actions/runs/47246693862. Workflow de amostra diária configurado; ainda não foi observado um disparo agendado. Não usa credenciais de produção.
+
+Vercel confirmou READY para a aplicação (c95d95f) e para o portfólio (e4488a7). Smoke HTTPS aprovou frontend, health, ready/banco, manifesto e service worker. No navegador, a demo permitiu concluir uma atividade, refletir uma conclusão na revisão, consultar finanças fictícias e reiniciar para zero. O estudo de caso foi observado com largura efetiva 390 px e scrollWidth 375, sem overflow horizontal. É emulação, não teste em aparelho físico.
+
+O portfólio foi compilado, passou em TypeScript e ESLint nos dois arquivos alterados. Card, modal, ilustrações e link para o estudo de caso foram conferidos no site publicado. O banco local foi conferido com zero contas após os testes e o contêiner foi encerrado.
 
 As prévias SVG são ilustrações com dados fictícios. Ainda não houve gravação de vídeo com o autor. O roteiro está no estudo de caso. O guia de entrevista foi preparado, mas a explicação pelo responsável precisa de prática humana.
 

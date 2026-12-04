@@ -10,7 +10,7 @@ Revisão de referência: 03/12/2026. Resultados desta rodada devem ser registrad
 | Smoke rejeita falso positivo de SPA | `scripts/smoke-test.test.mjs` | E2E visual completo |
 | 28 verificações de integração | `scripts/api-integration.mjs` | Todos os endpoints e combinações de entrada |
 | 11 verificações de recuperação | `scripts/readiness-integration.mjs` | Recuperação por e-mail ou pentest |
-| CI definida para banco descartável | `.github/workflows/quality.yml` | Execução remota aprovada enquanto não houver um run confirmado |
+| CI executada com banco descartável | `.github/workflows/quality.yml` | Certificação de segurança ou execução contínua |
 | Amostra diária de disponibilidade definida | `.github/workflows/availability.yml` | Monitoramento contínuo, paging, disponibilidade percentual |
 | Ensaio de carga reproduzível | `scripts/local-load.mjs`, `evidence/local-load.json` | Quantidade de usuários suportados em produção |
 | Dump/restauração de sentinela sintética | `scripts/backup-drill.mjs` | Backup de produção, criptografia ou RPO/RTO garantidos |
@@ -22,3 +22,5 @@ Revisão de referência: 03/12/2026. Resultados desta rodada devem ser registrad
 Não usar badges de CI verdes sem run aprovado; não somar verificações heterogêneas como uma taxa de cobertura; não anunciar percentuais de disponibilidade sem observação temporal. As medições locais incluem ambiente e cenário. A demonstração e suas imagens devem indicar dados fictícios.
 
 O repositório pode estar privado. Um avaliador precisa de acesso autorizado ao código; publicar o estudo de caso não muda a visibilidade do GitHub.
+
+Run remoto aprovado: [Quality and isolated integration](https://github.com/CauaRodolpho/Lifetracker/actions/runs/47246693862), referente ao commit c95d95f.
