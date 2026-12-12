@@ -1,6 +1,7 @@
 import type { NextFunction, Request, Response, RequestHandler } from 'express'
 import { verifySession, passwordSessionVersion } from '../utils/jwt.js'
 import { prisma } from '../config/prisma.js'
+import { env } from '../config/env.js'
 
 export interface AuthenticatedRequest extends Request {
   userId: string
@@ -28,10 +29,11 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
     return res.status(401).json({ message: 'Sessão inválida ou expirada.' })
   }
   try {
-    const user = await prisma.user.findUnique({ where: { id: payload.sub }, select: { passwordHash: true, email: true } })
+    const user = await prisma.user.findUnique({ where: { id: payload.sub }, select: { passwordHash: true, email: true, emailVerifiedAt: true } })
     if (!user || payload.version !== passwordSessionVersion(user.passwordHash)) {
       return res.status(401).json({ message: 'Sessão inválida ou expirada.' })
     }
+    if (env.EMAIL_VERIFICATION_REQUIRED && !user.emailVerifiedAt) return res.status(401).json({ message: 'Confirme seu e-mail antes de acessar seus dados.' })
     const request = req as AuthenticatedRequest
     request.userId = payload.sub
     request.userEmail = user.email

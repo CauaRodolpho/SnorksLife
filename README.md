@@ -32,7 +32,7 @@ Reduzir registros espalhados, permitindo começar por uma área da rotina. Conta
 | Conta | Autenticação, preferências, exportação, exclusão e recuperação por código |
 | Experiência | PWA, temas, guia, ajuda pública e demo com dados fictícios |
 
-Web Push exige configuração e validação física. Não há recuperação por e-mail nem sincronização de dados offline.
+Web Push exige configuração e validação física. A [confirmação de e-mail](docs/EMAIL-VERIFICATION.md) está implementada e depende de ativação do remetente/serviço; recuperação de senha continua por código, sem envio por e-mail. Não há sincronização de dados offline.
 
 ## Tecnologias e decisões
 

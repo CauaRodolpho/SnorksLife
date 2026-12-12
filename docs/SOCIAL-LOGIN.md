@@ -1,5 +1,7 @@
 # Login Google/GitHub e revogação de sessões
 
+[Confirmação de e-mail e ativação dos botões](EMAIL-VERIFICATION.md). Ícones visíveis não equivalem a provedores configurados; botões indisponíveis ficam desabilitados até a API anunciar configuração válida.
+
 Esta alteração preserva contas e dados. Nenhuma exclusão ou redefinição de banco é necessária.
 
 ## Ativação

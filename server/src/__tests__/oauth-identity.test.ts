@@ -6,8 +6,8 @@ const identity = { provider: 'github' as const, subject: '123', email: 'A@exampl
 beforeEach(() => vi.resetAllMocks())
 describe('OAuth account isolation', () => {
   it('resolves by provider and immutable subject, not email', async () => {
-    mocks.account.mockResolvedValue({ user: { id: 'original' } })
-    expect(await resolveIdentity(identity)).toEqual({ id: 'original' })
+    mocks.account.mockResolvedValue({ user: { id: 'original', email: 'a@example.com', emailVerifiedAt: new Date() } })
+    expect(await resolveIdentity(identity)).toMatchObject({ id: 'original' })
     expect(mocks.user).not.toHaveBeenCalled()
   })
   it('does not attach a provider to an existing local account based on email', async () => {

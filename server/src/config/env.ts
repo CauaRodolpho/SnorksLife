@@ -7,6 +7,9 @@ const schema = z.object({
   DATABASE_URL: z.string().min(1),
   JWT_SECRET: z.string().min(48, 'JWT_SECRET deve ter pelo menos 48 caracteres'),
   SESSION_EPOCH: z.string().min(1).default('1'),
+  EMAIL_VERIFICATION_REQUIRED: z.enum(['true', 'false']).default('false').transform(value => value === 'true'),
+  RESEND_API_KEY: z.string().optional(),
+  AUTH_EMAIL_FROM: z.string().optional(),
   OAUTH_CALLBACK_ORIGIN: z.string().url().optional(),
   GOOGLE_CLIENT_ID: z.string().optional(),
   GOOGLE_CLIENT_SECRET: z.string().optional(),
@@ -23,6 +26,9 @@ const schema = z.object({
 })
 
 const parsed = schema.parse(process.env)
+if (parsed.EMAIL_VERIFICATION_REQUIRED && (!parsed.RESEND_API_KEY || !parsed.AUTH_EMAIL_FROM)) {
+  throw new Error('Verificação de e-mail exige RESEND_API_KEY e AUTH_EMAIL_FROM configurados na API.')
+}
 for (const provider of ['GOOGLE', 'GITHUB'] as const) {
   if (!!parsed[`${provider}_CLIENT_ID`] !== !!parsed[`${provider}_CLIENT_SECRET`]) {
     throw new Error(`${provider}: configure CLIENT_ID e CLIENT_SECRET juntos.`)

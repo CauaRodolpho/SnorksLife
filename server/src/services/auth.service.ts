@@ -17,7 +17,7 @@ export async function createUser(input: { name: string; email: string; password:
       passwordHash,
       settings: { create: {} },
     },
-    select: { id: true, name: true, email: true, createdAt: true },
+    select: { id: true, name: true, email: true, createdAt: true, emailVerifiedAt: true },
   })
   return { ...user, sessionVersion: passwordSessionVersion(passwordHash) }
 }
@@ -28,5 +28,5 @@ export async function authenticateUser(input: { email: string; password: string 
   const valid = await bcrypt.compare(input.password, user?.passwordHash ?? absentUserHash)
   if (!user || !valid) return null
 
-  return { id: user.id, name: user.name, email: user.email, createdAt: user.createdAt, sessionVersion: passwordSessionVersion(user.passwordHash) }
+  return { id: user.id, name: user.name, email: user.email, createdAt: user.createdAt, emailVerifiedAt: user.emailVerifiedAt, sessionVersion: passwordSessionVersion(user.passwordHash) }
 }

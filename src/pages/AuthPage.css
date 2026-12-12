@@ -52,3 +52,7 @@
   .auth-fields{gap:10px}
   .auth-legal{margin-top:10px}
 }
+.auth-provider:disabled{opacity:.5;cursor:not-allowed}
+.auth-notice{font-size:13px;line-height:1.6;color:#d0c3ff}
+.auth-verification-layout{display:grid;place-items:center;padding:24px;grid-column:1/-1}
+.auth-verification-layout .auth-form{justify-self:center}

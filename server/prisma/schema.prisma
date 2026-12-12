@@ -15,6 +15,10 @@ model User {
   email                 String                 @unique
   passwordHash          String
   recoveryCodeHash      String?
+  emailVerifiedAt       DateTime?
+  emailVerificationHash String?                @unique
+  emailVerificationExpiresAt DateTime?
+  emailVerificationSentAt DateTime?
   createdAt             DateTime               @default(now())
   updatedAt             DateTime               @updatedAt
   oauthAccounts         OAuthAccount[]

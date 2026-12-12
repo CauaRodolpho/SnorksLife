@@ -6,6 +6,7 @@ import { OnboardingGate } from '@/components/auth/OnboardingGate'
 import { LoadingState } from '@/components/feedback/LoadingState'
 
 const AuthPage = lazy(() => import('@/pages/AuthPage').then(m => ({ default: m.AuthPage })))
+const VerifyEmailPage = lazy(() => import('@/pages/VerifyEmailPage').then(m => ({ default: m.VerifyEmailPage })))
 const DashboardPage = lazy(() => import('@/pages/DashboardPage').then(m => ({ default: m.DashboardPage })))
 const FinancePage = lazy(() => import('@/pages/FinancePage').then(m => ({ default: m.FinancePage })))
 const WorkoutsPage = lazy(() => import('@/pages/WorkoutsPage').then(m => ({ default: m.WorkoutsPage })))
@@ -46,6 +47,7 @@ export function AppRoutes() {
         <Route path="/help" element={<ServiceInfoPage kind="help" />} />
         <Route path="/recover" element={<RecoverPage />} />
         <Route path="/login" element={<AuthPage mode="login" />} />
+        <Route path="/verify-email" element={<VerifyEmailPage />} />
         <Route path="/register" element={<AuthPage mode="register" />} />
 
         <Route element={<ProtectedRoute />}>

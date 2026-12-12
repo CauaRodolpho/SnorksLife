@@ -13,7 +13,7 @@ export function login(input: { email: string; password: string }) {
 }
 
 export function register(input: { name: string; email: string; password: string }) {
-  return http<AuthResponse>('/auth/register', {
+  return http<AuthResponse | { verificationRequired: true; message: string }>('/auth/register', {
     method: 'POST',
     body: JSON.stringify(input),
   })

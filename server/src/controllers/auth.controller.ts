@@ -5,6 +5,7 @@ import { authenticateUser, createUser } from '../services/auth.service.js'
 import { signSession, sessionCookieOptions as cookieOptions } from '../utils/jwt.js'
 import { loginSchema, registerSchema } from '../validators/auth.validators.js'
 import type { AuthenticatedRequest } from '../middleware/auth.middleware.js'
+import { sendVerification } from '../services/email-verification.service.js'
 
 export async function register(req: Request, res: Response) {
   const parsed = registerSchema.safeParse(req.body)
@@ -12,6 +13,11 @@ export async function register(req: Request, res: Response) {
 
   try {
     const { sessionVersion, ...user } = await createUser(parsed.data)
+    if (env.EMAIL_VERIFICATION_REQUIRED) {
+      try { await sendVerification(user.id, user.email) }
+      catch { return res.status(202).json({ verificationRequired: true, message: 'Conta criada, mas o e-mail não pôde ser enviado. Solicite outro link na tela de login.' }) }
+      return res.status(202).json({ verificationRequired: true, message: 'Confirme seu e-mail pelo link enviado antes de entrar. Confira também o spam.' })
+    }
     res.cookie('lifetracker_session', signSession({ sub: user.id, email: user.email, version: sessionVersion }), cookieOptions)
     return res.status(201).json({ user })
   } catch (error) {
@@ -26,6 +32,7 @@ export async function login(req: Request, res: Response) {
 
   const authenticated = await authenticateUser(parsed.data)
   if (!authenticated) return res.status(401).json({ message: 'E-mail ou senha incorretos.' })
+  if (env.EMAIL_VERIFICATION_REQUIRED && !authenticated.emailVerifiedAt) return res.status(403).json({ message: 'Confirme seu e-mail antes de entrar. Use “Enviar link de confirmação” abaixo.' })
   const { sessionVersion, ...user } = authenticated
 
   res.cookie('lifetracker_session', signSession({ sub: user.id, email: user.email, version: sessionVersion }), cookieOptions)

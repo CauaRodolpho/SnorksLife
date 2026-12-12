@@ -4,6 +4,7 @@ import { prisma } from '../config/prisma.js'
 import type { AuthenticatedRequest } from '../middleware/auth.middleware.js'
 import { passwordSchema, profileSchema, settingsSchema } from '../validators/account.validators.js'
 import { passwordSessionVersion, signSession, sessionCookieOptions } from '../utils/jwt.js'
+import { env } from '../config/env.js'
 
 const settingsSelect = {
   theme: true,
@@ -31,12 +32,14 @@ export async function updateProfile(req: AuthenticatedRequest, res: Response) {
   const parsed = profileSchema.safeParse(req.body)
   if (!parsed.success) return res.status(400).json({ message: parsed.error.issues[0]?.message ?? 'Dados inválidos.' })
 
+  if (env.EMAIL_VERIFICATION_REQUIRED && parsed.data.email.trim().toLowerCase() !== req.userEmail.toLowerCase()) return res.status(400).json({ message: 'A troca de e-mail está temporariamente indisponível. Seu endereço verificado será preservado.' })
+
   const emailOwner = await prisma.user.findFirst({ where: { email: parsed.data.email, NOT: { id: req.userId } }, select: { id: true } })
   if (emailOwner) return res.status(409).json({ message: 'Este e-mail já está em uso.' })
 
   const user = await prisma.user.update({
     where: { id: req.userId },
-    data: parsed.data,
+    data: { ...parsed.data, ...(parsed.data.email.trim().toLowerCase() !== req.userEmail.toLowerCase() ? { emailVerifiedAt: null, emailVerificationHash: null, emailVerificationExpiresAt: null, emailVerificationSentAt: null } : {}) },
     select: { id: true, name: true, email: true, createdAt: true, updatedAt: true },
   })
   return res.json({ user })
