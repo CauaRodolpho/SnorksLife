@@ -118,6 +118,16 @@ O ensaio local de carga não estima usuários suportados em produção. [Operaç
 
 Contato: [cauarodolpho@gmail.com](mailto:cauarodolpho@gmail.com). Documentos de fases na raiz preservam histórico e contagens antigas; para o estado atual use este README e `docs/VALIDATION.md`.
 
+## Capturas complementares
+
+### Notebook
+
+![Notebook](https://raw.githubusercontent.com/CauaRodolpho/Portifolio-Caua-Rodolpho/main/public/projects/4k/snorkslife-notebook.webp)
+
+### Celulares
+
+![Celulares](https://raw.githubusercontent.com/CauaRodolpho/Portifolio-Caua-Rodolpho/main/public/projects/4k/snorkslife-cover.webp)
+
 ## Autor e uso
 
 **Cauã Rodolpho** · Desenvolvedor Front-End
