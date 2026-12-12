@@ -4,6 +4,12 @@
 
 Esta alteração preserva contas e dados. Nenhuma exclusão ou redefinição de banco é necessária.
 
+## Experiência de acesso aprovada
+
+O login GitHub segue o consentimento padrão do provedor. Uma pessoa sem autorização concede `read:user` e `user:email` no GitHub; em acessos seguintes, o GitHub pode reutilizar a autorização e a sessão existentes. O aplicativo não força um novo consentimento a cada entrada nem solicita acesso a repositórios.
+
+Após validar o retorno, consultar a identidade e exigir e-mail primário verificado pelo GitHub, o SnorksLife cria ou encontra a conta vinculada e emite sua sessão. Não exige um segundo link por e-mail do SnorksLife para esse login social. A confirmação por link para contas locais é uma configuração separada. Excluir uma conta no banco do SnorksLife não revoga a autorização guardada pelo GitHub.
+
 ## Emissor do GitHub (RFC 9207)
 
 O emissor esperado para o parâmetro `iss` no retorno do GitHub é `https://github.com/login/oauth`, e não apenas `https://github.com`. O valor incorreto foi reproduzido em teste gerando `stage: flow` e `OAUTH_INVALID_RESPONSE`, antes da troca de código. O controller agora valida o emissor correto e exige sua presença; os testes recusam emissor ausente, domínio falso e o valor incorreto anterior. Referência complementar: [relato reproduzível do mesmo comportamento](https://github.com/langfuse/langfuse/issues/13091).
