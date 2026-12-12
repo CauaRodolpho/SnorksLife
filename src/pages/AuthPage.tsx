@@ -1,6 +1,6 @@
-import { PublicFooter } from '@/components/layout/PublicFooter'
+import './AuthPage.css'
 import { useEffect, useState } from 'react'
-import { Activity, ArrowRight, LoaderCircle } from 'lucide-react'
+import { Activity, ArrowRight, Eye, EyeOff, Github, LoaderCircle, LockKeyhole, Mail, UserRound } from 'lucide-react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router'
 import { login, register } from '@/features/auth/auth.service'
 import { ApiError, http } from '@/services/http'
@@ -14,6 +14,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const [providers, setProviders] = useState({ google: false, github: false })
@@ -47,50 +48,50 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
   }
 
   return (
-    <main className="grid min-h-screen place-items-center bg-app-bg px-4 py-10 text-app-text">
-      <form onSubmit={handleSubmit} className="w-full max-w-md rounded-3xl border border-app-border bg-surface p-6 shadow-2xl shadow-black/10 sm:p-8">
-        <div className="mb-8 flex items-center gap-3">
-          <div className="grid size-11 place-items-center rounded-2xl bg-app-primary text-white"><Activity size={22} /></div>
-          <div><p className="font-bold">SnorksLife</p><p className="text-xs text-app-muted">Seu painel pessoal</p></div>
-        </div>
-
-        <h1 className="text-2xl font-bold">{isLogin ? 'Bem-vindo de volta' : 'Crie sua conta'}</h1>
-        <p className="mt-2 text-sm text-app-muted">{isLogin ? 'Entre para acessar seus dados reais.' : 'Sua conta começa vazia e só recebe aquilo que você cadastrar.'}</p>
-        {oauthError && <p role="alert" className="mt-4 text-sm text-red-500">{oauthError === 'account_exists' ? 'Já existe uma conta com esse e-mail. Entre pelo método original; contas não são vinculadas automaticamente.' : 'Não foi possível confirmar o acesso. Tente novamente.'}</p>}
-        {(providers.google || providers.github) && <div className="mt-5 grid gap-3">
-          {(['google', 'github'] as const).filter(provider => providers[provider]).map(provider => <a key={provider} href={`${apiUrl}/auth/oauth/${provider}`} className="flex min-h-11 items-center justify-center rounded-xl border border-app-border px-4 py-3 text-sm font-semibold">Continuar com {provider === 'google' ? 'Google' : 'GitHub'}</a>)}
-          <p className="text-center text-xs text-app-muted">ou use seu e-mail e senha</p>
+    <main className="auth-scene">
+<div className="auth-wave" aria-hidden="true"><svg viewBox="0 0 1440 700" preserveAspectRatio="none"><defs><linearGradient id="auth-ribbon"><stop stopColor="#b8c5ff" stopOpacity="0.1"/><stop offset=".5" stopColor="#8b7cf8" stopOpacity=".8"/><stop offset="1" stopColor="#67d9f2" stopOpacity=".3"/></linearGradient></defs><path d="M-100 560 C300 740 460 100 900 320 S1300 520 1540 250 L1540 700 L-100 700Z" fill="url(#auth-ribbon)"/><path d="M-100 560 C300 740 460 100 900 320 S1300 520 1540 250" fill="none" stroke="white" strokeOpacity=".65" strokeWidth="2"/></svg></div>
+<header className="auth-header"><Link to="/" className="auth-logo"><span><Activity size={23}/></span>SnorksLife</Link><Link to="/help" className="auth-help" aria-label="Ajuda e suporte">Precisa de ajuda? <ArrowRight size={14}/></Link></header>
+<div className="auth-layout"><section className="auth-intro" aria-label="Sobre o SnorksLife"><p className="auth-eyebrow">SEU PAINEL PESSOAL</p><h2>Snorks<span>Life</span></h2><h3>Sua rotina, com mais clareza.</h3><p>Organize tarefas, crie hábitos e acompanhe seus objetivos<br/>em um só lugar. Pequenos passos, todos os dias.</p><div className="auth-note"><Activity size={17}/><span>Pequenos passos. Uma vida com mais equilíbrio.</span></div></section>
+      <form onSubmit={handleSubmit} className="auth-form" aria-busy={loading}>
+        <div className="auth-form-mark" aria-hidden="true"><Activity size={30}/></div>
+        <h1 className="text-2xl font-bold">{isLogin ? 'Bem-vindo de volta' : 'Comece do seu jeito.'}</h1>
+        <p className="auth-form-description">{isLogin ? 'Entre para continuar de onde parou.' : 'Sua conta começa vazia e só recebe aquilo que você cadastrar.'}</p>
+<nav className="auth-tabs" aria-label="Acesso à conta"><Link to="/login" aria-current={isLogin ? 'page' : undefined}>Entrar</Link><Link to="/register" aria-current={!isLogin ? 'page' : undefined}>Criar conta</Link></nav>
+        {oauthError && <p role="alert" className="auth-error">{oauthError === 'account_exists' ? 'Já existe uma conta com esse e-mail. Entre pelo método original; contas não são vinculadas automaticamente.' : 'Não foi possível confirmar o acesso. Tente novamente.'}</p>}
+        {(providers.google || providers.github) && <div className="auth-provider-list">
+          {(['google', 'github'] as const).filter(provider => providers[provider]).map(provider => <a key={provider} href={`${apiUrl}/auth/oauth/${provider}`} className="auth-provider">{provider === 'github' ? <Github size={18} aria-hidden="true"/> : <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285f4" d="M21.6 12.23c0-.71-.06-1.39-.18-2.05H12v3.88h5.38a4.6 4.6 0 0 1-2 3.02v2.51h3.24c1.9-1.75 2.98-4.33 2.98-7.36Z"/><path fill="#34a853" d="M12 22c2.7 0 4.96-.9 6.62-2.41l-3.24-2.51c-.9.6-2.04.96-3.38.96-2.6 0-4.8-1.76-5.58-4.12H3.08v2.59A10 10 0 0 0 12 22Z"/><path fill="#fbbc05" d="M6.42 13.92a6 6 0 0 1 0-3.84V7.49H3.08a10 10 0 0 0 0 9.02l3.34-2.59Z"/><path fill="#ea4335" d="M12 5.96c1.47 0 2.79.5 3.82 1.49l2.86-2.86A9.6 9.6 0 0 0 12 2a10 10 0 0 0-8.92 5.49l3.34 2.59C7.2 7.72 9.4 5.96 12 5.96Z"/></svg>}Continuar com {provider === 'google' ? 'Google' : 'GitHub'}</a>)}
+          <p className="auth-provider-caption">ou use seu e-mail e senha</p>
         </div>}
 
-        <div className="mt-6 space-y-4">
+        <div className="auth-fields">
           {!isLogin && (
-            <label className="block text-sm font-medium">Nome
-              <input value={name} onChange={(e) => setName(e.target.value)} required minLength={2} autoComplete="name" className="mt-2 w-full rounded-xl border border-app-border bg-surface-muted px-4 py-3 outline-none transition focus:border-app-primary" placeholder="Seu nome" />
+            <label className="auth-label">Nome
+              <div className="auth-input-wrap"><UserRound size={18} aria-hidden="true"/><input value={name} onChange={(e) => setName(e.target.value)} required minLength={2} autoComplete="name"  placeholder="Seu nome" maxLength={80}/></div>
             </label>
           )}
-          <label className="block text-sm font-medium">E-mail
-            <input value={email} onChange={(e) => setEmail(e.target.value)} required type="email" autoComplete="email" className="mt-2 w-full rounded-xl border border-app-border bg-surface-muted px-4 py-3 outline-none transition focus:border-app-primary" placeholder="voce@email.com" />
+          <label className="auth-label">E-mail
+            <div className="auth-input-wrap"><Mail size={18} aria-hidden="true"/><input value={email} onChange={(e) => setEmail(e.target.value)} required type="email" autoComplete="email"  placeholder="voce@email.com" maxLength={254}/></div>
           </label>
-          <label className="block text-sm font-medium">Senha
-            <input value={password} onChange={(e) => setPassword(e.target.value)} required minLength={isLogin ? 1 : 8} type="password" autoComplete={isLogin ? 'current-password' : 'new-password'} className="mt-2 w-full rounded-xl border border-app-border bg-surface-muted px-4 py-3 outline-none transition focus:border-app-primary" placeholder="••••••••" />
+          <label className="auth-label">Senha
+            <div className="auth-input-wrap"><LockKeyhole size={18} aria-hidden="true"/><input value={password} onChange={(e) => setPassword(e.target.value)} required minLength={isLogin ? 1 : 8} type={showPassword ? 'text' : 'password'} autoComplete={isLogin ? 'current-password' : 'new-password'}  placeholder="Sua senha"/><button type="button" className="auth-reveal" aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'} aria-pressed={showPassword} onClick={() => setShowPassword(value => !value)}>{showPassword ? <EyeOff size={18}/> : <Eye size={18}/>}</button></div>
           </label>
 
-          {error && <div role="alert" className="rounded-xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-500">{error}</div>}
+          {error && <div role="alert" className="auth-error">{error}</div>}
 
-          <button disabled={loading} className="flex w-full items-center justify-center gap-2 rounded-xl bg-app-primary px-4 py-3 text-sm font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60">
+          <button disabled={loading} className="auth-submit">
             {loading ? <LoaderCircle className="animate-spin" size={18} /> : <ArrowRight size={18} />}
             {loading ? 'Processando...' : isLogin ? 'Entrar' : 'Criar conta'}
           </button>
         </div>
 
-        <p className="mt-6 text-center text-sm text-app-muted">
+        <p className="auth-legal">
           {isLogin ? 'Ainda não possui conta? ' : 'Já possui conta? '}
-          <Link className="font-semibold text-app-primary hover:underline" to={isLogin ? '/register' : '/login'}>{isLogin ? 'Criar conta' : 'Entrar'}</Link>
+          <Link className="auth-inline-link" to={isLogin ? '/register' : '/login'}>{isLogin ? 'Criar conta' : 'Entrar'}</Link>
         </p>
-        {isLogin && <Link to="/recover" className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-app-primary">Esqueci minha senha</Link>}
-        {!isLogin && <p className="mt-4 text-xs leading-5 text-app-muted">Antes de cadastrar, leia as <Link className="underline" to="/terms">condições do beta</Link> e o <Link className="underline" to="/privacy">aviso de privacidade</Link>. Evite registrar informações que você não quer armazenar neste serviço.</p>}
+        {isLogin && <Link to="/recover" className="auth-recover">Esqueci minha senha</Link>}
+        {!isLogin && <p className="auth-legal">Antes de cadastrar, leia as <Link className="underline" to="/terms">condições do beta</Link> e o <Link className="underline" to="/privacy">aviso de privacidade</Link>. Evite registrar informações que você não quer armazenar neste serviço.</p>}
       </form>
-      <PublicFooter/>
+      </div><footer className="auth-footer"><span>SnorksLife · Beta gratuito em evolução</span><nav aria-label="Informações do serviço"><Link to="/privacy">Privacidade</Link><Link to="/terms">Termos</Link><Link to="/help">Ajuda</Link></nav></footer>
     </main>
   )
 }
