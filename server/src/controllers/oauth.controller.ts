@@ -16,7 +16,7 @@ function config(provider: string) {
   }
   if (provider === 'github' && env.GITHUB_CLIENT_ID && env.GITHUB_CLIENT_SECRET) return {
     provider: 'github' as const, id: env.GITHUB_CLIENT_ID, secret: env.GITHUB_CLIENT_SECRET,
-    server: { issuer: 'https://github.com', authorization_endpoint: 'https://github.com/login/oauth/authorize', token_endpoint: 'https://github.com/login/oauth/access_token' },
+    server: { issuer: 'https://github.com/login/oauth', authorization_response_iss_parameter_supported: true, authorization_endpoint: 'https://github.com/login/oauth/authorize', token_endpoint: 'https://github.com/login/oauth/access_token' },
     scope: 'read:user user:email',
   }
   return null

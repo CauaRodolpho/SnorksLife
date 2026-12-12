@@ -11,6 +11,19 @@ function response() {
 }
 afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); vi.resetAllMocks() })
 describe('GitHub OAuth complete protocol with simulated upstream', () => {
+  it.each(['https://attacker.example', 'https://github.com', ''])('rejects an invalid or missing authorization issuer: %s', async issuer => {
+    const start = response()
+    await startOAuth({ params: { provider: 'github' } } as unknown as Request, start as unknown as Response)
+    const state = new URL(start.redirect.mock.calls[0][0]).searchParams.get('state')!
+    const fetchMock = vi.fn(); vi.stubGlobal('fetch', fetchMock)
+    const query = new URLSearchParams({ code: 'test-code', state, ...(issuer ? { iss: issuer } : {}) })
+    const finish = response()
+    await finishOAuth({ params: { provider: 'github' }, cookies: { oauth_github: start.cookie.mock.calls[0][1] }, originalUrl: `/api/auth/oauth/github/callback?${query}` } as unknown as Request, finish as unknown as Response)
+    expect(fetchMock).not.toHaveBeenCalled()
+    expect(mocks.resolve).not.toHaveBeenCalled()
+    expect(finish.cookie).not.toHaveBeenCalled()
+    expect(finish.redirect).toHaveBeenCalledWith(expect.stringContaining('oauth_error=failed'))
+  })
   it('exchanges a matching code, validates verified email and issues a session', async () => {
     const start = response()
     await startOAuth({ params: { provider: 'github' } } as unknown as Request, start as unknown as Response)
@@ -26,7 +39,7 @@ describe('GitHub OAuth complete protocol with simulated upstream', () => {
     vi.stubGlobal('fetch', fetchMock)
     mocks.resolve.mockResolvedValue({ id: 'user', email: 'user@example.com', passwordHash: 'hash' })
     const finish = response()
-    await finishOAuth({ params: { provider: 'github' }, cookies: { oauth_github: cookie }, originalUrl: `/api/auth/oauth/github/callback?code=test-code&state=${state}` } as unknown as Request, finish as unknown as Response)
+    await finishOAuth({ params: { provider: 'github' }, cookies: { oauth_github: cookie }, originalUrl: `/api/auth/oauth/github/callback?code=test-code&state=${state}&iss=https%3A%2F%2Fgithub.com%2Flogin%2Foauth` } as unknown as Request, finish as unknown as Response)
     expect(mocks.resolve).toHaveBeenCalledWith({ provider: 'github', subject: '123', email: 'user@example.com', name: 'Test User' })
     expect(finish.cookie).toHaveBeenCalledWith('lifetracker_session', expect.any(String), expect.objectContaining({ httpOnly: true }))
     expect(finish.redirect).toHaveBeenCalledWith('https://app.example.com/dashboard')

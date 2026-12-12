@@ -4,6 +4,12 @@
 
 Esta alteração preserva contas e dados. Nenhuma exclusão ou redefinição de banco é necessária.
 
+## Emissor do GitHub (RFC 9207)
+
+O emissor esperado para o parâmetro `iss` no retorno do GitHub é `https://github.com/login/oauth`, e não apenas `https://github.com`. O valor incorreto foi reproduzido em teste gerando `stage: flow` e `OAUTH_INVALID_RESPONSE`, antes da troca de código. O controller agora valida o emissor correto e exige sua presença; os testes recusam emissor ausente, domínio falso e o valor incorreto anterior. Referência complementar: [relato reproduzível do mesmo comportamento](https://github.com/langfuse/langfuse/issues/13091).
+
+Validação local desta correção: 95 testes Vitest aprovados. Isso inclui respostas GitHub simuladas com `iss`; a autorização com uma conta real em produção continua dependendo do teste após o deploy.
+
 ## Ativação
 
 1. Crie um cliente OAuth de aplicação web no Google e um OAuth App no GitHub. Configure apenas os escopos solicitados: Google `openid email profile`; GitHub `read:user user:email`.
