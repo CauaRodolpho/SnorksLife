@@ -8,6 +8,8 @@ Esta alteração preserva contas e dados. Nenhuma exclusão ou redefinição de 
 
 O login GitHub segue o consentimento padrão do provedor. Uma pessoa sem autorização concede `read:user` e `user:email` no GitHub; em acessos seguintes, o GitHub pode reutilizar a autorização e a sessão existentes. O aplicativo não força um novo consentimento a cada entrada nem solicita acesso a repositórios.
 
+Depois do retorno OAuth, o usuário vê uma tela de boas-vindas em `/login?welcome=1`. Nome e iniciais são obtidos da sessão validada, sem gravar uma identidade presumida no navegador. “Continuar para meu painel” consulta novamente `/auth/me` antes de navegar; “Usar outra conta” encerra a sessão local. Essa tela não é um segundo fator nem substitui autenticação. Uma visita direta ao painel com sessão válida continua sujeita às proteções normais das rotas.
+
 Após validar o retorno, consultar a identidade e exigir e-mail primário verificado pelo GitHub, o SnorksLife cria ou encontra a conta vinculada e emite sua sessão. Não exige um segundo link por e-mail do SnorksLife para esse login social. A confirmação por link para contas locais é uma configuração separada. Excluir uma conta no banco do SnorksLife não revoga a autorização guardada pelo GitHub.
 
 ## Emissor do GitHub (RFC 9207)

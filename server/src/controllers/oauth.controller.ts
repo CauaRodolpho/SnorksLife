@@ -76,7 +76,7 @@ export async function finishOAuth(req: Request, res: Response) {
     stage = 'session'
     res.cookie('lifetracker_session', signSession({ sub: user.id, email: user.email, version: passwordSessionVersion(user.passwordHash) }), sessionCookieOptions)
     // No provider tokens are persisted or exposed to the browser.
-    return res.redirect(new URL('/dashboard', env.CLIENT_URL).href)
+    return res.redirect(new URL('/login?welcome=1', env.CLIENT_URL).href)
   } catch (error) {
     const code = error instanceof Error && error.message === 'ACCOUNT_EXISTS' ? 'account_exists' : 'failed'
     // Never log error messages/objects: providers may embed codes, tokens or user data.

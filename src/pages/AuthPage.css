@@ -56,3 +56,8 @@
 .auth-notice{font-size:13px;line-height:1.6;color:#d0c3ff}
 .auth-verification-layout{display:grid;place-items:center;padding:24px;grid-column:1/-1}
 .auth-verification-layout .auth-form{justify-self:center}
+.auth-welcome{text-align:center;padding:12px 0}
+.auth-welcome-avatar{display:grid;place-items:center;width:76px;height:76px;margin:0 auto 24px;border-radius:50%;background:linear-gradient(140deg,#a88af43d,#6254b323);border:1px solid #ba9bf047;color:#d8c6ff;font-size:26px;font-weight:600}
+.auth-welcome h1{line-height:1.4;overflow-wrap:anywhere}
+.auth-welcome-account{margin:20px 0 24px;font-size:13px;color:var(--auth-muted);overflow-wrap:anywhere}
+.auth-welcome .auth-recover{min-height:44px;margin-top:12px}

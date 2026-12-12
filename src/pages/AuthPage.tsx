@@ -1,8 +1,8 @@
 import './AuthPage.css'
 import { useEffect, useState } from 'react'
 import { Activity, ArrowRight, Eye, EyeOff, Github, LoaderCircle, LockKeyhole, Mail, UserRound } from 'lucide-react'
-import { Link, Navigate, useLocation, useNavigate } from 'react-router'
-import { login, register } from '@/features/auth/auth.service'
+import { Link, useLocation, useNavigate } from 'react-router'
+import { getCurrentUser, login, logout, register } from '@/features/auth/auth.service'
 import { ApiError, http } from '@/services/http'
 import { useAuthStore } from '@/store/auth.store'
 
@@ -10,7 +10,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
   const isLogin = mode === 'login'
   const navigate = useNavigate()
   const location = useLocation()
-  const { status, setUser } = useAuthStore()
+  const { status, user, setUser } = useAuthStore()
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -29,7 +29,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
   const oauthReference = rawReference && /^[0-9a-f-]{36}$/i.test(rawReference) ? rawReference : null
   const apiUrl = import.meta.env.VITE_API_URL ?? 'http://localhost:3333/api'
 
-  if (status === 'authenticated') return <Navigate to="/dashboard" replace />
+  const returningUser = status === 'authenticated' ? user : null
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -47,12 +47,31 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
       }
       setUser(response.user)
       const from = (location.state as { from?: string } | null)?.from ?? '/dashboard'
-      navigate(from, { replace: true })
+      if (!isLogin) navigate(from, { replace: true })
     } catch (requestError) {
       setError(requestError instanceof ApiError ? requestError.message : 'Não foi possível concluir a solicitação.')
     } finally {
       setLoading(false)
     }
+  }
+
+  async function continueSession() {
+    setLoading(true); setError('')
+    try {
+      const response = await getCurrentUser()
+      setUser(response.user)
+      navigate('/dashboard', { replace: true })
+    } catch (requestError) {
+      if (requestError instanceof ApiError && requestError.status === 401) setUser(null)
+      setError(requestError instanceof ApiError ? requestError.message : 'Não foi possível verificar sua sessão.')
+    } finally { setLoading(false) }
+  }
+
+  async function switchAccount() {
+    setLoading(true); setError('')
+    try { await logout(); setUser(null); setPassword(''); setEmail(''); navigate('/login', { replace: true }) }
+    catch { setError('Não foi possível sair agora. Tente novamente.') }
+    finally { setLoading(false) }
   }
 
   async function resendVerification() {
@@ -70,7 +89,17 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
 <div className="auth-wave" aria-hidden="true"><svg viewBox="0 0 1440 700" preserveAspectRatio="none"><defs><linearGradient id="auth-ribbon"><stop stopColor="#b8c5ff" stopOpacity="0.1"/><stop offset=".5" stopColor="#8b7cf8" stopOpacity=".8"/><stop offset="1" stopColor="#67d9f2" stopOpacity=".3"/></linearGradient></defs><path d="M-100 560 C300 740 460 100 900 320 S1300 520 1540 250 L1540 700 L-100 700Z" fill="url(#auth-ribbon)"/><path d="M-100 560 C300 740 460 100 900 320 S1300 520 1540 250" fill="none" stroke="white" strokeOpacity=".65" strokeWidth="2"/></svg></div>
 <header className="auth-header"><Link to="/" className="auth-logo"><span><Activity size={23}/></span>SnorksLife</Link><Link to="/help" className="auth-help" aria-label="Ajuda e suporte">Precisa de ajuda? <ArrowRight size={14}/></Link></header>
 <div className="auth-layout"><section className="auth-intro" aria-label="Sobre o SnorksLife"><p className="auth-eyebrow">SEU PAINEL PESSOAL</p><h2>Snorks<span>Life</span></h2><h3>Sua rotina, com mais clareza.</h3><p>Organize tarefas, crie hábitos e acompanhe seus objetivos<br/>em um só lugar. Pequenos passos, todos os dias.</p><div className="auth-note"><Activity size={17}/><span>Pequenos passos. Uma vida com mais equilíbrio.</span></div></section>
-      <form onSubmit={handleSubmit} className="auth-form" aria-busy={loading}>
+      <form onSubmit={returningUser ? event => { event.preventDefault(); void continueSession() } : handleSubmit} className="auth-form" aria-busy={loading}>
+        {returningUser ? <div className="auth-welcome">
+          <div className="auth-welcome-avatar" aria-hidden="true">{returningUser.name.trim().split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase() || <UserRound/>}</div>
+          <p className="auth-form-eyebrow">SEU ESPAÇO, DO SEU JEITO</p>
+          <h1>Bem-vindo de volta,<br/>{returningUser.name.split(' ')[0]}.</h1>
+          <p className="auth-form-description">Tudo pronto para continuar de onde parou.</p>
+          <p className="auth-welcome-account">{returningUser.email}</p>
+          {error && <p role="alert" className="auth-error">{error}</p>}
+          <button className="auth-submit" disabled={loading}>{loading ? <LoaderCircle className="animate-spin" size={18}/> : <ArrowRight size={18}/>}Continuar para meu painel</button>
+          <button type="button" className="auth-recover" disabled={loading} onClick={switchAccount}>Usar outra conta</button>
+        </div> : <>
         <div className="auth-form-mark" aria-hidden="true"><Activity size={30}/></div>
         <h1 className="text-2xl font-bold">{isLogin ? 'Bem-vindo de volta' : 'Comece do seu jeito.'}</h1>
         <p className="auth-form-description">{isLogin ? 'Entre para continuar de onde parou.' : 'Sua conta começa vazia e só recebe aquilo que você cadastrar.'}</p>
@@ -111,6 +140,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
         {isLogin && <Link to="/recover" className="auth-recover">Esqueci minha senha</Link>}
         {isLogin && providers.emailVerification && <button type="button" disabled={loading} onClick={resendVerification} className="auth-recover">Enviar link de confirmação</button>}
         {!isLogin && <p className="auth-legal">Antes de cadastrar, leia as <Link className="underline" to="/terms">condições do beta</Link> e o <Link className="underline" to="/privacy">aviso de privacidade</Link>. Evite registrar informações que você não quer armazenar neste serviço.</p>}
+        </>}
       </form>
       </div><footer className="auth-footer"><span>SnorksLife · Beta gratuito em evolução</span><nav aria-label="Informações do serviço"><Link to="/privacy">Privacidade</Link><Link to="/terms">Termos</Link><Link to="/help">Ajuda</Link></nav></footer>
     </main>

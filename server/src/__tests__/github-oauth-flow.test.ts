@@ -56,6 +56,6 @@ describe('GitHub OAuth complete protocol with simulated upstream', () => {
     }
     expect(mocks.resolve).toHaveBeenCalledWith({ provider: 'github', subject: '123', email: 'user@example.com', name: 'Test User' })
     expect(finish.cookie).toHaveBeenCalledWith('lifetracker_session', expect.any(String), expect.objectContaining({ httpOnly: true }))
-    expect(finish.redirect).toHaveBeenCalledWith('https://app.example.com/dashboard')
+    expect(finish.redirect).toHaveBeenCalledWith('https://app.example.com/login?welcome=1')
   })
 })
