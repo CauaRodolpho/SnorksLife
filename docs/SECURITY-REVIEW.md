@@ -26,6 +26,23 @@ Esta ordem é uma avaliação do SnorksLife, não uma estatística sobre todos o
 - Testes negativos verificam que trocar um ID de tarefa não autoriza alterar/excluir registros de outra conta.
 - CI executa auditoria de dependências de produção e passa a validar esta branch.
 
+## Evidência de testes locais
+
+Execução em 12/12/2026: `pnpm test` passou com **85 testes Vitest e 5 testes Node**, total 90. O total inclui testes funcionais e de operação; não significa 90 ataques diferentes. `pnpm --dir server typecheck` e `pnpm security:check` também passaram.
+
+Casos de segurança executados:
+
+- JWT: assinatura incorreta, algoritmo não permitido, emissor/audiência incorretos, expiração, ausência de campo obrigatório e epoch antigo/ausente recusados; sessão nova aceita.
+- OAuth: início contém PKCE S256 e nonce; cookie de fluxo HTTP-only e expiração curta; retorno sem cookie, com state incorreto, provedor trocado ou fluxo expirado recusado; não vincula conta existente apenas por e-mail.
+- Recuperação: senha atual exigida para emitir código; só hash armazenado; código incorreto ou inexistente recusado; compare-and-clear de uso único e senha em hash verificados com banco simulado.
+- Login/senha: comparação bcrypt também para conta inexistente, nenhuma autenticação com conta ausente, validação do limite UTF-8 de senhas novas.
+- Rate limit: excesso retorna 429/Retry-After; armazenamento cheio recusa novas identidades sem remover bloqueio ativo.
+- Autorização: alteração de status e exclusão de tarefa estrangeira recusadas antes de mutação, com banco simulado.
+- HTTP local real, Express completo com banco simulado: seis rotas protegidas sem sessão retornam 401; cookie falsificado retorna 401; escrita sem Origin, com Origin malicioso ou `null` retorna 403; origem configurada permite logout com atributos de cookie; corpo acima de 1 MiB retorna 413; JSON inválido retorna 400 sem stack; headers de segurança presentes e CORS não autoriza origem maliciosa; provedor OAuth não configurado retorna 503.
+- Verificações operacionais impedem scripts de teste contra banco remoto ou banco local não descartável e detectam falso sucesso de API servido por fallback SPA.
+
+**Não executado nesta máquina:** suíte com PostgreSQL descartável real, porque não há engine Docker disponível nem executável PostgreSQL instalado detectado; autenticação real no Google/GitHub, por falta de credenciais configuradas. O CI contém PostgreSQL descartável e executa integração, mas seu resultado remoto não foi verificado nesta rodada. Testes de assinatura ID-token/JWKS, e-mail não verificado dos provedores e cookies no navegador publicado ainda precisam de cobertura e homologação. Os testes com mocks não comprovam essas propriedades em produção.
+
 ## Antes de publicar autenticação
 
 1. Homologar migração em banco descartável e OAuth real nos dois provedores, incluindo cancelamento, retorno inválido e conta já existente.
