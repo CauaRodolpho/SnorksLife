@@ -1,27 +1,25 @@
 # SnorksLife
 
-**Aplicação de organização pessoal, da concepção à publicação, desenvolvida com apoio de IA.** Tarefas, hábitos, metas, finanças, treinos e alimentação em uma experiência integrada. Contas reais começam sem registros; sugestões são editáveis.
+Organizador pessoal com tarefas, hábitos, metas, finanças, treinos e alimentação. Produto idealizado e conduzido por Cauã Rodolpho com desenvolvimento assistido por IA.
 
-[Produto](https://lifetracker-ruddy.vercel.app/) · [Demo fictícia](https://lifetracker-ruddy.vercel.app/demo) · [Estudo de caso](https://lifetracker-ruddy.vercel.app/case-study)
+**Estado:** beta gratuito; demonstração com dados fictícios.
 
-![Prévia ilustrativa com dados fictícios](public/portfolio/overview.svg)
+[**Demonstração**](https://lifetracker-ruddy.vercel.app/) · [Portfólio](https://portifolio-caua-rodolpho-hazel.vercel.app/)
+
+![Apresentação de SnorksLife em dispositivos](https://raw.githubusercontent.com/CauaRodolpho/Portifolio-Caua-Rodolpho/main/public/projects/4k/snorkslife-devices.webp)
+
+## O projeto
+
+Reduzir registros espalhados, permitindo começar por uma área da rotina. Contas reais começam sem registros; sugestões são editáveis. A utilidade e a retenção ainda precisam de validação com pessoas reais.
 
 > Beta gratuito e acompanhado. Vercel + Render + Neon. Suspensão por inatividade pode atrasar a primeira resposta. Sem SLA ou garantia de gratuidade permanente. LifeTracker e Ritunexo são nomes anteriores; identificadores e endereço foram preservados por compatibilidade. Disponibilidade jurídica da marca ainda não confirmada.
 
-## Para avaliar em cinco minutos
+## Demonstração
 
 1. Explore a demo, sem conta compartilhada ou dados pessoais.
 2. Leia [como a IA participou](docs/AI_DEVELOPMENT.md) e [as decisões](docs/DECISIONS.md).
 3. Confira [a matriz de evidências](docs/EVIDENCE.md) e [os resultados desta rodada](docs/VALIDATION.md).
 4. Reproduza os testes. O código pode exigir acesso ao repositório privado; a demo não altera essa permissão.
-
-## Problema, contribuição e IA
-
-Reduzir registros espalhados entre ferramentas, permitindo começar por uma área da rotina. O beta ainda precisa de validação de utilidade e retenção com pessoas reais.
-
-Cauã Rodolpho idealizou o produto, definiu requisitos e prioridades, deu feedback de usabilidade, configurou plataformas e conduziu a evolução com IA. ChatGPT/Codex apoiou planejamento, geração/edição de código, diagnóstico, documentação e execução de verificações. Não se apresenta o código como integralmente escrito à mão nem o projeto como prova automática de senioridade.
-
-O [registro da colaboração](docs/AI_DEVELOPMENT.md) é uma síntese retrospectiva, sem prompts originais integrais ou produtividade percentual inventada.
 
 ## Funcionalidades
 
@@ -36,7 +34,7 @@ O [registro da colaboração](docs/AI_DEVELOPMENT.md) é uma síntese retrospect
 
 Web Push exige configuração e validação física. Não há recuperação por e-mail nem sincronização de dados offline.
 
-## Arquitetura
+## Tecnologias e decisões
 
 ```mermaid
 flowchart LR
@@ -51,7 +49,7 @@ React 19, TypeScript, Vite 7, Tailwind 4, React Router e Zustand. Node 22, Expre
 
 `src/{pages,features,components,routes,store}` contém a interface e contratos. `server/src/{controllers,services,validators,middleware}` contém a API. `server/prisma` contém esquema e migrations. `scripts` contém verificações/operação. [Arquitetura detalhada](docs/ARCHITECTURE.md).
 
-## Execução local
+## Executar localmente
 
 Node 22, pnpm 11.25.0 e PostgreSQL. Compose local usa 17; CI usa 18. Ative Corepack se disponível.
 
@@ -69,7 +67,7 @@ pnpm --dir server db:deploy
 
 Em terminais separados: `pnpm dev:api` e `pnpm dev`. Web: http://localhost:5173. API: http://localhost:3333/api. Use o mesmo hostname. Aplique migrations existentes; nunca use reset em dados reais.
 
-## Qualidade e reprodução
+## Validação e limites
 
 ```sh
 pnpm preflight
@@ -97,7 +95,15 @@ O proxy `/api` já aponta para o Render. `CLIENT_URL` deve corresponder à orige
 
 Backup automático de produção e central de alertas ainda não estão ativos. Scripts e ensaios sintéticos não garantem recuperação de dados reais. `/privacy`, `/terms` e `/help` explicam o beta; revisão jurídica, responsável, retenção e transferências internacionais permanecem pendentes.
 
-## Limites e evolução
+## Minha contribuição e aprendizados
+
+Reduzir registros espalhados entre ferramentas, permitindo começar por uma área da rotina. O beta ainda precisa de validação de utilidade e retenção com pessoas reais.
+
+Cauã Rodolpho idealizou o produto, definiu requisitos e prioridades, deu feedback de usabilidade, configurou plataformas e conduziu a evolução com IA. ChatGPT/Codex apoiou planejamento, geração/edição de código, diagnóstico, documentação e execução de verificações. Não se apresenta o código como integralmente escrito à mão nem o projeto como prova automática de senioridade.
+
+O [registro da colaboração](docs/AI_DEVELOPMENT.md) é uma síntese retrospectiva, sem prompts originais integrais ou produtividade percentual inventada.
+
+## Próximos passos e limitações
 
 - Limiter em memória e scheduler no processo: coordenação necessária antes de múltiplas instâncias.
 - Paginação, agregações, fuso por usuário, concorrência de hábitos e vínculos órfãos precisam evoluir.
@@ -106,8 +112,16 @@ Backup automático de produção e central de alertas ainda não estão ativos. 
 
 O ensaio local de carga não estima usuários suportados em produção. [Operação e crescimento](docs/OPERATIONS.md) · [Prontidão do beta](BETA_READINESS.md).
 
-## Apresentação
+## Documentação complementar
 
 [Estudo de caso](docs/PORTFOLIO_CASE_STUDY.md) · [Guia de entrevista](docs/INTERVIEW_GUIDE.md) · [Uso de IA](docs/AI_DEVELOPMENT.md) · [Decisões](docs/DECISIONS.md).
 
 Contato: [cauarodolpho@gmail.com](mailto:cauarodolpho@gmail.com). Documentos de fases na raiz preservam histórico e contagens antigas; para o estado atual use este README e `docs/VALIDATION.md`.
+
+## Autor e uso
+
+**Cauã Rodolpho** · Desenvolvedor Front-End
+
+[GitHub](https://github.com/CauaRodolpho) · [LinkedIn](https://www.linkedin.com/in/cau%C3%A3-rodolpho/) · [Portfólio](https://portifolio-caua-rodolpho-hazel.vercel.app/) · [E-mail](mailto:cauarodolpho@gmail.com)
+
+Consulte os arquivos de licença e os créditos deste repositório antes de reutilizar código, imagens ou dados. A publicação de uma demonstração não concede direitos sobre materiais de terceiros.
