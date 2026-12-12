@@ -25,6 +25,8 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
     return () => { active = false }
   }, [])
   const oauthError = new URLSearchParams(location.search).get('oauth_error')
+  const rawReference = new URLSearchParams(location.search).get('reference')
+  const oauthReference = rawReference && /^[0-9a-f-]{36}$/i.test(rawReference) ? rawReference : null
   const apiUrl = import.meta.env.VITE_API_URL ?? 'http://localhost:3333/api'
 
   if (status === 'authenticated') return <Navigate to="/dashboard" replace />
@@ -94,6 +96,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
 
           {error && <div role="alert" className="auth-error">{error}</div>}
           {notice && <p role="status" className="auth-notice">{notice}</p>}
+          {oauthError && oauthReference && <p className="auth-provider-caption">Referência para o suporte: {oauthReference}</p>}
 
           <button disabled={loading} className="auth-submit">
             {loading ? <LoaderCircle className="animate-spin" size={18} /> : <ArrowRight size={18} />}

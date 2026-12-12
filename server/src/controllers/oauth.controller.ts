@@ -38,6 +38,7 @@ export async function startOAuth(req: Request, res: Response) {
   res.set('Cache-Control', 'no-store').redirect(url.href)
 }
 export async function finishOAuth(req: Request, res: Response) {
+  let stage = 'flow'
   const provider = String(req.params.provider), c = config(provider)
   const { maxAge: _maxAge, ...clearOptions } = cookie
   res.clearCookie(`oauth_${provider}`, clearOptions)
@@ -48,9 +49,11 @@ export async function finishOAuth(req: Request, res: Response) {
     if (flow.provider !== provider) throw new Error('INVALID_FLOW')
     const client = { client_id: c.id }
     const params = oauth.validateAuthResponse(c.server, client, new URL(req.originalUrl, env.CLIENT_URL), flow.state)
+    stage = 'token'
     const response = await oauth.authorizationCodeGrantRequest(c.server, client, oauth.ClientSecretPost(c.secret), params, callbackUrl(provider), flow.verifier, { signal: AbortSignal.timeout(15000) })
     const tokens = await oauth.processAuthorizationCodeResponse(c.server, client, response, provider === 'google' ? { expectedNonce: flow.nonce, requireIdToken: true } : {})
     let identity
+    stage = 'identity'
     if (c.provider === 'google') {
       await oauth.validateApplicationLevelSignature(c.server, response, { signal: AbortSignal.timeout(15000) })
       const claims = oauth.getValidatedIdTokenClaims(tokens)
@@ -68,12 +71,23 @@ export async function finishOAuth(req: Request, res: Response) {
       if (!email) throw new Error('EMAIL_NOT_VERIFIED')
       identity = { provider: c.provider, subject: String(profile.id), email: email.email, name: profile.name || profile.login }
     }
+    stage = 'account'
     const user = await resolveIdentity(identity)
+    stage = 'session'
     res.cookie('lifetracker_session', signSession({ sub: user.id, email: user.email, version: passwordSessionVersion(user.passwordHash) }), sessionCookieOptions)
     // No provider tokens are persisted or exposed to the browser.
     return res.redirect(new URL('/dashboard', env.CLIENT_URL).href)
   } catch (error) {
     const code = error instanceof Error && error.message === 'ACCOUNT_EXISTS' ? 'account_exists' : 'failed'
-    return res.redirect(new URL(`/login?oauth_error=${code}`, env.CLIENT_URL).href)
+    // Never log error messages/objects: providers may embed codes, tokens or user data.
+    const rawCode = typeof error === 'object' && error !== null && 'code' in error ? error.code : undefined
+    const safeCode = typeof rawCode === 'string' && /^(?:OAUTH_[A-Z_]+|P\d{4})$/.test(rawCode) ? rawCode : 'UNCLASSIFIED'
+    const rawProviderError = typeof error === 'object' && error !== null && 'error' in error ? error.error : undefined
+    const providerError = typeof rawProviderError === 'string' && ['incorrect_client_credentials', 'bad_verification_code', 'redirect_uri_mismatch', 'access_denied', 'invalid_client', 'invalid_grant'].includes(rawProviderError) ? rawProviderError : undefined
+    const reference = typeof res.locals?.requestId === 'string' ? res.locals.requestId : undefined
+    console.warn('[oauth-failure]', { provider: provider === 'github' || provider === 'google' ? provider : 'unknown', stage, code: safeCode, providerError, reference })
+    const target = new URL(`/login?oauth_error=${code}`, env.CLIENT_URL)
+    if (reference) target.searchParams.set('reference', reference)
+    return res.redirect(target.href)
   }
 }
