@@ -1,0 +1,27 @@
+# Login Google/GitHub e revogação de sessões
+
+Esta alteração preserva contas e dados. Nenhuma exclusão ou redefinição de banco é necessária.
+
+## Ativação
+
+1. Crie um cliente OAuth de aplicação web no Google e um OAuth App no GitHub. Configure apenas os escopos solicitados: Google `openid email profile`; GitHub `read:user user:email`.
+2. Configure os segredos **somente na API**, nunca em variáveis `VITE_*`, commits ou mensagens. Cada provedor exige seu par `*_CLIENT_ID` e `*_CLIENT_SECRET`.
+3. Cadastre os callbacks exatos `https://SEU-DOMINIO/api/auth/oauth/google/callback` e `https://SEU-DOMINIO/api/auth/oauth/github/callback`. Por padrão o domínio vem de `CLIENT_URL`; se a API usa outro domínio, configure `OAUTH_CALLBACK_ORIGIN`. Localmente use `http://localhost:3333` nesse campo. O frontend e a API devem compartilhar o mesmo site em produção para os cookies de sessão existentes funcionarem.
+4. Aplique a migração aditiva com `pnpm --dir server db:deploy`, após backup e validação em ambiente de teste. Ela cria apenas a tabela de identidades OAuth.
+5. Publique a API e o frontend. Sem credenciais, os respectivos botões ficam ocultos e as rotas de início recusam o provedor.
+6. Valide com contas de teste reais nos dois provedores: entrar, sair, cancelar consentimento, expirar fluxo e tentar conta com e-mail já cadastrado.
+
+## Desconectar todas as sessões
+
+O primeiro deploy desta versão rejeita tokens antigos sem `epoch`. Para novos resets, altere `SESSION_EPOCH` para um valor novo e mantenha-o idêntico em **todas** as instâncias da API; reinicie-as juntas. Não reutilize valores antigos. Isso invalida os cookies no próximo acesso protegido, mantendo usuários e dados. Não execute `db:reset`.
+
+## Proteções e limites
+
+- Fluxo Authorization Code com PKCE S256, state assinado de cinco minutos e cookie HTTP-only, além de nonce e assinatura do ID token no Google.
+- E-mail verificado exigido. Identidade persistida pelo identificador estável do provedor, nunca só pelo e-mail.
+- Uma conta local existente não é vinculada automaticamente por coincidência de e-mail. Ela continua entrando pelo método original. Vinculação autenticada será um fluxo separado.
+- Tokens Google/GitHub não são armazenados nem enviados ao frontend. Sessões continuam com cookies HTTP-only e verificação de versão da senha.
+- OAuth comprova controle da conta no provedor, não identidade civil. Não há garantia de proteção absoluta.
+- Os testes automatizados usam mocks e verificam revogação, isolamento e recusas do protocolo. Login real, cookies no domínio publicado e migração precisam do teste de homologação descrito acima.
+
+Referências: [Google OAuth](https://developers.google.com/identity/protocols/oauth2/web-server), [GitHub OAuth](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps).

@@ -17,6 +17,7 @@ model User {
   recoveryCodeHash      String?
   createdAt             DateTime               @default(now())
   updatedAt             DateTime               @updatedAt
+  oauthAccounts         OAuthAccount[]
   financialTransactions FinancialTransaction[]
   workouts              Workout[]
   meals                 Meal[]
@@ -33,6 +34,16 @@ model User {
   assistantActionProposals AssistantActionProposal[]
   automations           Automation[]
   lifeLinks             LifeLink[]
+}
+
+model OAuthAccount {
+  id                String @id @default(cuid())
+  provider          String
+  providerAccountId String
+  userId            String
+  user              User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([provider, providerAccountId])
+  @@index([userId])
 }
 
 model FinancialTransaction {

@@ -6,6 +6,12 @@ const schema = z.object({
   CLIENT_URL: z.string().url().default('http://localhost:5173'),
   DATABASE_URL: z.string().min(1),
   JWT_SECRET: z.string().min(48, 'JWT_SECRET deve ter pelo menos 48 caracteres'),
+  SESSION_EPOCH: z.string().min(1).default('1'),
+  OAUTH_CALLBACK_ORIGIN: z.string().url().optional(),
+  GOOGLE_CLIENT_ID: z.string().optional(),
+  GOOGLE_CLIENT_SECRET: z.string().optional(),
+  GITHUB_CLIENT_ID: z.string().optional(),
+  GITHUB_CLIENT_SECRET: z.string().optional(),
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   TRUST_PROXY: z.coerce.number().int().min(0).max(2).default(0),
   VAPID_PUBLIC_KEY: z.string().optional(),
@@ -17,6 +23,11 @@ const schema = z.object({
 })
 
 const parsed = schema.parse(process.env)
+for (const provider of ['GOOGLE', 'GITHUB'] as const) {
+  if (!!parsed[`${provider}_CLIENT_ID`] !== !!parsed[`${provider}_CLIENT_SECRET`]) {
+    throw new Error(`${provider}: configure CLIENT_ID e CLIENT_SECRET juntos.`)
+  }
+}
 if ((parsed.VAPID_PUBLIC_KEY && !parsed.VAPID_PRIVATE_KEY) || (!parsed.VAPID_PUBLIC_KEY && parsed.VAPID_PRIVATE_KEY)) {
   throw new Error('VAPID_PUBLIC_KEY e VAPID_PRIVATE_KEY devem ser configuradas juntas.')
 }
@@ -27,6 +38,9 @@ if (parsed.NODE_ENV === 'production') {
   const clientUrl = new URL(parsed.CLIENT_URL)
   if (clientUrl.protocol !== 'https:') {
     throw new Error('CLIENT_URL deve usar HTTPS em produção.')
+  }
+  if (parsed.OAUTH_CALLBACK_ORIGIN && new URL(parsed.OAUTH_CALLBACK_ORIGIN).protocol !== 'https:') {
+    throw new Error('OAUTH_CALLBACK_ORIGIN deve usar HTTPS em produção.')
   }
   if (parsed.VAPID_SUBJECT.startsWith('mailto:admin@example.com')) {
     console.warn('[security] VAPID_SUBJECT ainda usa o e-mail de exemplo.')

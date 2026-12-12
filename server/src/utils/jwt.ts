@@ -22,7 +22,7 @@ export function passwordSessionVersion(passwordHash: string) {
 }
 
 export function signSession(payload: SessionPayload) {
-  return jwt.sign(payload, env.JWT_SECRET, { algorithm: 'HS256', expiresIn: '7d', issuer: 'lifetracker-api', audience: 'lifetracker-web' })
+  return jwt.sign({ ...payload, epoch: env.SESSION_EPOCH }, env.JWT_SECRET, { algorithm: 'HS256', expiresIn: '7d', issuer: 'lifetracker-api', audience: 'lifetracker-web' })
 }
 
 export function verifySession(token: string) {
@@ -30,5 +30,6 @@ export function verifySession(token: string) {
   if (typeof payload === 'string' || typeof payload.sub !== 'string' || typeof payload.email !== 'string' || typeof payload.version !== 'string') {
     throw new Error('INVALID_SESSION')
   }
+  if (payload.epoch !== env.SESSION_EPOCH) throw new Error('REVOKED_SESSION')
   return payload as SessionPayload
 }

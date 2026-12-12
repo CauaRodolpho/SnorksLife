@@ -1,9 +1,9 @@
 import { PublicFooter } from '@/components/layout/PublicFooter'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Activity, ArrowRight, LoaderCircle } from 'lucide-react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router'
 import { login, register } from '@/features/auth/auth.service'
-import { ApiError } from '@/services/http'
+import { ApiError, http } from '@/services/http'
 import { useAuthStore } from '@/store/auth.store'
 
 export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
@@ -16,6 +16,14 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [providers, setProviders] = useState({ google: false, github: false })
+  useEffect(() => {
+    let active = true
+    http<{ google: boolean; github: boolean }>('/auth/providers').then(value => { if (active) setProviders(value) }).catch(() => {})
+    return () => { active = false }
+  }, [])
+  const oauthError = new URLSearchParams(location.search).get('oauth_error')
+  const apiUrl = import.meta.env.VITE_API_URL ?? 'http://localhost:3333/api'
 
   if (status === 'authenticated') return <Navigate to="/dashboard" replace />
 
@@ -48,6 +56,11 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
 
         <h1 className="text-2xl font-bold">{isLogin ? 'Bem-vindo de volta' : 'Crie sua conta'}</h1>
         <p className="mt-2 text-sm text-app-muted">{isLogin ? 'Entre para acessar seus dados reais.' : 'Sua conta começa vazia e só recebe aquilo que você cadastrar.'}</p>
+        {oauthError && <p role="alert" className="mt-4 text-sm text-red-500">{oauthError === 'account_exists' ? 'Já existe uma conta com esse e-mail. Entre pelo método original; contas não são vinculadas automaticamente.' : 'Não foi possível confirmar o acesso. Tente novamente.'}</p>}
+        {(providers.google || providers.github) && <div className="mt-5 grid gap-3">
+          {(['google', 'github'] as const).filter(provider => providers[provider]).map(provider => <a key={provider} href={`${apiUrl}/auth/oauth/${provider}`} className="flex min-h-11 items-center justify-center rounded-xl border border-app-border px-4 py-3 text-sm font-semibold">Continuar com {provider === 'google' ? 'Google' : 'GitHub'}</a>)}
+          <p className="text-center text-xs text-app-muted">ou use seu e-mail e senha</p>
+        </div>}
 
         <div className="mt-6 space-y-4">
           {!isLogin && (
