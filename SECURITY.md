@@ -1,5 +1,9 @@
 # Segurança — estado após auditoria
 
+[Metodologia e validação assistidas por IA](docs/security/README.md) · [Evidências da revisão atual](docs/SECURITY-REVIEW.md) · [Configuração do login social](docs/SOCIAL-LOGIN.md)
+
+Esta página contém controles e registros históricos. A revisão de 12/12/2026 distingue testes locais executados de homologações pendentes; não representa certificação ou garantia de segurança integral.
+
 ## Controles no código
 
 - JWT HS256 com issuer/audience e expiração em sete dias.
@@ -14,7 +18,7 @@
 
 ## Validação realizada
 
-Foram executados testes unitários e testes reais com duas contas no PostgreSQL descartável. Houve verificação de isolamento, confirmação concorrente, troca de senha e exportação. Consulte EXECUTION_ROADMAP.md para os resultados finais.
+O registro histórico do projeto descreve testes unitários e testes com duas contas no PostgreSQL descartável, incluindo isolamento, confirmação concorrente, troca de senha e exportação; consulte EXECUTION_ROADMAP.md. Esses resultados históricos não foram reproduzidos na revisão atual. Em 12/12/2026, passaram 85 testes Vitest e cinco testes Node, incluindo HTTP local com banco simulado. PostgreSQL real e OAuth com provedores publicados continuam pendentes nesta rodada; veja o relatório de evidências.
 
 O aviso GHSA-7589-6fvf-x4pw foi encontrado na dependência transitiva `effect` do Prisma. O workspace fixa a versão corrigida 3.22.1 e o lockfile foi atualizado. Referência: https://github.com/advisories/GHSA-7589-6fvf-x4pw.
 

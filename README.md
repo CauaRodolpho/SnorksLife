@@ -87,6 +87,8 @@ As suítes recusam destinos remotos e removem suas próprias contas sintéticas.
 
 ## Segurança e operação
 
+O processo inclui pesquisa em referências OWASP, revisão de cenários de abuso e testes assistidos por IA, com resultados executados e limitações documentadas. Consulte o [README de segurança e validação com IA](docs/security/README.md) para metodologia, fontes, casos de teste e reprodução; o [relatório técnico](docs/SECURITY-REVIEW.md) registra o estado desta revisão.
+
 Cookie HTTP-only, Secure/Strict em produção; sessão vinculada à senha; filtros por conta; origem, Zod e rate limits. Código de recuperação é guardado como hash e usado uma vez. Sem senha e sem o código previamente guardado, não há recuperação automática garantida.
 
 Gemini, quando usado, pode receber o texto livre da pergunta; a chave fica no servidor. Propostas exigem confirmação. A API pessoal não entra no cache do service worker. [Fluxos e limites](docs/ARCHITECTURE.md).
