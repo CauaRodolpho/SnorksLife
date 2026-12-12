@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { currentPasswordSchema, newPasswordSchema } from './password.validators.js'
 
 export const profileSchema = z.object({
   name: z.string().trim().min(2, 'Informe um nome válido.').max(80),
@@ -6,8 +7,8 @@ export const profileSchema = z.object({
 })
 
 export const passwordSchema = z.object({
-  currentPassword: z.string().min(1, 'Informe sua senha atual.'),
-  newPassword: z.string().min(8, 'A nova senha precisa ter pelo menos 8 caracteres.').max(72),
+  currentPassword: currentPasswordSchema,
+  newPassword: newPasswordSchema,
 })
 
 export const settingsSchema = z.object({

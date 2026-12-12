@@ -1,7 +1,7 @@
 name: Quality and isolated integration
 on:
   push:
-    branches: [main, codex/lifetracker-v1-audit]
+    branches: [main, codex/lifetracker-v1-audit, feat/secure-social-login]
   pull_request:
   workflow_dispatch:
 permissions:
@@ -41,6 +41,7 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: pnpm audit --prod --audit-level=high
       - run: pnpm --dir server prisma:generate
       - run: pnpm --dir server db:deploy
       - run: pnpm preflight

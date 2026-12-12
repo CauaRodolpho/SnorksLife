@@ -2,9 +2,10 @@ import type { Request, Response } from 'express'
 import { z } from 'zod'
 import type { AuthenticatedRequest } from '../middleware/auth.middleware.js'
 import { issueRecoveryCode, recoverAccount } from '../services/account-recovery.service.js'
+import { currentPasswordSchema, newPasswordSchema } from '../validators/password.validators.js'
 
-const issueSchema = z.object({ currentPassword: z.string().min(1).max(72) })
-const recoverSchema = z.object({ email: z.string().trim().email().max(254), code: z.string().trim().min(40).max(100), newPassword: z.string().min(8).max(72) })
+const issueSchema = z.object({ currentPassword: currentPasswordSchema })
+const recoverSchema = z.object({ email: z.string().trim().email().max(254), code: z.string().trim().min(40).max(100), newPassword: newPasswordSchema })
 
 export async function generateRecoveryCode(req: AuthenticatedRequest, res: Response) {
   const parsed = issueSchema.safeParse(req.body)

@@ -19,6 +19,17 @@ function mocks(ip='127.0.0.1',origin?:string){
 }
 
 describe('security middleware',()=>{
+  it('bounds memory and fails closed instead of evicting blocked identities',()=>{
+    const mw=rateLimit({windowMs:10000,limit:1,prefix:'capacity',maxBuckets:1})
+    const first=mocks('10.0.0.1')
+    mw(first.req,first.res,vi.fn())
+    const stranger=mocks('10.0.0.2'), next=vi.fn()
+    mw(stranger.req,stranger.res,next)
+    expect(stranger.res.status).toHaveBeenCalledWith(429)
+    expect(next).not.toHaveBeenCalled()
+    mw(first.req,first.res,next)
+    expect(first.res.status).toHaveBeenCalledWith(429)
+  })
   it('permite chamadas dentro do rate limit',()=>{
     const mw=rateLimit({windowMs:10000,limit:2,prefix:'test-ok'})
     const {req,res}=mocks('1.1.1.1')

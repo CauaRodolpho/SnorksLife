@@ -3,24 +3,7 @@ import type { NextFunction, Request, Response } from 'express'
 import { env } from '../config/env.js'
 
 type Bucket = { count:number; resetAt:number }
-const buckets = new Map<string,Bucket>()
 const MAX_BUCKETS = 20_000
-
-const cleanupTimer=setInterval(()=>{
-  const now=Date.now()
-  for(const [key,bucket] of buckets){
-    if(bucket.resetAt<=now)buckets.delete(key)
-  }
-  if(buckets.size>MAX_BUCKETS){
-    const excess=buckets.size-MAX_BUCKETS
-    let removed=0
-    for(const key of buckets.keys()){
-      buckets.delete(key)
-      if(++removed>=excess)break
-    }
-  }
-},5*60*1000)
-cleanupTimer.unref()
 
 export function securityHeaders(_req:Request,res:Response,next:NextFunction){
   res.setHeader('X-Content-Type-Options','nosniff')
@@ -62,15 +45,26 @@ export function verifyWriteOrigin(req:Request,res:Response,next:NextFunction){
   next()
 }
 
-export function rateLimit(options:{windowMs:number;limit:number;prefix:string}){
+export function rateLimit(options:{windowMs:number;limit:number;prefix:string;maxBuckets?:number}){
+  const limiterBuckets = new Map<string, Bucket>()
+  const capacity = options.maxBuckets ?? MAX_BUCKETS
   return (req:Request,res:Response,next:NextFunction)=>{
     const now=Date.now()
     const identity=req.ip||req.socket.remoteAddress||'unknown'
     const key=`${options.prefix}:${identity}`
-    let bucket=buckets.get(key)
+    let bucket=limiterBuckets.get(key)
     if(!bucket||bucket.resetAt<=now){
+      if (!bucket && limiterBuckets.size >= capacity) {
+        for (const [storedKey, stored] of limiterBuckets) {
+          if (stored.resetAt <= now) limiterBuckets.delete(storedKey)
+        }
+        if (limiterBuckets.size >= capacity) {
+          res.setHeader('Retry-After', String(Math.max(1, Math.ceil(options.windowMs / 1000))))
+          return res.status(429).json({ message: 'Muitas tentativas. Aguarde e tente novamente.' })
+        }
+      }
       bucket={count:0,resetAt:now+options.windowMs}
-      buckets.set(key,bucket)
+      limiterBuckets.set(key,bucket)
     }
     bucket.count++
     res.setHeader('RateLimit-Limit',String(options.limit))
