@@ -7,6 +7,7 @@ overrides:
   tinypool: '2.1.2'
 
 allowBuilds:
+  '@firebase/util': false
   '@google/genai': true
   '@prisma/engines': true
   esbuild: true

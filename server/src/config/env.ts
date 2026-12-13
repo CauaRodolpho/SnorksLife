@@ -11,6 +11,8 @@ const schema = z.object({
   EMAIL_CODE_LOGIN_ENABLED: z.enum(['true', 'false']).default('false').transform(value => value === 'true'),
   RESEND_API_KEY: z.string().optional(),
   AUTH_EMAIL_FROM: z.string().optional(),
+  FIREBASE_PROJECT_ID: z.string().trim().min(1).optional(),
+  FIREBASE_SERVICE_ACCOUNT_JSON: z.string().optional(),
   OAUTH_CALLBACK_ORIGIN: z.string().url().optional(),
   GOOGLE_CLIENT_ID: z.string().trim().optional(),
   GOOGLE_CLIENT_SECRET: z.string().trim().optional(),
@@ -39,6 +41,7 @@ if ((parsed.VAPID_PUBLIC_KEY && !parsed.VAPID_PRIVATE_KEY) || (!parsed.VAPID_PUB
   throw new Error('VAPID_PUBLIC_KEY e VAPID_PRIVATE_KEY devem ser configuradas juntas.')
 }
 if (parsed.NODE_ENV === 'production') {
+  if (process.env.FIREBASE_AUTH_EMULATOR_HOST) throw new Error('Firebase Auth Emulator não pode ser usado em produção.')
   if (parsed.JWT_SECRET.includes('troque-por')) {
     throw new Error('JWT_SECRET padrão não pode ser usado em produção.')
   }

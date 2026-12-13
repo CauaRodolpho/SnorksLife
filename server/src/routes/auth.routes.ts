@@ -6,9 +6,11 @@ import { recoverPassword } from '../controllers/account-recovery.controller.js'
 import { providers, startOAuth, finishOAuth } from '../controllers/oauth.controller.js'
 import { requestVerification, verifyEmail } from '../controllers/email-verification.controller.js'
 import { requestLoginCode, confirmLoginCode } from '../controllers/email-login.controller.js'
+import { firebaseSession } from '../controllers/firebase-auth.controller.js'
 
 export const authRoutes = Router()
 authRoutes.get('/providers', providers)
+authRoutes.post('/firebase/session', authLimiter, firebaseSession)
 authRoutes.post('/email-code/request', authLimiter, requestLoginCode)
 authRoutes.post('/email-code/confirm', authLimiter, confirmLoginCode)
 authRoutes.post('/request-verification', authLimiter, requestVerification)

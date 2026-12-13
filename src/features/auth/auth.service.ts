@@ -21,4 +21,6 @@ export function register(input: { name: string; email: string; password: string 
 
 export async function logout() {
   await http<void>('/auth/logout', { method: 'POST' })
+  const firebase = await import('./firebase-auth')
+  await firebase.firebaseClearPending()
 }

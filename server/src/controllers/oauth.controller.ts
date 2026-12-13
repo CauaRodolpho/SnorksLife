@@ -5,6 +5,7 @@ import { z } from 'zod'
 import { env } from '../config/env.js'
 import { resolveIdentity } from '../services/oauth-identity.service.js'
 import { passwordSessionVersion, sessionCookieOptions, signSession } from '../utils/jwt.js'
+import { firebaseEnabled } from '../services/firebase-auth.service.js'
 
 const flowSchema = z.object({ provider: z.enum(['google', 'github']), state: z.string().min(32), verifier: z.string().min(43), nonce: z.string().min(32) })
 const cookie = { httpOnly: true, secure: env.NODE_ENV === 'production', sameSite: 'lax' as const, path: '/api/auth/oauth', maxAge: 5 * 60 * 1000 }
@@ -24,7 +25,7 @@ function config(provider: string) {
 const callbackUrl = (provider: string) => new URL(`/api/auth/oauth/${provider}/callback`, env.OAUTH_CALLBACK_ORIGIN || env.CLIENT_URL).href
 
 export function providers(_req: Request, res: Response) {
-  res.set('Cache-Control', 'no-store').json({ google: !!config('google'), github: !!config('github'), emailVerification: !!env.RESEND_API_KEY && !!env.AUTH_EMAIL_FROM, emailCode: !!env.EMAIL_CODE_LOGIN_ENABLED })
+  res.set('Cache-Control', 'no-store').json({ google: !!config('google'), github: !!config('github'), emailVerification: !!env.RESEND_API_KEY && !!env.AUTH_EMAIL_FROM, emailCode: !!env.EMAIL_CODE_LOGIN_ENABLED, firebase: firebaseEnabled(), firebaseProjectId: firebaseEnabled() ? env.FIREBASE_PROJECT_ID : null })
 }
 export async function startOAuth(req: Request, res: Response) {
   const provider = String(req.params.provider)
