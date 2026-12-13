@@ -10,17 +10,17 @@ if (!target || !['127.0.0.1', 'localhost'].includes(target.hostname) || !target.
 Object.assign(process.env, { DATABASE_URL: raw, DIRECT_URL: raw, NODE_ENV: 'test', CLIENT_URL: 'http://localhost:5173', JWT_SECRET: randomBytes(48).toString('hex'), GEMINI_API_KEY: '', VAPID_PUBLIC_KEY: '', VAPID_PRIVATE_KEY: '' })
 const { app } = await import('../server/dist/app.js')
 const { prisma } = await import('../server/dist/config/prisma.js')
+const { signSession, passwordSessionVersion } = await import('../server/dist/utils/jwt.js')
 const server = app.listen(0, '127.0.0.1')
 await once(server, 'listening')
 const base = `http://127.0.0.1:${server.address().port}/api`
 let userId
 const results = []
 try {
-  const response = await fetch(`${base}/auth/register`, { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: 'http://localhost:5173' }, body: JSON.stringify({ name: 'Carga sintética', email: `load-${randomUUID()}@example.invalid`, password: randomBytes(24).toString('hex') }), signal: AbortSignal.timeout(15000) })
-  assert.equal(response.status, 201)
-  userId = (await response.json()).user.id
-  const cookie = response.headers.get('set-cookie')?.split(';')[0]
-  assert(cookie)
+  // Load fixtures are preverified synthetic accounts; registration is tested separately.
+  const user = await prisma.user.create({ data: { name: 'Carga sintética', email: `load-${randomUUID()}@example.invalid`, passwordHash: randomBytes(48).toString('hex'), emailVerifiedAt: new Date(), settings: { create: {} } } })
+  userId = user.id
+  const cookie = `lifetracker_session=${signSession({ sub: user.id, email: user.email, version: passwordSessionVersion(user.passwordHash) })}`
   const now = new Date()
   await prisma.task.createMany({ data: Array.from({ length: 100 }, (_, i) => ({ userId, title: `Tarefa sintética ${i}`, priority: 'medium', status: i % 2 ? 'pending' : 'completed', completedAt: i % 2 ? null : now })) })
   await prisma.financialTransaction.createMany({ data: Array.from({ length: 100 }, (_, i) => ({ userId, description: `Transação sintética ${i}`, type: i % 2 ? 'expense' : 'income', amountCents: 1000, occurredAt: now })) })

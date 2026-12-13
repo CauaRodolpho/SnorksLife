@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-const mocks = vi.hoisted(() => ({ updateMany: vi.fn() }))
+const mocks = vi.hoisted(() => ({ updateMany: vi.fn(), findUnique: vi.fn() }))
 vi.mock('../config/prisma.js', () => ({ prisma: { user: mocks } }))
 vi.mock('../config/env.js', () => ({ env: { RESEND_API_KEY: 'test-only-mail-key', AUTH_EMAIL_FROM: 'SnorksLife <test@example.invalid>', CLIENT_URL: 'https://app.example.com' } }))
 import { confirmEmail, sendVerification, verificationHash } from '../services/email-verification.service.js'
@@ -36,12 +36,13 @@ describe('email verification', () => {
     expect(mocks.updateMany.mock.calls[1][0].data.emailVerificationHash).toBeNull()
   })
   it('requires an unexpired pending hash and consumes it atomically', async () => {
+    mocks.findUnique.mockResolvedValue({ id: 'user', email: 'user@example.com', passwordHash: 'hash' })
     mocks.updateMany.mockResolvedValueOnce({ count: 1 }).mockResolvedValueOnce({ count: 0 })
-    expect(await confirmEmail('a'.repeat(43))).toBe(true)
+    expect(await confirmEmail('a'.repeat(43))).toMatchObject({ id: 'user' })
     const args = mocks.updateMany.mock.calls[0][0]
     expect(args.where).toMatchObject({ emailVerificationHash: verificationHash('a'.repeat(43)), emailVerifiedAt: null })
     expect(args.where.emailVerificationExpiresAt.gt).toBeInstanceOf(Date)
     expect(args.data.emailVerificationHash).toBeNull()
-    expect(await confirmEmail('a'.repeat(43))).toBe(false)
+    expect(await confirmEmail('a'.repeat(43))).toBeNull()
   })
 })

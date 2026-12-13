@@ -17,6 +17,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
+  const [verificationPending, setVerificationPending] = useState(false)
   const [loading, setLoading] = useState(false)
   const [providers, setProviders] = useState({ google: false, github: false, emailVerification: false, emailCode: false })
   useEffect(() => {
@@ -33,6 +34,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (!isLogin && verificationPending) { await resendVerification(); return }
     setError('')
     setNotice('')
     setLoading(true)
@@ -42,6 +44,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
         ? await login({ email, password })
         : await register({ name, email, password })
       if ('verificationRequired' in response) {
+        setVerificationPending(true)
         setNotice(response.message)
         return
       }
@@ -110,6 +113,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
           <p className="auth-provider-caption">{!providers.google && !providers.github ? 'Login social temporariamente indisponível. Use seu e-mail e senha.' : 'ou use seu e-mail e senha'}</p>
         </div>}
 
+        {!isLogin && !providers.emailVerification && <p role="status" className="auth-notice">O cadastro por e-mail aguarda a ativação do envio de confirmação. Use um provedor disponível ou tente mais tarde.</p>}
         <div className="auth-fields">
           {!isLogin && (
             <label className="auth-label">Nome
@@ -127,9 +131,9 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
           {notice && <p role="status" className="auth-notice">{notice}</p>}
           {oauthError && oauthReference && <p className="auth-provider-caption">Referência para o suporte: {oauthReference}</p>}
 
-          <button disabled={loading} className="auth-submit">
+          <button disabled={loading || (!isLogin && !providers.emailVerification)} className="auth-submit">
             {loading ? <LoaderCircle className="animate-spin" size={18} /> : <ArrowRight size={18} />}
-            {loading ? 'Processando...' : isLogin ? 'Entrar' : 'Criar conta'}
+            {loading ? 'Processando...' : isLogin ? 'Entrar' : verificationPending ? 'Reenviar link de confirmação' : 'Criar conta e confirmar e-mail'}
           </button>
         </div>
 

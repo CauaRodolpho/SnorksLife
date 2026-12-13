@@ -5,13 +5,15 @@ const url = process.env.INTEGRATION_DATABASE_URL
 if (!url || new URL(url).hostname !== '127.0.0.1' || !new URL(url).pathname.endsWith('_audit')) throw new Error('Somente banco local descartável _audit.')
 Object.assign(process.env,{DATABASE_URL:url,DIRECT_URL:url,NODE_ENV:'test',CLIENT_URL:'http://localhost:5173',JWT_SECRET:randomBytes(48).toString('hex'),GEMINI_API_KEY:''})
 const {app}=await import('../server/dist/app.js');const {prisma}=await import('../server/dist/config/prisma.js')
+const { createUser } = await import('../server/dist/services/auth.service.js')
+const { signSession } = await import('../server/dist/utils/jwt.js')
 app.set('trust proxy', 1);let testIp='127.0.0.1';
 const server=app.listen(0,'127.0.0.1');await once(server,'listening');const base=`http://127.0.0.1:${server.address().port}/api`;const users=[];let checks=0
 const password='Local-audit-password-2026!';const nextPassword='Changed-audit-password-2026!'
 async function req(path,method='GET',body,cookie){const r=await fetch(base+path,{method,headers:{'Content-Type':'application/json',Origin:'http://localhost:5173','X-Forwarded-For':testIp,...(cookie?{Cookie:cookie}:{})},...(body?{body:JSON.stringify(body)}:{})});return {status:r.status,data:r.status===204?null:await r.json(),cookie:r.headers.get('set-cookie')?.split(';')[0]}}
 async function check(name,fn){await fn();checks++;console.log('OK '+name)}
 try {
- const email=`readiness-${randomUUID()}@example.invalid`;const registered=await req('/auth/register','POST',{name:'Auditoria descartável',email,password});assert.equal(registered.status,201);users.push(registered.data.user.id);const cookie=registered.cookie
+ const email=`readiness-${randomUUID()}@example.invalid`;const fixture=await createUser({name:'Auditoria descartável',email,password});users.push(fixture.id);await prisma.user.update({where:{id:fixture.id},data:{emailVerifiedAt:new Date()}});const cookie=`lifetracker_session=${signSession({sub:fixture.id,email,version:fixture.sessionVersion})}`
  await check('geração exige sessão',async()=>assert.equal((await req('/account/recovery-code','POST',{currentPassword:password})).status,401))
  await check('geração exige senha correta',async()=>assert.equal((await req('/account/recovery-code','POST',{currentPassword:'incorreta'},cookie)).status,400))
  const issued=await req('/account/recovery-code','POST',{currentPassword:password},cookie);assert.equal(issued.status,200);const code=issued.data.code

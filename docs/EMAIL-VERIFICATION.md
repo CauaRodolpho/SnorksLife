@@ -1,13 +1,13 @@
 # Confirmação de e-mail e ativação dos provedores
 
-O cadastro com senha não comprovava controle do endereço. O novo fluxo adiciona confirmação por link antes de emitir uma sessão, quando `EMAIL_VERIFICATION_REQUIRED=true`.
+O cadastro com senha não comprovava controle do endereço. O novo fluxo adiciona confirmação por link antes de emitir uma sessão, obrigatoriamente. `EMAIL_VERIFICATION_REQUIRED=false` não permite ignorar a confirmação.
 
 ## O que foi implementado
 
 - Cadastro cria a conta sem sessão e solicita confirmação.
 - Login correto com conta não confirmada retorna 403. APIs privadas também recusam sessões antigas de conta não confirmada quando o recurso está ativo.
 - Link com 256 bits aleatórios, somente hash no banco, expiração de 30 minutos e consumo atômico de uso único.
-- Segredo no fragmento da URL, removido pelo frontend; a confirmação exige ação explícita e POST, evitando consumo por um simples GET de scanners de e-mail.
+- Segredo no fragmento da URL, removido pelo frontend. Ao abrir o link, a página envia POST, valida e recebe uma sessão HTTP-only; então abre `/dashboard` (sujeito ao onboarding existente). Um GET isolado não consome o token; scanners que executam JavaScript podem consumi-lo.
 - Reenvio exige e-mail e senha corretos, limite de taxa e cooldown de 60 segundos por usuário aplicado atomicamente no banco.
 - Contas OAuth novas recebem confirmação somente após o provedor informar e-mail verificado. Uma identidade já vinculada só confirma o endereço local se ele coincidir com o endereço retornado pelo provedor.
 - Mudança de endereço invalida confirmação/token. Com verificação obrigatória ativa, mudança de e-mail fica bloqueada até existir um fluxo próprio de confirmação do novo endereço.
@@ -18,10 +18,10 @@ O envio inicial foi preparado para [Resend](https://resend.com/docs/api-referenc
 
 1. Aplicar a migração aditiva no deploy: `pnpm --dir server db:deploy`. Nenhuma conta/dado é apagado, e endereços existentes não são marcados como confirmados artificialmente.
 2. Configurar `RESEND_API_KEY` e `AUTH_EMAIL_FROM` nas variáveis privadas da API, com remetente autorizado no serviço. Validar entrega de e-mail com uma conta de homologação.
-3. Depois da validação, ativar `EMAIL_VERIFICATION_REQUIRED=true` em todas as instâncias. A API recusa iniciar com esse recurso ativo sem chave/remetente.
+3. Após validar a entrega, o cadastro fica disponível quando a API tiver chave/remetente. Sem essas configurações, o cadastro é recusado com 503 antes de criar conta. O login por senha e as APIs privadas sempre recusam e-mail não confirmado.
 4. Contas locais existentes deverão entrar com a senha e usar “Enviar link de confirmação”. Os dados ficam preservados.
 
-O recurso permanece desativado por padrão até essa configuração existir. Não confundir código implementado com entrega de e-mail operacional. Tokens nunca devem aparecer nos logs de erro ou respostas da API.
+A confirmação é obrigatória; o envio permanece indisponível até essa configuração existir. Contas OAuth continuam usando o e-mail verificado pelo provedor. Não confundir código implementado com entrega de e-mail operacional. Tokens nunca devem aparecer nos logs de erro ou respostas da API.
 
 ## Google e GitHub
 

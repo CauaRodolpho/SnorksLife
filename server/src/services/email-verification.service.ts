@@ -32,9 +32,12 @@ export async function sendVerification(userId: string, email: string) {
 
 export async function confirmEmail(token: string) {
   const now = new Date()
+  const hash = verificationHash(token)
+  const user = await prisma.user.findUnique({ where: { emailVerificationHash: hash }, select: { id: true, name: true, email: true, createdAt: true, passwordHash: true } })
+  if (!user) return null
   const result = await prisma.user.updateMany({
-    where: { emailVerificationHash: verificationHash(token), emailVerificationExpiresAt: { gt: now }, emailVerifiedAt: null },
+    where: { id: user.id, email: user.email, passwordHash: user.passwordHash, emailVerificationHash: hash, emailVerificationExpiresAt: { gt: now }, emailVerifiedAt: null },
     data: { emailVerifiedAt: now, emailVerificationHash: null, emailVerificationExpiresAt: null, emailVerificationSentAt: null },
   })
-  return result.count === 1
+  return result.count === 1 ? user : null
 }

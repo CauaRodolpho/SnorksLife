@@ -11,7 +11,20 @@ if (!['localhost', '127.0.0.1'].includes(target.hostname) || !/\/(?:[a-z0-9_]+_a
 Object.assign(process.env, {
   DATABASE_URL: database, NODE_ENV: 'test', CLIENT_URL: 'http://localhost:5173',
   JWT_SECRET: randomBytes(48).toString('hex'), GEMINI_API_KEY: '', VAPID_PUBLIC_KEY: '', VAPID_PRIVATE_KEY: '',
+  RESEND_API_KEY: 'integration-test-placeholder', AUTH_EMAIL_FROM: 'test@example.invalid',
 })
+// Simulate only mail delivery; all app HTTP and persistence remain real/local.
+const upstreamFetch = globalThis.fetch
+const verificationTokens = new Map()
+globalThis.fetch = async (input, options) => {
+  if (String(input) === 'https://api.resend.com/emails') {
+    const body = JSON.parse(options.body)
+    const link = body.text.match(/https?:\/\/[^\s]+/)?.[0]
+    if (link) verificationTokens.set(body.to[0], new URLSearchParams(new URL(link).hash.slice(1)).get('token'))
+    return Response.json({ id: 'synthetic-mail' })
+  }
+  return upstreamFetch(input, options)
+}
 const { app } = await import('../server/dist/app.js')
 const { prisma } = await import('../server/dist/config/prisma.js')
 const { emailLoginHash, verifyEmailLogin } = await import('../server/dist/services/email-login.service.js')
@@ -40,11 +53,18 @@ try {
   for (let i = 0; i < 2; i++) {
     const email = `audit-${randomUUID()}@example.invalid`
     const registered = await request('/auth/register', { method: 'POST', body: { name: 'Auditoria', email, password } })
-    assert.equal(registered.status, 201)
-    users.push(registered.data.user.id)
-    assert.match(registered.headers.get('set-cookie'), /HttpOnly/i)
-    assert.equal('sessionVersion' in registered.data.user, false)
-    accounts.push({ email, cookie: registered.cookie, id: registered.data.user.id })
+    assert.equal(registered.status, 202)
+    assert.equal(registered.cookie, undefined)
+    const pending = await prisma.user.findUnique({ where: { email } })
+    users.push(pending.id)
+    assert.equal(pending.emailVerifiedAt, null)
+    const token = verificationTokens.get(email)
+    assert.ok(token)
+    const confirmed = await request('/auth/verify-email', { method: 'POST', body: { token } })
+    assert.equal(confirmed.status, 200)
+    assert.match(confirmed.headers.get('set-cookie'), /HttpOnly/i)
+    assert.equal('passwordHash' in confirmed.data.user, false)
+    accounts.push({ email, cookie: confirmed.cookie, id: confirmed.data.user.id })
   }
   const [a, b] = accounts
   await check('código de e-mail: expiração, uso único e consumo concorrente em PostgreSQL', async () => {
@@ -183,4 +203,5 @@ try {
   await prisma.user.deleteMany({ where: { id: { in: users } } })
   await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()))
   await prisma.$disconnect()
+  globalThis.fetch = upstreamFetch
 }

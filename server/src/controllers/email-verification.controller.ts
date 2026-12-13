@@ -4,9 +4,10 @@ import { env } from '../config/env.js'
 import { authenticateUser } from '../services/auth.service.js'
 import { confirmEmail, sendVerification } from '../services/email-verification.service.js'
 import { loginSchema } from '../validators/auth.validators.js'
+import { passwordSessionVersion, sessionCookieOptions, signSession } from '../utils/jwt.js'
 
 export async function requestVerification(req: Request, res: Response) {
-  if (!env.EMAIL_VERIFICATION_REQUIRED) return res.status(503).json({ message: 'Confirmação por e-mail ainda indisponível.' })
+  if (!env.RESEND_API_KEY || !env.AUTH_EMAIL_FROM) return res.status(503).json({ message: 'Confirmação por e-mail ainda indisponível.' })
   const parsed = loginSchema.safeParse(req.body)
   if (!parsed.success) return res.status(400).json({ message: 'Informe seu e-mail e senha.' })
   const user = await authenticateUser(parsed.data)
@@ -19,6 +20,9 @@ export async function requestVerification(req: Request, res: Response) {
 
 export async function verifyEmail(req: Request, res: Response) {
   const parsed = z.object({ token: z.string().regex(/^[A-Za-z0-9_-]{43}$/) }).safeParse(req.body)
-  if (!parsed.success || !await confirmEmail(parsed.data.token)) return res.status(400).json({ message: 'Link inválido, expirado ou já utilizado. Solicite outro na tela de login.' })
-  return res.json({ message: 'E-mail confirmado. Você já pode entrar.' })
+  const confirmed = parsed.success ? await confirmEmail(parsed.data.token) : null
+  if (!confirmed) return res.status(400).json({ message: 'Link inválido, expirado ou já utilizado. Solicite outro na tela de login.' })
+  const { passwordHash, ...user } = confirmed
+  res.cookie('lifetracker_session', signSession({ sub: user.id, email: user.email, version: passwordSessionVersion(passwordHash) }), sessionCookieOptions)
+  return res.json({ user })
 }

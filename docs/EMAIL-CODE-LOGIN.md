@@ -20,7 +20,7 @@ Fluxo para contas já cadastradas: informar e-mail → receber seis dígitos →
 4. Habilitar `EMAIL_CODE_LOGIN_ENABLED=true`. Sem chave/remetente, a API recusa essa configuração no início. O padrão é `false`.
 5. Após deploy, validar entrega real, código incorreto, expiração, reenvio, uso único, boas-vindas e saída da conta com uma conta de homologação.
 
-O recurso não depende de `EMAIL_VERIFICATION_REQUIRED=true`. Esse outro parâmetro controla a confirmação por link das contas locais. A opção “Entrar com código por e-mail” só é oferecida quando `/api/auth/providers` informa `emailCode: true`; acessar a rota diretamente sem configuração retorna indisponibilidade.
+O recurso não depende de `EMAIL_VERIFICATION_REQUIRED=true`. A confirmação por link agora é obrigatória no cadastro local, independentemente desse parâmetro legado. A opção “Entrar com código por e-mail” só é oferecida quando `/api/auth/providers` informa `emailCode: true`; acessar a rota diretamente sem configuração retorna indisponibilidade.
 
 ## Testes
 

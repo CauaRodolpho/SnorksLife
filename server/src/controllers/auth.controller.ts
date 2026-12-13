@@ -10,16 +10,13 @@ import { sendVerification } from '../services/email-verification.service.js'
 export async function register(req: Request, res: Response) {
   const parsed = registerSchema.safeParse(req.body)
   if (!parsed.success) return res.status(400).json({ message: parsed.error.issues[0]?.message ?? 'Dados inválidos.' })
+  if (!env.RESEND_API_KEY || !env.AUTH_EMAIL_FROM) return res.status(503).json({ message: 'Cadastro por e-mail indisponível no momento. Entre com um provedor disponível ou tente mais tarde.' })
 
   try {
-    const { sessionVersion, ...user } = await createUser(parsed.data)
-    if (env.EMAIL_VERIFICATION_REQUIRED) {
-      try { await sendVerification(user.id, user.email) }
-      catch { return res.status(202).json({ verificationRequired: true, message: 'Conta criada, mas o e-mail não pôde ser enviado. Solicite outro link na tela de login.' }) }
-      return res.status(202).json({ verificationRequired: true, message: 'Confirme seu e-mail pelo link enviado antes de entrar. Confira também o spam.' })
-    }
-    res.cookie('lifetracker_session', signSession({ sub: user.id, email: user.email, version: sessionVersion }), cookieOptions)
-    return res.status(201).json({ user })
+    const user = await createUser(parsed.data)
+    try { await sendVerification(user.id, user.email) }
+    catch { return res.status(202).json({ verificationRequired: true, message: 'Conta pendente, mas o e-mail não pôde ser enviado. Solicite outro link na tela de login.' }) }
+    return res.status(202).json({ verificationRequired: true, message: 'Enviamos um link para confirmar seu e-mail. Ao validar o link, seu painel será aberto. Confira também o spam.' })
   } catch (error) {
     if (error instanceof Error && error.message === 'EMAIL_IN_USE') return res.status(409).json({ message: 'Este e-mail já está cadastrado.' })
     throw error
@@ -32,7 +29,7 @@ export async function login(req: Request, res: Response) {
 
   const authenticated = await authenticateUser(parsed.data)
   if (!authenticated) return res.status(401).json({ message: 'E-mail ou senha incorretos.' })
-  if (env.EMAIL_VERIFICATION_REQUIRED && !authenticated.emailVerifiedAt) return res.status(403).json({ message: 'Confirme seu e-mail antes de entrar. Use “Enviar link de confirmação” abaixo.' })
+  if (!authenticated.emailVerifiedAt) return res.status(403).json({ message: 'Confirme seu e-mail antes de entrar. Use “Enviar link de confirmação” abaixo.' })
   const { sessionVersion, ...user } = authenticated
 
   res.cookie('lifetracker_session', signSession({ sub: user.id, email: user.email, version: sessionVersion }), cookieOptions)

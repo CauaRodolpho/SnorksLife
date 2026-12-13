@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Request, Response } from 'express'
 const mocks = vi.hoisted(() => ({ authenticate: vi.fn(), create: vi.fn(), send: vi.fn() }))
-vi.mock('../config/env.js', () => ({ env: { EMAIL_VERIFICATION_REQUIRED: true } }))
+vi.mock('../config/env.js', () => ({ env: { EMAIL_VERIFICATION_REQUIRED: false, RESEND_API_KEY: 'test-mail-key', AUTH_EMAIL_FROM: 'test@example.invalid' } }))
 vi.mock('../config/prisma.js', () => ({ prisma: {} }))
 vi.mock('../services/auth.service.js', () => ({ authenticateUser: mocks.authenticate, createUser: mocks.create }))
 vi.mock('../services/email-verification.service.js', () => ({ sendVerification: mocks.send }))
