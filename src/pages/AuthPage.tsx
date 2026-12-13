@@ -5,6 +5,7 @@ import { Link, useLocation, useNavigate } from 'react-router'
 import { getCurrentUser, login, logout, register } from '@/features/auth/auth.service'
 import { ApiError, http } from '@/services/http'
 import { useAuthStore } from '@/store/auth.store'
+import { firebaseConfigured, firebaseErrorMessage, firebaseGoogle, firebaseLogin, firebaseProjectId, firebaseRegister, firebaseResend } from '@/features/auth/firebase-auth'
 
 export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
   const isLogin = mode === 'login'
@@ -19,10 +20,10 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
   const [notice, setNotice] = useState('')
   const [verificationPending, setVerificationPending] = useState(false)
   const [loading, setLoading] = useState(false)
-  const [providers, setProviders] = useState({ google: false, github: false, emailVerification: false, emailCode: false })
+  const [providers, setProviders] = useState({ google: false, github: false, emailVerification: false, emailCode: false, firebase: false, firebaseProjectId: null as string | null })
   useEffect(() => {
     let active = true
-    http<{ google: boolean; github: boolean; emailVerification: boolean; emailCode: boolean }>('/auth/providers').then(value => { if (active) setProviders(value) }).catch(() => {})
+    http<{ google: boolean; github: boolean; emailVerification: boolean; emailCode: boolean; firebase: boolean; firebaseProjectId: string | null }>('/auth/providers').then(value => { if (active) setProviders(value) }).catch(() => {})
     return () => { active = false }
   }, [])
   const oauthError = new URLSearchParams(location.search).get('oauth_error')
@@ -31,6 +32,10 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
   const apiUrl = import.meta.env.VITE_API_URL ?? 'http://localhost:3333/api'
 
   const returningUser = status === 'authenticated' ? user : null
+  const firebaseAvailable = providers.firebase && firebaseConfigured && providers.firebaseProjectId === firebaseProjectId
+  const [legacyPassword, setLegacyPassword] = useState(false)
+  const useFirebase = firebaseAvailable && (!isLogin || !legacyPassword)
+  const signupAvailable = firebaseAvailable || providers.emailVerification
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -52,7 +57,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
       const from = (location.state as { from?: string } | null)?.from ?? '/dashboard'
       if (!isLogin) navigate(from, { replace: true })
     } catch (requestError) {
-      setError(requestError instanceof ApiError ? requestError.message : 'Não foi possível concluir a solicitação.')
+      setError(requestError instanceof ApiError ? requestError.message : useFirebase ? firebaseErrorMessage(requestError) : 'Não foi possível concluir a solicitação.')
     } finally {
       setLoading(false)
     }
@@ -77,13 +82,22 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
     finally { setLoading(false) }
   }
 
+  async function googleAccess() {
+    if (!firebaseAvailable) { window.location.assign(`${apiUrl}/auth/oauth/google`); return }
+    setLoading(true); setError(''); setNotice('')
+    try { const result = await firebaseGoogle(); setUser(result.user) }
+    catch (error) { setError(error instanceof ApiError ? error.message : firebaseErrorMessage(error)) }
+    finally { setLoading(false) }
+  }
+
   async function resendVerification() {
     if (!email || !password) { setError('Informe seu e-mail e senha para solicitar a confirmação.'); return }
     setLoading(true); setError(''); setNotice('')
     try {
+      if (useFirebase) { await firebaseResend(email, password); setNotice('Se houver confirmação pendente, confira o novo link no seu e-mail.'); return }
       const result = await http<{ message: string }>('/auth/request-verification', { method: 'POST', body: JSON.stringify({ email, password }) })
       setNotice(result.message)
-    } catch (requestError) { setError(requestError instanceof ApiError ? requestError.message : 'Não foi possível enviar o link.') }
+    } catch (requestError) { setError(requestError instanceof ApiError ? requestError.message : firebaseErrorMessage(requestError)) }
     finally { setLoading(false) }
   }
 
@@ -109,11 +123,11 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
 <nav className="auth-tabs" aria-label="Acesso à conta"><Link to="/login" aria-current={isLogin ? 'page' : undefined}>Entrar</Link><Link to="/register" aria-current={!isLogin ? 'page' : undefined}>Criar conta</Link></nav>
         {oauthError && <p role="alert" className="auth-error">{oauthError === 'account_exists' ? 'Já existe uma conta com esse e-mail. Entre pelo método original; contas não são vinculadas automaticamente.' : 'Não foi possível confirmar o acesso. Tente novamente.'}</p>}
         {<div className="auth-provider-list">
-          {(['google', 'github'] as const).map(provider => <button key={provider} type="button" disabled={!providers[provider] || loading} onClick={() => window.location.assign(`${apiUrl}/auth/oauth/${provider}`)} className="auth-provider">{provider === 'github' ? <Github size={18} aria-hidden="true"/> : <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285f4" d="M21.6 12.23c0-.71-.06-1.39-.18-2.05H12v3.88h5.38a4.6 4.6 0 0 1-2 3.02v2.51h3.24c1.9-1.75 2.98-4.33 2.98-7.36Z"/><path fill="#34a853" d="M12 22c2.7 0 4.96-.9 6.62-2.41l-3.24-2.51c-.9.6-2.04.96-3.38.96-2.6 0-4.8-1.76-5.58-4.12H3.08v2.59A10 10 0 0 0 12 22Z"/><path fill="#fbbc05" d="M6.42 13.92a6 6 0 0 1 0-3.84V7.49H3.08a10 10 0 0 0 0 9.02l3.34-2.59Z"/><path fill="#ea4335" d="M12 5.96c1.47 0 2.79.5 3.82 1.49l2.86-2.86A9.6 9.6 0 0 0 12 2a10 10 0 0 0-8.92 5.49l3.34 2.59C7.2 7.72 9.4 5.96 12 5.96Z"/></svg>}Continuar com {provider === 'google' ? 'Google' : 'GitHub'}</button>)}
-          <p className="auth-provider-caption">{!providers.google && !providers.github ? 'Login social temporariamente indisponível. Use seu e-mail e senha.' : 'ou use seu e-mail e senha'}</p>
+          {(['google', 'github'] as const).map(provider => <button key={provider} type="button" disabled={!(providers[provider] || (provider === 'google' && firebaseAvailable)) || loading} onClick={() => provider === 'google' ? void googleAccess() : window.location.assign(`${apiUrl}/auth/oauth/${provider}`)} className="auth-provider">{provider === 'github' ? <Github size={18} aria-hidden="true"/> : <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285f4" d="M21.6 12.23c0-.71-.06-1.39-.18-2.05H12v3.88h5.38a4.6 4.6 0 0 1-2 3.02v2.51h3.24c1.9-1.75 2.98-4.33 2.98-7.36Z"/><path fill="#34a853" d="M12 22c2.7 0 4.96-.9 6.62-2.41l-3.24-2.51c-.9.6-2.04.96-3.38.96-2.6 0-4.8-1.76-5.58-4.12H3.08v2.59A10 10 0 0 0 12 22Z"/><path fill="#fbbc05" d="M6.42 13.92a6 6 0 0 1 0-3.84V7.49H3.08a10 10 0 0 0 0 9.02l3.34-2.59Z"/><path fill="#ea4335" d="M12 5.96c1.47 0 2.79.5 3.82 1.49l2.86-2.86A9.6 9.6 0 0 0 12 2a10 10 0 0 0-8.92 5.49l3.34 2.59C7.2 7.72 9.4 5.96 12 5.96Z"/></svg>}Continuar com {provider === 'google' ? 'Google' : 'GitHub'}</button>)}
+          <p className="auth-provider-caption">{!providers.google && !providers.github && !firebaseAvailable ? 'Login social temporariamente indisponível. Use seu e-mail e senha.' : 'ou use seu e-mail e senha'}</p>
         </div>}
 
-        {!isLogin && !providers.emailVerification && <p role="status" className="auth-notice">O cadastro por e-mail aguarda a ativação do envio de confirmação. Use um provedor disponível ou tente mais tarde.</p>}
+        {!isLogin && !signupAvailable && <p role="status" className="auth-notice">O cadastro por e-mail aguarda a ativação do envio de confirmação. Use um provedor disponível ou tente mais tarde.</p>}
         <div className="auth-fields">
           {!isLogin && (
             <label className="auth-label">Nome
@@ -141,9 +155,10 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
           {isLogin ? 'Ainda não possui conta? ' : 'Já possui conta? '}
           <Link className="auth-inline-link" to={isLogin ? '/register' : '/login'}>{isLogin ? 'Criar conta' : 'Entrar'}</Link>
         </p>
-        {isLogin && <Link to="/recover" className="auth-recover">Esqueci minha senha</Link>}
+        {isLogin && <Link to={useFirebase ? '/recover/firebase' : '/recover'} className="auth-recover">Esqueci minha senha</Link>}
         {isLogin && providers.emailCode && <Link to="/login/code" className="auth-provider auth-email-code-link"><Mail size={18}/>Entrar com código por e-mail</Link>}
-        {isLogin && providers.emailVerification && <button type="button" disabled={loading} onClick={resendVerification} className="auth-recover">Enviar link de confirmação</button>}
+        {isLogin && (providers.emailVerification || firebaseAvailable) && <button type="button" disabled={loading} onClick={resendVerification} className="auth-recover">Enviar link de confirmação</button>}
+        {isLogin && firebaseAvailable && <button type="button" className="auth-recover" disabled={loading} onClick={() => { setLegacyPassword(value => !value); setError(''); setNotice('') }}>{legacyPassword ? 'Usar o novo acesso por e-mail' : 'Tenho uma conta antiga com senha'}</button>}
         {!isLogin && <p className="auth-legal">Antes de cadastrar, leia as <Link className="underline" to="/terms">condições do beta</Link> e o <Link className="underline" to="/privacy">aviso de privacidade</Link>. Evite registrar informações que você não quer armazenar neste serviço.</p>}
         </>}
       </form>

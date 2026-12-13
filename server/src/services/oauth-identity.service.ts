@@ -2,7 +2,7 @@ import bcrypt from 'bcryptjs'
 import { randomBytes } from 'node:crypto'
 import { prisma } from '../config/prisma.js'
 
-export interface ProviderIdentity { provider: 'google' | 'github'; subject: string; email: string; name: string }
+export interface ProviderIdentity { provider: 'google' | 'github' | `firebase:${string}`; subject: string; email: string; name: string }
 
 export async function resolveIdentity(identity: ProviderIdentity) {
   const account = await prisma.oAuthAccount.findUnique({
