@@ -18,10 +18,10 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [loading, setLoading] = useState(false)
-  const [providers, setProviders] = useState({ google: false, github: false, emailVerification: false })
+  const [providers, setProviders] = useState({ google: false, github: false, emailVerification: false, emailCode: false })
   useEffect(() => {
     let active = true
-    http<{ google: boolean; github: boolean; emailVerification: boolean }>('/auth/providers').then(value => { if (active) setProviders(value) }).catch(() => {})
+    http<{ google: boolean; github: boolean; emailVerification: boolean; emailCode: boolean }>('/auth/providers').then(value => { if (active) setProviders(value) }).catch(() => {})
     return () => { active = false }
   }, [])
   const oauthError = new URLSearchParams(location.search).get('oauth_error')
@@ -138,6 +138,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
           <Link className="auth-inline-link" to={isLogin ? '/register' : '/login'}>{isLogin ? 'Criar conta' : 'Entrar'}</Link>
         </p>
         {isLogin && <Link to="/recover" className="auth-recover">Esqueci minha senha</Link>}
+        {isLogin && providers.emailCode && <Link to="/login/code" className="auth-provider auth-email-code-link"><Mail size={18}/>Entrar com código por e-mail</Link>}
         {isLogin && providers.emailVerification && <button type="button" disabled={loading} onClick={resendVerification} className="auth-recover">Enviar link de confirmação</button>}
         {!isLogin && <p className="auth-legal">Antes de cadastrar, leia as <Link className="underline" to="/terms">condições do beta</Link> e o <Link className="underline" to="/privacy">aviso de privacidade</Link>. Evite registrar informações que você não quer armazenar neste serviço.</p>}
         </>}

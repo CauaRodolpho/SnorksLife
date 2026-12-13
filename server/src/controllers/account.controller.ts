@@ -39,7 +39,7 @@ export async function updateProfile(req: AuthenticatedRequest, res: Response) {
 
   const user = await prisma.user.update({
     where: { id: req.userId },
-    data: { ...parsed.data, ...(parsed.data.email.trim().toLowerCase() !== req.userEmail.toLowerCase() ? { emailVerifiedAt: null, emailVerificationHash: null, emailVerificationExpiresAt: null, emailVerificationSentAt: null } : {}) },
+    data: { ...parsed.data, ...(parsed.data.email.trim().toLowerCase() !== req.userEmail.toLowerCase() ? { emailVerifiedAt: null, emailVerificationHash: null, emailVerificationExpiresAt: null, emailVerificationSentAt: null, emailLoginCodeHash: null, emailLoginCodeExpiresAt: null } : {}) },
     select: { id: true, name: true, email: true, createdAt: true, updatedAt: true },
   })
   return res.json({ user })

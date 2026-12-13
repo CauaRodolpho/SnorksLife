@@ -14,6 +14,7 @@ Object.assign(process.env, {
 })
 const { app } = await import('../server/dist/app.js')
 const { prisma } = await import('../server/dist/config/prisma.js')
+const { emailLoginHash, verifyEmailLogin } = await import('../server/dist/services/email-login.service.js')
 const { executeProposal } = await import('../server/dist/services/assistant-actions.service.js')
 const { executeAutomationProposal } = await import('../server/dist/services/assistant-automation.service.js')
 const { processDueAutomations } = await import('../server/dist/services/automation.service.js')
@@ -46,6 +47,17 @@ try {
     accounts.push({ email, cookie: registered.cookie, id: registered.data.user.id })
   }
   const [a, b] = accounts
+  await check('código de e-mail: expiração, uso único e consumo concorrente em PostgreSQL', async () => {
+    const stored = await prisma.user.findUnique({ where: { id: a.id } })
+    const code = '012345', hash = emailLoginHash(a.email, stored.passwordHash, code)
+    await prisma.user.update({ where: { id: a.id }, data: { emailLoginCodeHash: hash, emailLoginCodeExpiresAt: new Date(Date.now() - 1000), emailLoginCodeAttempts: 0 } })
+    assert.equal(await verifyEmailLogin(a.email, code), null)
+    await prisma.user.update({ where: { id: a.id }, data: { emailLoginCodeExpiresAt: new Date(Date.now() + 60000) } })
+    const results = await Promise.all([verifyEmailLogin(a.email, code), verifyEmailLogin(a.email, code)])
+    assert.equal(results.filter(Boolean).length, 1)
+    assert.equal(await verifyEmailLogin(a.email, code), null)
+    assert.ok((await prisma.user.findUnique({ where: { id: a.id } })).emailVerifiedAt)
+  })
   await check('cadastro e login de duas contas', async () => {
     const login = await request('/auth/login', { method: 'POST', body: { email: a.email, password } })
     assert.equal(login.status, 200)

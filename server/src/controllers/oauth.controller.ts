@@ -24,7 +24,7 @@ function config(provider: string) {
 const callbackUrl = (provider: string) => new URL(`/api/auth/oauth/${provider}/callback`, env.OAUTH_CALLBACK_ORIGIN || env.CLIENT_URL).href
 
 export function providers(_req: Request, res: Response) {
-  res.set('Cache-Control', 'no-store').json({ google: !!config('google'), github: !!config('github'), emailVerification: !!env.EMAIL_VERIFICATION_REQUIRED })
+  res.set('Cache-Control', 'no-store').json({ google: !!config('google'), github: !!config('github'), emailVerification: !!env.EMAIL_VERIFICATION_REQUIRED, emailCode: !!env.EMAIL_CODE_LOGIN_ENABLED })
 }
 export async function startOAuth(req: Request, res: Response) {
   const provider = String(req.params.provider)

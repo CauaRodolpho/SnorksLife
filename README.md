@@ -87,6 +87,8 @@ As suítes recusam destinos remotos e removem suas próprias contas sintéticas.
 
 ## Segurança e operação
 
+[Login por código de e-mail](docs/EMAIL-CODE-LOGIN.md): implementado para contas existentes, condicionado à configuração de envio na API. A documentação inclui limites, testes e ativação; não presume entrega de e-mail funcional em produção.
+
 O processo inclui pesquisa em referências OWASP, revisão de cenários de abuso e testes assistidos por IA, com resultados executados e limitações documentadas. Consulte o [README de segurança e validação com IA](docs/security/README.md) para metodologia, fontes, casos de teste e reprodução; o [relatório técnico](docs/SECURITY-REVIEW.md) registra o estado desta revisão.
 
 Cookie HTTP-only, Secure/Strict em produção; sessão vinculada à senha; filtros por conta; origem, Zod e rate limits. Código de recuperação é guardado como hash e usado uma vez. Sem senha e sem o código previamente guardado, não há recuperação automática garantida.
