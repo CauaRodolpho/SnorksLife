@@ -188,6 +188,17 @@
   .auth-tabs {margin-top:10px;margin-bottom:10px}
   .auth-card-footer {display:none}
 }
+/* A slightly smaller auth card, without scaling text or touch targets. */
+.auth-form {max-width:410px;padding:18px 24px 14px}
+.auth-form-mark {width:36px;height:36px;margin-bottom:10px}
+.auth-form-mark svg {width:24px;height:24px}
+.auth-form h1 {font-size:25px}
+.auth-tabs {margin:12px 0 10px}
+.auth-fields {gap:9px}
+.auth-social-section {margin-top:11px}
+.auth-divider {margin-bottom:8px}
+.auth-legal {margin-top:10px;line-height:1.5}
+.auth-card-footer {margin-top:10px;padding-top:9px}
 @media(prefers-reduced-motion:reduce) {
   .auth-scene * {transition:none!important}
   .auth-scene .animate-spin {animation:none}
