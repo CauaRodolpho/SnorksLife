@@ -4,7 +4,7 @@ Organizador pessoal com tarefas, hábitos, metas, finanças, treinos e alimenta�
 
 **Estado:** beta gratuito; demonstração com dados fictícios.
 
-[**Demonstração**](https://lifetracker-ruddy.vercel.app/) · [Portfólio](https://portifolio-caua-rodolpho-hazel.vercel.app/)
+[**Aplicação na Vercel**](https://lifetracker-ruddy.vercel.app/) · [Roadmap](ROADMAP.md) · [Padrão do README](docs/README_GUIDE.md) · [Demo sem conta](https://lifetracker-ruddy.vercel.app/demo) · [Portfólio](https://portifolio-caua-rodolpho-hazel.vercel.app/)
 
 ![Apresentação de SnorksLife em dispositivos](https://raw.githubusercontent.com/CauaRodolpho/Portifolio-Caua-Rodolpho/main/public/projects/4k/snorkslife-devices.webp)
 
@@ -16,23 +16,23 @@ Reduzir registros espalhados, permitindo começar por uma área da rotina. Conta
 
 ## Demonstração
 
-1. Explore a demo, sem conta compartilhada ou dados pessoais.
+1. Explore a [demo sem conta](https://lifetracker-ruddy.vercel.app/demo), com dados fictícios. Para o beta real, use [criar conta](https://lifetracker-ruddy.vercel.app/register) e confirme o e-mail.
 2. Leia [como a IA participou](docs/AI_DEVELOPMENT.md) e [as decisões](docs/DECISIONS.md).
 3. Confira [a matriz de evidências](docs/EVIDENCE.md) e [os resultados desta rodada](docs/VALIDATION.md).
 4. Reproduza os testes. O código pode exigir acesso ao repositório privado; a demo não altera essa permissão.
 
 ## Funcionalidades
 
-| Área | Entrega |
-|---|---|
-| Rotina | Painel, tarefas, hábitos, metas, calendário e sugestões editáveis |
-| Registros | Finanças em centavos, treinos, refeições, macros e água personalizada |
-| Resumos | Relatórios, revisão semanal exportável e insights determinísticos |
-| Assistente | Consultas locais; Gemini opcional; propostas de escrita confirmadas |
-| Conta | Autenticação, preferências, exportação, exclusão e recuperação por código |
-| Experiência | PWA, temas, guia, ajuda pública e demo com dados fictícios |
+| Área        | Entrega                                                                                                 |
+| ----------- | ------------------------------------------------------------------------------------------------------- |
+| Rotina      | Painel, tarefas, hábitos, metas, calendário e sugestões editáveis                                       |
+| Registros   | Finanças em centavos, treinos, refeições, macros e água personalizada                                   |
+| Resumos     | Relatórios, revisão semanal exportável e insights determinísticos                                       |
+| Assistente  | Consultas locais; Gemini opcional; propostas de escrita confirmadas                                     |
+| Conta       | Firebase para e-mail/Google, GitHub, preferências, exportação, exclusão e recuperação conforme o método |
+| Experiência | PWA, temas, guia, ajuda pública e demo com dados fictícios                                              |
 
-Web Push exige configuração e validação física. A [confirmação de e-mail](docs/EMAIL-VERIFICATION.md) está implementada e depende de ativação do remetente/serviço; recuperação de senha continua por código, sem envio por e-mail. Não há sincronização de dados offline.
+Web Push exige configuração e validação física. O cadastro manual usa confirmação por **link do Firebase** antes da sessão. A recuperação Firebase também usa e-mail; recursos legados têm requisitos próprios. Não há sincronização de dados offline.
 
 ## Tecnologias e decisões
 
@@ -87,7 +87,9 @@ As suítes recusam destinos remotos e removem suas próprias contas sintéticas.
 
 ## Segurança e operação
 
-[Firebase Authentication](docs/FIREBASE-AUTH.md) foi integrado como alternativa para cadastro com confirmação e Google, mantendo dados no Neon. Depende da ativação do projeto Firebase e das variáveis na API/frontend. A documentação distingue validação local e homologação real pendente; não é necessário domínio próprio para começar com o remetente padrão do Firebase.
+O cadastro por código de **seis dígitos não foi ativado nem ficou preparado**: essa mudança foi cancelada pelo usuário. O envio continua por link do Firebase. A tentativa de personalizar o modelo foi bloqueada pelo console; consulte [o estado real da confirmação e do modelo](docs/EMAIL-CONFIRMATION.md).
+
+[Firebase Authentication](docs/FIREBASE-AUTH.md) foi integrado como alternativa para cadastro com confirmação e Google, mantendo dados no Neon. O ambiente exige projeto Firebase e variáveis na API/frontend, já configurados na publicação acompanhada, mas necessários novamente em outros ambientes. A documentação distingue validação local e homologação real pendente; não é necessário domínio próprio para começar com o remetente padrão do Firebase.
 
 [Login por código de e-mail](docs/EMAIL-CODE-LOGIN.md): implementado para contas existentes, condicionado à configuração de envio na API. A documentação inclui limites, testes e ativação; não presume entrega de e-mail funcional em produção.
 
@@ -101,6 +103,10 @@ O proxy `/api` já aponta para o Render. `CLIENT_URL` deve corresponder à orige
 
 Backup automático de produção e central de alertas ainda não estão ativos. Scripts e ensaios sintéticos não garantem recuperação de dados reais. `/privacy`, `/terms` e `/help` explicam o beta; revisão jurídica, responsável, retenção e transferências internacionais permanecem pendentes.
 
+## Revisão e evolução
+
+A revisão exploratória de 14/12/2026 verificou somente os fluxos descritos no [relatório](https://github.com/CauaRodolpho/Portifolio-Caua-Rodolpho/blob/main/docs/REVIEW-2026-12-14.md). O plano está em [ROADMAP.md](ROADMAP.md). Esta atualização documental não corrige as funcionalidades nem repete uma homologação completa. Mobile físico e integrações reais exigem evidência específica.
+
 ## Minha contribuição e aprendizados
 
 Reduzir registros espalhados entre ferramentas, permitindo começar por uma área da rotina. O beta ainda precisa de validação de utilidade e retenção com pessoas reais.
@@ -111,12 +117,11 @@ O [registro da colaboração](docs/AI_DEVELOPMENT.md) é uma síntese retrospect
 
 ## Próximos passos e limitações
 
-- Limiter em memória e scheduler no processo: coordenação necessária antes de múltiplas instâncias.
-- Paginação, agregações, fuso por usuário, concorrência de hábitos e vínculos órfãos precisam evoluir.
-- Dispositivos físicos, leitor de tela, Gemini e push reais exigem validação específica.
-- Backup de produção, alertas, revisão jurídica e beta humano precedem divulgação ampla.
+Consolidar confirmação por link e testar a jornada real antes de aumentar o escopo do produto.
 
-O ensaio local de carga não estima usuários suportados em produção. [Operação e crescimento](docs/OPERATIONS.md) · [Prontidão do beta](BETA_READINESS.md).
+A implementação está organizada em [ROADMAP.md](ROADMAP.md), com prioridades, dependências e critérios de aceite. Os itens permanecem pendentes até implementação e validação.
+
+Continuam pendentes validações físicas, operação do beta, backup/alertas e limites de múltiplas instâncias. O ensaio local não estima capacidade de produção.
 
 ## Documentação complementar
 
