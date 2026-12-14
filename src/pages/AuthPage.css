@@ -140,6 +140,30 @@
   .auth-tabs {margin:14px 0 12px}
   .auth-layout {padding:6px 0}
 }
+/* The submit is already separated by the fields' grid gap. */
+.auth-fields>.auth-submit {margin-top:4px}
+@media(max-height:900px) {
+  .auth-header {padding-top:10px;padding-bottom:0}
+  .auth-layout {padding-top:6px;padding-bottom:6px}
+  .auth-form {padding:19px 24px 14px}
+  .auth-form-mark {width:34px;height:34px;margin-bottom:9px}
+  .auth-form-mark svg {width:23px;height:23px}
+  .auth-form h1 {font-size:24px;line-height:1.2}
+  .auth-form-description {margin-top:5px;font-size:12px;line-height:1.4}
+  .auth-tabs {margin:14px 0 12px}
+  .auth-fields {gap:10px}
+  .auth-social-section {margin-top:12px}
+  .auth-divider {margin-bottom:8px}
+  .auth-legal {margin-top:10px;line-height:1.5}
+  .auth-card-footer {margin-top:10px;padding-top:9px}
+  .auth-footer {padding-bottom:4px}
+}
+@media(max-height:800px) {
+  .auth-form-mark {display:none}
+  .auth-form {padding-top:16px;padding-bottom:12px}
+  .auth-tabs {margin-top:10px;margin-bottom:10px}
+  .auth-card-footer {display:none}
+}
 @media(prefers-reduced-motion:reduce) {
   .auth-scene * {transition:none!important}
   .auth-scene .animate-spin {animation:none}
