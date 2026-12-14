@@ -1,5 +1,5 @@
 import { initializeApp, getApp, getApps } from 'firebase/app'
-import { applyActionCode, browserLocalPersistence, createUserWithEmailAndPassword, getAuth, GoogleAuthProvider, reload, sendEmailVerification, sendPasswordResetEmail, setPersistence, signInWithEmailAndPassword, signInWithPopup, signOut, updateProfile } from 'firebase/auth'
+import { applyActionCode, checkActionCode, browserLocalPersistence, createUserWithEmailAndPassword, getAuth, GoogleAuthProvider, reload, sendEmailVerification, sendPasswordResetEmail, setPersistence, signInWithEmailAndPassword, signInWithPopup, signOut, updateProfile } from 'firebase/auth'
 import { http } from '../../services/http'
 import type { AuthResponse } from './auth.types'
 
@@ -65,7 +65,12 @@ export async function firebaseResend(email: string, password: string) {
 }
 export async function firebaseConfirmAction(code?: string) {
   const auth = await authClient()
-  if (code) await applyActionCode(auth, code)
+  if (code) {
+    const action = await checkActionCode(auth, code)
+    if (action.operation !== 'VERIFY_EMAIL') throw new Error('Este link não é de confirmação de e-mail.')
+    await applyActionCode(auth, code)
+    if (!auth.currentUser || auth.currentUser.email?.toLowerCase() !== action.data.email?.toLowerCase()) return { verificationConfirmed: true as const }
+  }
   return exchange()
 }
 export async function firebaseRecover(email: string) {

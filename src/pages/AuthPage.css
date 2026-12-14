@@ -238,6 +238,26 @@
 .auth-conversation span:nth-child(2) {margin-left:12px}
 .auth-conversation span:last-child {margin-left:5px}
 @media(max-height:760px) {.auth-conversation {margin-bottom:16px;gap:5px}.auth-conversation span {padding:4px 9px;font-size:11px}}
+.auth-confirmation-scene .auth-verification-layout {overflow-y:auto;align-items:safe center;padding:20px}
+.auth-form.auth-confirmation-card {max-width:490px;padding:32px;text-align:center}
+.auth-confirmation-icon {display:grid;place-items:center;width:58px;height:58px;margin:0 auto 20px;border:1px solid #b6a0ed3b;border-radius:18px;background:#ac8cea15;color:#b99af4}
+.auth-confirmation-icon svg {width:30px;height:30px}
+.auth-confirmation-icon.is-success {color:#82e2bf;background:#82e2bf12;border-color:#82e2bf30}
+.auth-confirmation-eyebrow {font-size:10px;letter-spacing:.13em;color:#b5a6ce;margin-bottom:12px}
+.auth-confirmation-card h1 {font-size:30px;line-height:1.15}
+.auth-confirmation-slogan {color:#c8b4ef;font-size:15px;margin-top:12px}
+.auth-confirmation-description {color:#bdb5cb;font-size:14px;line-height:1.65;margin-top:22px}
+.auth-confirmation-status {padding-top:20px;margin-top:22px;border-top:1px solid var(--auth-line);font-size:13px;line-height:1.6;color:#ded5ed;overflow-wrap:anywhere}
+.auth-confirmation-card .auth-submit {margin-top:22px;min-height:46px}
+.auth-confirmation-security {display:flex;align-items:flex-start;gap:8px;text-align:left;margin-top:20px;font-size:11px;line-height:1.6;color:#aba2bc}
+.auth-confirmation-security svg {flex-shrink:0;margin-top:2px;color:#b5a1de}
+.auth-confirmation-card .auth-recover {margin-top:12px}
+@media(max-width:600px),(max-height:760px) {
+  .auth-form.auth-confirmation-card {padding:24px}
+  .auth-confirmation-icon {width:44px;height:44px;margin-bottom:14px}
+  .auth-confirmation-card h1 {font-size:26px}
+  .auth-confirmation-description,.auth-confirmation-status {margin-top:16px}
+}
 @media(prefers-reduced-motion:reduce) {
   .auth-scene * {transition:none!important}
   .auth-scene .animate-spin {animation:none}
