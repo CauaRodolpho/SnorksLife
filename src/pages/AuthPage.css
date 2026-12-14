@@ -6,13 +6,14 @@
   isolation:isolate;
   display:grid;
   grid-template-rows:auto 1fr auto;
-  min-height:100dvh;
+  height:100dvh;
+  min-height:0;
   overflow:clip;
   color:var(--auth-ink);
   color-scheme:dark;
   background:#0b0b19 url('/images/auth-waves-4k.jpg') center center / cover no-repeat;
 }
-.auth-scene::before {content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(7,7,19,.12),transparent 65%);pointer-events:none}
+.auth-scene::before {content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(9,9,22,.43),rgba(12,12,28,.32));pointer-events:none}
 .auth-header {display:flex;align-items:center;justify-content:space-between;gap:20px;padding:24px clamp(22px,4.4vw,76px) 8px}
 .auth-logo {display:inline-flex;align-items:center;gap:10px;font-size:22px;font-weight:700;letter-spacing:-.8px}
 .auth-logo>span,.auth-form-mark {display:grid;place-items:center;color:#a892f3;background:linear-gradient(145deg,#a98bf52b,#a98bf508);border:1px solid #bea5f22b;border-radius:10px}
@@ -139,6 +140,29 @@
   .auth-form-mark {width:34px;height:34px;margin-bottom:9px}
   .auth-tabs {margin:14px 0 12px}
   .auth-layout {padding:6px 0}
+}
+/* Keep the page inside the viewport; only genuinely constrained content scrolls. */
+.auth-layout {overflow-y:auto;overflow-x:clip;scrollbar-width:thin;align-items:safe center}
+.auth-form {margin-block:auto;padding:23px 28px 18px}
+.auth-form h1 {font-size:28px;font-weight:650;letter-spacing:-.035em}
+.auth-form-description {font-size:14px}
+.auth-label {font-size:13px;font-weight:400}
+.auth-legal,.auth-recover {font-size:12px}
+.auth-extra-access {font-size:11px}
+.auth-intro h2 {font-weight:700;letter-spacing:-.045em}
+.auth-conversation span {font-size:11px}
+.auth-tabs {margin:18px 0 14px}
+.auth-fields {gap:12px}
+.auth-social-section {margin-top:16px}
+.auth-card-footer {margin-top:13px;padding-top:11px}
+@media(min-width:1600px) {
+  .auth-layout {width:min(1120px,calc(100% - 120px));grid-template-columns:minmax(0,1fr) 430px;gap:90px}
+  .auth-intro h2 {font-size:66px}
+  .auth-intro h3 {font-size:28px}
+}
+@media(max-width:767px) {
+  .auth-layout {height:100%;margin:0 auto;align-content:safe center}
+  .auth-form {padding-inline:23px}
 }
 /* The submit is already separated by the fields' grid gap. */
 .auth-fields>.auth-submit {margin-top:4px}
