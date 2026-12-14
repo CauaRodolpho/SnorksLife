@@ -1,11 +1,12 @@
 import './AuthPage.css'
 import { useEffect, useState } from 'react'
-import { Activity, ArrowRight, Eye, EyeOff, Github, LoaderCircle, LockKeyhole, Mail, UserRound } from 'lucide-react'
+import { Activity, ArrowRight, Check, Eye, EyeOff, Github, LoaderCircle, LockKeyhole, Mail, UserRound } from 'lucide-react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { getCurrentUser, login, logout, register } from '@/features/auth/auth.service'
 import { ApiError, http } from '@/services/http'
 import { useAuthStore } from '@/store/auth.store'
 import { firebaseConfigured, firebaseErrorMessage, firebaseGoogle, firebaseLogin, firebaseProjectId, firebaseRegister, firebaseResend } from '@/features/auth/firebase-auth'
+import { submitCredentials } from '@/features/auth/submit-credentials'
 
 export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
   const isLogin = mode === 'login'
@@ -45,9 +46,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
     setLoading(true)
 
     try {
-      const response = isLogin
-        ? await login({ email, password })
-        : await register({ name, email, password })
+      const response = await submitCredentials(isLogin, useFirebase, { name, email, password }, { login, register, firebaseLogin, firebaseRegister })
       if ('verificationRequired' in response) {
         setVerificationPending(true)
         setNotice(response.message)
@@ -105,7 +104,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
     <main className="auth-scene">
 
 <header className="auth-header"><Link to="/" className="auth-logo"><span><Activity size={23}/></span>SnorksLife</Link><Link to="/help" className="auth-help" aria-label="Ajuda e suporte">Precisa de ajuda? <ArrowRight size={14}/></Link></header>
-<div className="auth-layout"><section className="auth-intro" aria-label="Sobre o SnorksLife"><div className="auth-conversation" aria-hidden="true"><span>Como está sua rotina hoje?</span><span>Um passo de cada vez.</span><span>Seu dia, com mais clareza.</span></div><p className="auth-eyebrow">SEU PAINEL PESSOAL</p><h2>Snorks<span>Life</span></h2><h3>Sua rotina, com mais clareza.</h3><p>Organize tarefas, crie hábitos e acompanhe seus objetivos<br/>em um só lugar. Pequenos passos, todos os dias.</p><div className="auth-note"><Activity size={17}/><span>Pequenos passos. Uma vida com mais equilíbrio.</span></div></section>
+<div className="auth-layout"><section className="auth-intro" aria-label="Sobre o SnorksLife"><p className="auth-eyebrow">SEU PAINEL PESSOAL</p><h2>Snorks<span>Life</span></h2><h3>Sua rotina,<br/>com mais clareza.</h3><p className="auth-intro-description">Organize tarefas, crie hábitos e acompanhe seus objetivos em um só lugar.</p><div className="auth-note"><Check size={22} aria-hidden="true"/><span>Um passo de cada vez.</span></div></section>
       <form onSubmit={returningUser ? event => { event.preventDefault(); void continueSession() } : handleSubmit} className="auth-form" aria-busy={loading}>
         {returningUser ? <div className="auth-welcome">
           <div className="auth-welcome-avatar" aria-hidden="true">{returningUser.name.trim().split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase() || <UserRound/>}</div>
@@ -119,7 +118,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
         </div> : <>
         <div className="auth-form-mark" aria-hidden="true"><Activity size={30}/></div>
         <h1 className="text-2xl font-bold">{isLogin ? 'Bem-vindo de volta' : 'Comece do seu jeito.'}</h1>
-        <p className="auth-form-description">{isLogin ? 'Entre para continuar de onde parou.' : 'Sua conta começa vazia e só recebe aquilo que você cadastrar.'}</p>
+        <p className="auth-form-description">{isLogin ? 'Entre para continuar de onde parou.' : 'Sua conta começa com você.'}</p>
 <nav className="auth-tabs" aria-label="Acesso à conta"><Link to="/login" aria-current={isLogin ? 'page' : undefined}>Entrar</Link><Link to="/register" aria-current={!isLogin ? 'page' : undefined}>Criar conta</Link></nav>
         {oauthError && <p role="alert" className="auth-error">{oauthError === 'account_exists' ? 'Já existe uma conta com esse e-mail. Entre pelo método original; contas não são vinculadas automaticamente.' : 'Não foi possível confirmar o acesso. Tente novamente.'}</p>}
 
@@ -161,7 +160,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
         {isLogin && (providers.emailVerification || firebaseAvailable) && <button type="button" disabled={loading} onClick={resendVerification} className="auth-recover">Enviar link de confirmação</button>}
         {isLogin && firebaseAvailable && <button type="button" className="auth-recover" disabled={loading} onClick={() => { setLegacyPassword(value => !value); setError(''); setNotice('') }}>{legacyPassword ? 'Usar o novo acesso por e-mail' : 'Tenho uma conta antiga com senha'}</button>}
         </details>}
-        {!isLogin && <p className="auth-legal">Antes de cadastrar, leia as <Link className="underline" to="/terms">condições do beta</Link> e o <Link className="underline" to="/privacy">aviso de privacidade</Link>. Evite registrar informações que você não quer armazenar neste serviço.</p>}
+        {!isLogin && <p className="auth-legal">Ao criar sua conta, você concorda com os <Link className="underline" to="/terms">Termos</Link> e a <Link className="underline" to="/privacy">Privacidade</Link>.</p>}
         </>}
         <div className="auth-card-footer">SnorksLife · Beta gratuito em evolução</div>
       </form>

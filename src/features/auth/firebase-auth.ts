@@ -1,6 +1,6 @@
 import { initializeApp, getApp, getApps } from 'firebase/app'
 import { applyActionCode, browserLocalPersistence, createUserWithEmailAndPassword, getAuth, GoogleAuthProvider, reload, sendEmailVerification, sendPasswordResetEmail, setPersistence, signInWithEmailAndPassword, signInWithPopup, signOut, updateProfile } from 'firebase/auth'
-import { http } from '@/services/http'
+import { http } from '../../services/http'
 import type { AuthResponse } from './auth.types'
 
 export const firebaseProjectId = import.meta.env.VITE_FIREBASE_PROJECT_ID as string | undefined

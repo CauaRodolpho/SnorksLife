@@ -199,6 +199,40 @@
 .auth-divider {margin-bottom:8px}
 .auth-legal {margin-top:10px;line-height:1.5}
 .auth-card-footer {margin-top:10px;padding-top:9px}
+/* Approved full-screen composition: editorial intro and compact signup. */
+.auth-intro {padding:0 0 0 12px}
+.auth-eyebrow {margin-bottom:20px;letter-spacing:.14em}
+.auth-intro h2 {font-size:clamp(48px,5vw,76px);margin-bottom:22px;letter-spacing:-.045em}
+.auth-intro h2::before,.auth-intro h2::after {display:none}
+.auth-intro h3 {font-size:clamp(27px,2.65vw,39px);line-height:1.15;margin-bottom:24px;font-weight:600}
+.auth-intro .auth-intro-description {max-width:450px;font-size:17px;line-height:1.6;margin:0}
+.auth-note {display:flex;align-items:center;gap:10px;margin-top:24px;font-size:16px;color:#e1dbea}
+.auth-note svg {color:#79e2bd;flex-shrink:0}
+.auth-form {align-self:center;margin-block:0;padding:18px 24px 14px}
+.auth-form-description {font-size:13px;line-height:1.4}
+.auth-form-mark {width:34px;height:34px;margin-bottom:10px}
+.auth-tabs {margin:14px 0 10px}
+.auth-fields {gap:10px}
+.auth-error,.auth-notice {margin-top:0;font-size:12px;line-height:1.45}
+.auth-legal {font-size:11px;line-height:1.45;margin-top:10px}
+.auth-card-footer {margin-top:10px;padding-top:9px}
+@media(max-width:1000px) and (min-width:768px) {
+  .auth-intro h2 {font-size:43px}
+  .auth-intro h3 {font-size:27px}
+  .auth-intro .auth-intro-description {font-size:14px}
+  .auth-note {font-size:14px}
+}
+@media(max-width:767px) {
+  .auth-layout {height:auto;min-height:0;align-self:stretch;display:grid;grid-template-columns:minmax(0,1fr);align-content:safe center}
+  .auth-form {justify-self:center}
+}
+@media(max-height:760px) {
+  .auth-form-mark,.auth-card-footer {display:none}
+  .auth-form {padding:14px 22px 12px}
+  .auth-form h1 {font-size:23px}
+  .auth-tabs {margin-top:10px}
+  .auth-fields {gap:8px}
+}
 @media(prefers-reduced-motion:reduce) {
   .auth-scene * {transition:none!important}
   .auth-scene .animate-spin {animation:none}
