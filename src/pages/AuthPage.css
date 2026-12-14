@@ -233,6 +233,11 @@
   .auth-tabs {margin-top:10px}
   .auth-fields {gap:8px}
 }
+.auth-conversation {position:static;width:fit-content;max-width:100%;margin:0 0 26px auto;gap:7px;transform:none}
+.auth-conversation span {max-width:100%;padding:6px 10px;border:1px solid #cab5fa26;border-radius:8px;background:linear-gradient(120deg,#bda0f51a,#bda0f50a);color:#ddd5ed;font-size:12px;line-height:1.4;box-shadow:0 5px 18px #07061320;backdrop-filter:blur(10px)}
+.auth-conversation span:nth-child(2) {margin-left:12px}
+.auth-conversation span:last-child {margin-left:5px}
+@media(max-height:760px) {.auth-conversation {margin-bottom:16px;gap:5px}.auth-conversation span {padding:4px 9px;font-size:11px}}
 @media(prefers-reduced-motion:reduce) {
   .auth-scene * {transition:none!important}
   .auth-scene .animate-spin {animation:none}

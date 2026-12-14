@@ -1,6 +1,6 @@
 import './AuthPage.css'
 import { useEffect, useState } from 'react'
-import { Activity, ArrowRight, Check, Eye, EyeOff, Github, LoaderCircle, LockKeyhole, Mail, UserRound } from 'lucide-react'
+import { Activity, ArrowRight, Eye, EyeOff, Github, LoaderCircle, LockKeyhole, Mail, UserRound } from 'lucide-react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { getCurrentUser, login, logout, register } from '@/features/auth/auth.service'
 import { ApiError, http } from '@/services/http'
@@ -104,7 +104,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
     <main className="auth-scene">
 
 <header className="auth-header"><Link to="/" className="auth-logo"><span><Activity size={23}/></span>SnorksLife</Link><Link to="/help" className="auth-help" aria-label="Ajuda e suporte">Precisa de ajuda? <ArrowRight size={14}/></Link></header>
-<div className="auth-layout"><section className="auth-intro" aria-label="Sobre o SnorksLife"><p className="auth-eyebrow">SEU PAINEL PESSOAL</p><h2>Snorks<span>Life</span></h2><h3>Sua rotina,<br/>com mais clareza.</h3><p className="auth-intro-description">Organize tarefas, crie hábitos e acompanhe seus objetivos em um só lugar.</p><div className="auth-note"><Check size={22} aria-hidden="true"/><span>Um passo de cada vez.</span></div></section>
+<div className="auth-layout"><section className="auth-intro" aria-label="Sobre o SnorksLife"><div className="auth-conversation" aria-hidden="true"><span>Como está sua rotina hoje?</span><span>Um passo de cada vez.</span><span>Seu dia, com mais clareza.</span></div><p className="auth-eyebrow">SEU PAINEL PESSOAL</p><h2>Snorks<span>Life</span></h2><h3>Sua rotina,<br/>com mais clareza.</h3><p className="auth-intro-description">Organize tarefas, crie hábitos e acompanhe seus objetivos em um só lugar.</p></section>
       <form onSubmit={returningUser ? event => { event.preventDefault(); void continueSession() } : handleSubmit} className="auth-form" aria-busy={loading}>
         {returningUser ? <div className="auth-welcome">
           <div className="auth-welcome-avatar" aria-hidden="true">{returningUser.name.trim().split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase() || <UserRound/>}</div>
