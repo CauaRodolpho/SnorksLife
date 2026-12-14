@@ -5,7 +5,7 @@ import { Link, useLocation, useNavigate } from 'react-router'
 import { getCurrentUser, login, logout, register } from '@/features/auth/auth.service'
 import { ApiError, http } from '@/services/http'
 import { useAuthStore } from '@/store/auth.store'
-import { firebaseConfigured, firebaseErrorMessage, firebaseGoogle, firebaseLogin, firebaseProjectId, firebaseRegister, firebaseResend } from '@/features/auth/firebase-auth'
+import { FirebaseRegistrationError, firebaseConfigured, firebaseErrorMessage, firebaseGoogle, firebaseLogin, firebaseProjectId, firebaseRegister, firebaseResend } from '@/features/auth/firebase-auth'
 import { submitCredentials } from '@/features/auth/submit-credentials'
 
 export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
@@ -56,6 +56,10 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
       const from = (location.state as { from?: string } | null)?.from ?? '/dashboard'
       if (!isLogin) navigate(from, { replace: true })
     } catch (requestError) {
+      if (!isLogin && requestError instanceof FirebaseRegistrationError) {
+        setVerificationPending(true)
+        setNotice('Sua conta foi criada no Firebase, mas a confirmação não foi enviada. Corrija o erro abaixo e use o botão para reenviar o link.')
+      }
       setError(requestError instanceof ApiError ? requestError.message : useFirebase ? firebaseErrorMessage(requestError) : 'Não foi possível concluir a solicitação.')
     } finally {
       setLoading(false)

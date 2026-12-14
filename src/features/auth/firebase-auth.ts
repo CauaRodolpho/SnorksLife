@@ -30,11 +30,22 @@ async function exchange() {
   await signOut(auth)
   return response
 }
+export class FirebaseRegistrationError extends Error {
+  readonly accountCreated = true
+  readonly code: string
+  constructor(error: unknown) {
+    super(firebaseErrorMessage(error))
+    this.name = 'FirebaseRegistrationError'
+    this.code = firebaseErrorCode(error)
+  }
+}
 export async function firebaseRegister(name: string, email: string, password: string) {
   const auth = await authClient()
   const { user } = await createUserWithEmailAndPassword(auth, email, password)
-  await updateProfile(user, { displayName: name.trim() })
-  await sendEmailVerification(user, { url: new URL('/auth/firebase/action', window.location.origin).href })
+  try {
+    await updateProfile(user, { displayName: name.trim() })
+    await sendEmailVerification(user, { url: new URL('/auth/firebase/action', window.location.origin).href })
+  } catch (error) { throw new FirebaseRegistrationError(error) }
   return { verificationRequired: true as const, message: 'Conta pendente. Confira o link de confirmação enviado ao seu e-mail e também o spam.' }
 }
 export async function firebaseLogin(email: string, password: string) {
@@ -63,8 +74,12 @@ export async function firebaseRecover(email: string) {
 export async function firebaseClearPending() {
   if (firebaseConfigured) await signOut(await authClient())
 }
-export function firebaseErrorMessage(error: unknown) {
+function firebaseErrorCode(error: unknown) {
   const code = typeof error === 'object' && error !== null && 'code' in error ? String(error.code) : ''
+  return /^auth\/[a-z-]+$/.test(code) ? code : ''
+}
+export function firebaseErrorMessage(error: unknown) {
+  const code = firebaseErrorCode(error)
   const messages: Record<string,string> = {
     'auth/invalid-credential': 'Não foi possível entrar. Confira o e-mail e a senha.',
     'auth/email-already-in-use': 'Este e-mail já foi cadastrado no serviço de acesso. Entre ou solicite outra confirmação.',
@@ -72,9 +87,18 @@ export function firebaseErrorMessage(error: unknown) {
     'auth/popup-closed-by-user': 'A janela do Google foi fechada antes de concluir.',
     'auth/popup-blocked': 'Permita a janela de login do Google no navegador.',
     'auth/unauthorized-domain': 'Este domínio ainda não foi autorizado na configuração do login.',
+    'auth/operation-not-allowed': 'O acesso por e-mail e senha está desativado no Firebase. Ative esse método em Authentication → Método de login.',
+    'auth/password-does-not-meet-requirements': 'A senha não atende à política configurada no Firebase. Use uma senha mais longa com letras, números e símbolo.',
+    'auth/network-request-failed': 'Não foi possível conectar ao Firebase. Confira a conexão e se alguma extensão bloqueia a solicitação.',
+    'auth/invalid-email': 'Informe um endereço de e-mail válido.',
+    'auth/invalid-continue-uri': 'O endereço de retorno da confirmação está inválido na configuração do Firebase.',
+    'auth/unauthorized-continue-uri': 'O endereço de retorno da confirmação precisa ser autorizado no Firebase.',
+    'auth/quota-exceeded': 'A cota de envio do Firebase foi atingida. Aguarde antes de solicitar outra confirmação.',
+    'auth/invalid-api-key': 'A configuração pública do Firebase não foi aceita. É necessário revisar a chave do aplicativo.',
+    'auth/app-not-authorized': 'Este aplicativo não está autorizado a usar a configuração do Firebase.',
     'auth/weak-password': 'Use uma senha mais forte, com pelo menos oito caracteres.',
     'auth/expired-action-code': 'O link expirou. Solicite outro na tela de login.',
     'auth/invalid-action-code': 'Link inválido ou já utilizado. Tente entrar novamente.',
   }
-  return messages[code] ?? (code ? 'Não foi possível concluir o acesso. Tente novamente.' : error instanceof Error ? error.message : 'Não foi possível concluir o acesso.')
+  return messages[code] ?? (code ? `Não foi possível concluir o acesso (${code}). Tente novamente.` : error instanceof Error ? error.message : 'Não foi possível concluir o acesso.')
 }
