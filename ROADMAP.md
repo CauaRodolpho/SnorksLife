@@ -1,6 +1,6 @@
 # Roadmap — SnorksLife
 
-**Base:** revisão exploratória de 14/12/2026 e leitura do código atual. **Estado:** planejado; documentação não equivale à implementação.
+**Base:** revisão exploratória de 14/12/2026 e leitura do código atual. **Estado:** parcialmente implementado; aceite integral ainda depende de homologação.
 
 [Aplicação na Vercel](https://lifetracker-ruddy.vercel.app/) · [README](README.md) · [Padrão de documentação](docs/README_GUIDE.md) · [Revisão de origem](https://github.com/CauaRodolpho/Portifolio-Caua-Rodolpho/blob/main/docs/REVIEW-2026-12-14.md)
 
@@ -78,3 +78,13 @@ Não há prazo fechado nem tarefas de aplicativo concluídas por esta atualizaç
 `pnpm preflight`; integração apenas no PostgreSQL local descartável aceito pelos scripts. Homologação real de e-mail/OAuth precisa de conta de teste controlada pelo usuário.
 
 Os comandos foram conferidos nos manifests. Esta rodada documental não executou novamente builds e suítes de todas as aplicações.
+
+## Execução de 14/12/2026
+
+Etapa própria de confirmação por link com endereço, instruções, cooldown, reenvio e conferência; sessão concluída em outra aba verificada; troca de rotas limpa formulário; demo indica Abrir aplicativo.
+
+150 testes do servidor +5 operacionais; typecheck frontend/backend e builds passaram com configuração sintética local.
+
+Envio real, Google/GitHub e recuperação exigem conta e caixa postal acompanhadas. Backup/restore bloqueado por Docker daemon desligado; nenhuma base real foi apagada. Código de seis dígitos NÃO foi implementado.
+
+Os itens sem aceite integral permanecem abertos. Evidências em `docs/IMPLEMENTATION-2026-12-14.md`.

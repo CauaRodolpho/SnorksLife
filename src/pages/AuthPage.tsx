@@ -1,11 +1,11 @@
 import './AuthPage.css'
 import { useEffect, useState } from 'react'
-import { Activity, ArrowRight, Eye, EyeOff, Github, LoaderCircle, LockKeyhole, Mail, UserRound } from 'lucide-react'
+import { Activity, ArrowRight, Eye, EyeOff, Github, LoaderCircle, LockKeyhole, Mail, MailCheck, UserRound } from 'lucide-react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { getCurrentUser, login, logout, register } from '@/features/auth/auth.service'
 import { ApiError, http } from '@/services/http'
 import { useAuthStore } from '@/store/auth.store'
-import { FirebaseRegistrationError, firebaseConfigured, firebaseErrorMessage, firebaseGoogle, firebaseLogin, firebaseProjectId, firebaseRegister, firebaseResend } from '@/features/auth/firebase-auth'
+import { FirebaseRegistrationError, firebaseConfirmAction, firebaseConfigured, firebaseErrorMessage, firebaseGoogle, firebaseLogin, firebaseProjectId, firebaseRegister, firebaseResend } from '@/features/auth/firebase-auth'
 import { submitCredentials } from '@/features/auth/submit-credentials'
 
 export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
@@ -20,6 +20,13 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [verificationPending, setVerificationPending] = useState(false)
+  const [confirmationSent, setConfirmationSent] = useState(false)
+  const [resendWait, setResendWait] = useState(0)
+  useEffect(() => {
+    if (!resendWait) return
+    const timer = window.setTimeout(() => setResendWait(value => Math.max(0, value - 1)), 1000)
+    return () => window.clearTimeout(timer)
+  }, [resendWait])
   const [loading, setLoading] = useState(false)
   const [providers, setProviders] = useState({ google: false, github: false, emailVerification: false, emailCode: false, firebase: false, firebaseProjectId: null as string | null })
   useEffect(() => {
@@ -49,6 +56,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
       const response = await submitCredentials(isLogin, useFirebase, { name, email, password }, { login, register, firebaseLogin, firebaseRegister })
       if ('verificationRequired' in response) {
         setVerificationPending(true)
+        setConfirmationSent(true); setResendWait(60)
         setNotice(response.message)
         return
       }
@@ -58,6 +66,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
     } catch (requestError) {
       if (!isLogin && requestError instanceof FirebaseRegistrationError) {
         setVerificationPending(true)
+        setConfirmationSent(false)
         setNotice('Sua conta foi criada no Firebase, mas a confirmação não foi enviada. Corrija o erro abaixo e use o botão para reenviar o link.')
       }
       setError(requestError instanceof ApiError ? requestError.message : useFirebase ? firebaseErrorMessage(requestError) : 'Não foi possível concluir a solicitação.')
@@ -94,12 +103,32 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
   }
 
   async function resendVerification() {
+    if (resendWait > 0 || loading) return
     if (!email || !password) { setError('Informe seu e-mail e senha para solicitar a confirmação.'); return }
     setLoading(true); setError(''); setNotice('')
     try {
-      if (useFirebase) { await firebaseResend(email, password); setNotice('Se houver confirmação pendente, confira o novo link no seu e-mail.'); return }
+      if (useFirebase) { await firebaseResend(email, password); setConfirmationSent(true); setResendWait(60); setNotice('Novo link enviado. Confira sua caixa de entrada e também o spam.'); return }
       const result = await http<{ message: string }>('/auth/request-verification', { method: 'POST', body: JSON.stringify({ email, password }) })
       setNotice(result.message)
+      setConfirmationSent(true); setResendWait(60)
+    } catch (requestError) { setError(requestError instanceof ApiError ? requestError.message : firebaseErrorMessage(requestError)) }
+    finally { setLoading(false) }
+  }
+
+  async function checkConfirmation() {
+    setLoading(true); setError(''); setNotice('')
+    try {
+      if (!useFirebase) { setNotice('Abra o link recebido no e-mail para concluir a confirmação.'); return }
+      // A confirmação pode ter sido concluída em outra aba, que já trocou o token por cookie.
+      try {
+        const existing = await getCurrentUser()
+        if (existing.user.email.toLowerCase() !== email.trim().toLowerCase()) throw new ApiError(409, 'Outra conta já está conectada. Volte ao login para trocar de conta antes de continuar.')
+        setUser(existing.user); navigate('/dashboard', { replace: true }); return
+      } catch (sessionError) {
+        if (!(sessionError instanceof ApiError) || sessionError.status !== 401) throw sessionError
+      }
+      const result = await firebaseConfirmAction()
+      if ('user' in result) { setUser(result.user); navigate('/dashboard', { replace: true }) }
     } catch (requestError) { setError(requestError instanceof ApiError ? requestError.message : firebaseErrorMessage(requestError)) }
     finally { setLoading(false) }
   }
@@ -119,6 +148,18 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
           {error && <p role="alert" className="auth-error">{error}</p>}
           <button className="auth-submit" disabled={loading}>{loading ? <LoaderCircle className="animate-spin" size={18}/> : <ArrowRight size={18}/>}Continuar para meu painel</button>
           <button type="button" className="auth-recover" disabled={loading} onClick={switchAccount}>Usar outra conta</button>
+        </div> : verificationPending && !isLogin ? <div className="auth-pending-confirmation">
+          <div className="auth-confirmation-icon" aria-hidden="true"><MailCheck/></div>
+          <h1>{confirmationSent ? 'Confira seu e-mail.' : 'Falta confirmar seu e-mail.'}</h1>
+          <p className="auth-form-description">{confirmationSent ? 'Enviamos um link de confirmação para' : 'Sua conta está pendente de confirmação em'}</p>
+          <p className="auth-pending-address">{email}</p>
+          <ol className="auth-pending-steps"><li>Abra a mensagem do SnorksLife na caixa de entrada ou no spam.</li><li>Clique no link para confirmar seu endereço.</li><li>Volte aqui para continuar no seu painel.</li></ol>
+          {notice && <p className="auth-pending-notice" role="status">{notice}</p>}
+          {error && <p className="auth-pending-error" role="alert">{error}</p>}
+          <button type="button" className="auth-submit" disabled={loading} onClick={checkConfirmation}>{loading ? 'Conferindo...' : 'Já confirmei, continuar'}<ArrowRight size={18}/></button>
+          <button type="submit" className="auth-recover" disabled={loading || resendWait > 0}>{resendWait > 0 ? `Reenviar link em ${resendWait}s` : 'Reenviar link de confirmação'}</button>
+          <button type="button" className="auth-recover" disabled={loading} onClick={() => { setVerificationPending(false); setConfirmationSent(false); setError(''); setNotice(''); setEmail(''); setPassword('') }}>Corrigir o endereço de e-mail</button>
+          <Link to="/login" className="auth-recover">Voltar ao login</Link>
         </div> : <>
         <div className="auth-form-mark" aria-hidden="true"><Activity size={30}/></div>
         <h1 className="text-2xl font-bold">{isLogin ? 'Bem-vindo de volta' : 'Comece do seu jeito.'}</h1>

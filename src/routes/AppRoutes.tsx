@@ -50,11 +50,11 @@ export function AppRoutes() {
         <Route path="/help" element={<ServiceInfoPage kind="help" />} />
         <Route path="/recover" element={<RecoverPage />} />
         <Route path="/recover/firebase" element={<FirebaseRecoverPage />} />
-        <Route path="/login" element={<AuthPage mode="login" />} />
+        <Route path="/login" element={<AuthPage key="login" mode="login" />} />
         <Route path="/login/code" element={<EmailCodePage />} />
         <Route path="/auth/firebase/action" element={<FirebaseActionPage />} />
         <Route path="/verify-email" element={<VerifyEmailPage />} />
-        <Route path="/register" element={<AuthPage mode="register" />} />
+        <Route path="/register" element={<AuthPage key="register" mode="register" />} />
 
         <Route element={<ProtectedRoute />}>
           <Route path="/onboarding" element={<OnboardingPage />} />

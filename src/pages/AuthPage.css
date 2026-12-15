@@ -258,6 +258,13 @@
   .auth-confirmation-card h1 {font-size:26px}
   .auth-confirmation-description,.auth-confirmation-status {margin-top:16px}
 }
+.auth-pending-confirmation {text-align:center}
+.auth-pending-address {font-size:15px;color:#dfd2ff;overflow-wrap:anywhere;margin:12px 0 20px}
+.auth-pending-steps {list-style:decimal;text-align:left;padding-left:22px;margin:16px 0;color:#c8bfd8;font-size:13px;line-height:1.7}
+.auth-pending-steps li+li {margin-top:9px}
+.auth-pending-notice,.auth-pending-error {padding:12px;text-align:left;font-size:13px;line-height:1.6;border-radius:8px;margin-top:14px;background:#ad92ec10;color:#d6c9f4}
+.auth-pending-error {color:#ffbdcc;background:#ff819610}
+.auth-pending-confirmation .auth-recover {margin-top:8px;min-height:36px}
 @media(prefers-reduced-motion:reduce) {
   .auth-scene * {transition:none!important}
   .auth-scene .animate-spin {animation:none}
