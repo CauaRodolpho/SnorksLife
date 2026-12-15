@@ -4,7 +4,7 @@ Organizador pessoal com tarefas, hábitos, metas, finanças, treinos e alimenta�
 
 **Estado:** beta gratuito; demonstração com dados fictícios.
 
-[**Aplicação na Vercel**](https://lifetracker-ruddy.vercel.app/) · [Roadmap](ROADMAP.md) · [Padrão do README](docs/README_GUIDE.md) · [Demo sem conta](https://lifetracker-ruddy.vercel.app/demo) · [Portfólio](https://portifolio-caua-rodolpho-hazel.vercel.app/)
+[**Aplicação na Vercel**](https://lifetracker-ruddy.vercel.app/) · [Demo sem conta](https://lifetracker-ruddy.vercel.app/demo) · [Portfólio](https://portifolio-caua-rodolpho-hazel.vercel.app/)
 
 ![Apresentação de SnorksLife em dispositivos](https://raw.githubusercontent.com/CauaRodolpho/Portifolio-Caua-Rodolpho/main/public/projects/4k/snorkslife-devices.webp)
 
@@ -103,10 +103,6 @@ O proxy `/api` já aponta para o Render. `CLIENT_URL` deve corresponder à orige
 
 Backup automático de produção e central de alertas ainda não estão ativos. Scripts e ensaios sintéticos não garantem recuperação de dados reais. `/privacy`, `/terms` e `/help` explicam o beta; revisão jurídica, responsável, retenção e transferências internacionais permanecem pendentes.
 
-## Revisão e evolução
-
-A revisão exploratória de 14/12/2026 verificou somente os fluxos descritos no [relatório](https://github.com/CauaRodolpho/Portifolio-Caua-Rodolpho/blob/main/docs/REVIEW-2026-12-14.md). O plano está em [ROADMAP.md](ROADMAP.md). Esta atualização documental não corrige as funcionalidades nem repete uma homologação completa. Mobile físico e integrações reais exigem evidência específica.
-
 ## Minha contribuição e aprendizados
 
 Reduzir registros espalhados entre ferramentas, permitindo começar por uma área da rotina. O beta ainda precisa de validação de utilidade e retenção com pessoas reais.
@@ -118,8 +114,6 @@ O [registro da colaboração](docs/AI_DEVELOPMENT.md) é uma síntese retrospect
 ## Próximos passos e limitações
 
 Consolidar confirmação por link e testar a jornada real antes de aumentar o escopo do produto.
-
-A implementação está organizada em [ROADMAP.md](ROADMAP.md), com prioridades, dependências e critérios de aceite. Os itens permanecem pendentes até implementação e validação.
 
 Continuam pendentes validações físicas, operação do beta, backup/alertas e limites de múltiplas instâncias. O ensaio local não estima capacidade de produção.
 
