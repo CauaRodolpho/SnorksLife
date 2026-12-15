@@ -36,7 +36,8 @@
     "deploy:compose": "sh scripts/deploy-compose.sh",
     "test:readiness": "pnpm build:api && node scripts/readiness-integration.mjs",
     "test:load:local": "pnpm build:api && node scripts/local-load.mjs",
-    "backup:drill": "node scripts/backup-drill.mjs"
+    "backup:drill": "node scripts/backup-drill.mjs",
+    "test:design": "node --test scripts/design-system.test.mjs"
   },
   "dependencies": {
     "firebase": "^13.5.0",

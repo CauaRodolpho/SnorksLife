@@ -1,34 +1,36 @@
 @import "tailwindcss";
+@import './palette.css';
+
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: #f6f7fb;
-  --surface: #ffffff;
-  --surface-muted: #f0f2f7;
-  --border: #e2e5ec;
-  --text: #111318;
-  --text-muted: #69707d;
-  --primary: #6558f5;
-  --primary-foreground: #ffffff;
-  --primary-soft: #eceafe;
-  --success: #137a55;
-  --warning: #916111;
-  --danger: #c53b3b;
+  --background: var(--ds-tone-083);
+  --surface: var(--ds-tone-084);
+  --surface-muted: var(--ds-tone-085);
+  --border: var(--ds-tone-086);
+  --text: var(--ds-tone-087);
+  --text-muted: var(--ds-tone-088);
+  --primary: var(--ds-primary-light);
+  --primary-foreground: var(--ds-tone-084);
+  --primary-soft: var(--ds-tone-089);
+  --success: var(--ds-success-light);
+  --warning: var(--ds-tone-090);
+  --danger: var(--ds-tone-091);
 }
 
 .dark {
-  --background: #09090b;
-  --surface: #111114;
-  --surface-muted: #18181c;
-  --border: #25252b;
-  --text: #f4f4f5;
-  --text-muted: #9a9aa3;
-  --primary: #8b80ff;
-  --primary-foreground: #111114;
-  --primary-soft: #211e45;
-  --success: #42c895;
-  --warning: #f2b84b;
-  --danger: #f06b6b;
+  --background: var(--ds-tone-092);
+  --surface: var(--ds-tone-093);
+  --surface-muted: var(--ds-tone-094);
+  --border: var(--ds-tone-095);
+  --text: var(--ds-tone-096);
+  --text-muted: var(--ds-tone-097);
+  --primary: var(--ds-primary-dark);
+  --primary-foreground: var(--ds-tone-093);
+  --primary-soft: var(--ds-tone-098);
+  --success: var(--ds-success-dark);
+  --warning: var(--ds-tone-099);
+  --danger: var(--ds-tone-100);
 }
 
 @theme inline {
