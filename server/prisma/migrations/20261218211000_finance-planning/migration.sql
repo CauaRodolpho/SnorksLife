@@ -1,0 +1,14 @@
+CREATE TABLE "FinanceBudget" ("id" TEXT NOT NULL PRIMARY KEY,"userId" TEXT NOT NULL,"month" TEXT NOT NULL,"category" TEXT NOT NULL,"limitCents" INTEGER NOT NULL CHECK ("limitCents">0),"createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,"updatedAt" TIMESTAMP(3) NOT NULL);
+CREATE UNIQUE INDEX "FinanceBudget_userId_month_category_key" ON "FinanceBudget"("userId","month","category");
+CREATE TABLE "RecurringPlan" ("id" TEXT NOT NULL PRIMARY KEY,"userId" TEXT NOT NULL,"name" TEXT NOT NULL,"category" TEXT NOT NULL,"type" TEXT NOT NULL CHECK ("type" IN ('income','expense')),"amountCents" INTEGER NOT NULL CHECK ("amountCents">0),"day" INTEGER NOT NULL CHECK ("day" BETWEEN 1 AND 31),"createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,"updatedAt" TIMESTAMP(3) NOT NULL);
+CREATE INDEX "RecurringPlan_userId_idx" ON "RecurringPlan"("userId");
+CREATE TABLE "RecurringPosting" ("id" TEXT NOT NULL PRIMARY KEY,"userId" TEXT NOT NULL,"planId" TEXT NOT NULL,"month" TEXT NOT NULL,"transactionId" TEXT NOT NULL,"createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP);
+CREATE UNIQUE INDEX "RecurringPosting_planId_month_key" ON "RecurringPosting"("planId","month");
+CREATE INDEX "RecurringPosting_userId_idx" ON "RecurringPosting"("userId");
+CREATE TABLE "SavingsGoal" ("id" TEXT NOT NULL PRIMARY KEY,"userId" TEXT NOT NULL,"name" TEXT NOT NULL,"targetCents" INTEGER NOT NULL CHECK ("targetCents">0),"savedCents" INTEGER NOT NULL DEFAULT 0 CHECK ("savedCents">=0),"createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,"updatedAt" TIMESTAMP(3) NOT NULL);
+CREATE INDEX "SavingsGoal_userId_idx" ON "SavingsGoal"("userId");
+ALTER TABLE "FinanceBudget" ADD CONSTRAINT "FinanceBudget_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "RecurringPlan" ADD CONSTRAINT "RecurringPlan_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "RecurringPosting" ADD CONSTRAINT "RecurringPosting_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "RecurringPosting" ADD CONSTRAINT "RecurringPosting_planId_fkey" FOREIGN KEY ("planId") REFERENCES "RecurringPlan"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "SavingsGoal" ADD CONSTRAINT "SavingsGoal_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;

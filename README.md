@@ -35,6 +35,10 @@ Para usar o beta com uma conta própria, [faça o cadastro](https://lifetracker-
 
 Web Push exige configuração e validação física. O cadastro manual usa confirmação por **link do Firebase** antes da sessão. A recuperação Firebase também usa e-mail; recursos legados têm requisitos próprios. Não há sincronização de dados offline.
 
+## Módulos de evolução em homologação
+
+As quatro evoluções estão integradas nesta branch: [Fitness](docs/FITNESS.md), [Library](docs/LIBRARY.md), [Finance](docs/FINANCE-PLANNING.md) e [Productivity](docs/PRODUCTIVITY.md). As migrations são aditivas; use banco separado para homologação. O deploy de prévia não altera a main.
+
 ## Tecnologias e decisões
 
 ```mermaid

@@ -6,6 +6,7 @@ import { EmptyState } from '@/components/feedback/EmptyState'
 import { ErrorState } from '@/components/feedback/ErrorState'
 import { LoadingState } from '@/components/feedback/LoadingState'
 import { WorkoutFormModal } from '@/features/workouts/WorkoutFormModal'
+import { ExerciseHistory } from '@/features/workouts/ExerciseHistory'
 import { createWorkout, deleteWorkout, getWorkoutSummary, listWorkouts, updateWorkout } from '@/features/workouts/workout.service'
 import type { Workout, WorkoutInput, WorkoutSummary } from '@/features/workouts/workout.types'
 
@@ -20,11 +21,20 @@ export function WorkoutsPage() {
   const [search, setSearch] = useState('')
   const [modalOpen, setModalOpen] = useState(false)
   const [editing, setEditing] = useState<Workout | null>(null)
+  const [guided, setGuided] = useState(false)
+  const [template, setTemplate] = useState<Workout | null>(null)
+
+  function openWorkout(mode: 'manual' | 'guided' | 'edit', workout: Workout | null = null) {
+    setEditing(mode === 'edit' ? workout : null)
+    setGuided(mode === 'guided')
+    setTemplate(mode === 'guided' ? workout : null)
+    setModalOpen(true)
+  }
   const [deletingId, setDeletingId] = useState<string | null>(null)
 
-  async function load() {
+  async function load(showLoading = true) {
     try {
-      setError(''); setLoading(true)
+      setError(''); if (showLoading) setLoading(true)
       const [workoutData, summaryData] = await Promise.all([listWorkouts(), getWorkoutSummary()])
       setWorkouts(workoutData); setSummary(summaryData)
     } catch (e) { setError(e instanceof Error ? e.message : 'Não foi possível carregar os treinos.') } finally { setLoading(false) }
@@ -43,7 +53,7 @@ export function WorkoutsPage() {
   async function save(input: WorkoutInput) {
     if (editing) await updateWorkout(editing.id, input)
     else await createWorkout(input)
-    await load()
+    await load(false)
   }
 
   async function remove(workout: Workout) {
@@ -57,7 +67,7 @@ export function WorkoutsPage() {
   return <div className="space-y-6">
     <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div><p className="text-xs font-bold tracking-[0.18em] text-app-primary">ATIVIDADE FÍSICA</p><h1 className="mt-2 text-3xl font-bold tracking-tight">Treinos</h1><p className="mt-2 max-w-2xl text-sm text-app-muted">Registre o que realmente foi feito e acompanhe volume, duração e consistência.</p></div>
-      <Button onClick={() => { setEditing(null); setModalOpen(true) }}><Plus size={17}/>Novo treino</Button>
+      <div className="flex flex-wrap gap-2"><Button variant="secondary" onClick={() => openWorkout('manual')}><Plus size={17}/>Registrar treino</Button><Button onClick={() => openWorkout('guided')}><Dumbbell size={17}/>Iniciar treino</Button></div>
     </div>
 
     {error ? <div className="rounded-xl bg-app-danger/10 px-4 py-3 text-sm text-app-danger">{error}</div> : null}
@@ -79,21 +89,23 @@ export function WorkoutsPage() {
       <Card className="p-5 sm:p-6"><p className="text-sm font-medium text-app-muted">Resumo acumulado</p><div className="mt-5 space-y-4 text-sm"><Row label="Séries registradas" value={summary.setCount.toString()}/><Row label="Exercícios executados" value={summary.exerciseCount.toString()}/><Row label="Minutos treinados" value={summary.durationMinutes.toString()}/><Row label="Volume movimentado" value={`${summary.volumeKg.toLocaleString('pt-BR',{maximumFractionDigits:1})} kg`}/></div></Card>
     </div>
 
+    <ExerciseHistory workouts={workouts}/>
+
     <Card>
       <div className="flex flex-col gap-3 border-b border-app-border p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5"><div><h2 className="font-semibold">Histórico de treinos</h2><p className="mt-1 text-xs text-app-muted">Treinos salvos na sua conta.</p></div><label className="flex items-center gap-2 rounded-xl border border-app-border bg-surface px-3 py-2 text-sm"><Search size={15} className="text-app-muted"/><input value={search} onChange={(e)=>setSearch(e.target.value)} placeholder="Buscar treino ou exercício..." className="min-w-0 bg-transparent outline-none placeholder:text-app-muted"/></label></div>
-      {workouts.length === 0 ? <EmptyState icon={Dumbbell} title="Nenhum treino registrado" description="Crie seu primeiro treino e registre exercícios, séries, repetições, carga e duração." actionLabel="Criar primeiro treino" onAction={() => { setEditing(null); setModalOpen(true) }}/>
+      {workouts.length === 0 ? <EmptyState icon={Dumbbell} title="Nenhum treino registrado" description="Crie seu primeiro treino e registre exercícios, séries, repetições, carga e duração." actionLabel="Criar primeiro treino" onAction={() => openWorkout('guided')}/>
       : visible.length === 0 ? <div className="p-8 text-center text-sm text-app-muted">Nenhum treino encontrado.</div>
       : <div className="divide-y divide-app-border">{visible.map((workout) => {
           const sets = workout.exercises.reduce((total, exercise) => total + exercise.sets.length, 0)
           const volume = workout.exercises.reduce((total, exercise) => total + exercise.sets.reduce((sum,set)=>sum+(set.weightKg??0)*(set.reps??0),0),0)
           return <div key={workout.id} className="p-4 sm:p-5">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between"><div><div className="flex items-center gap-2"><h3 className="font-semibold">{workout.name}</h3><span className="rounded-lg bg-app-primary-soft px-2 py-1 text-[10px] font-bold text-app-primary">{workout.exercises.length} EXERCÍCIOS</span></div><p className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-app-muted"><span className="flex items-center gap-1"><CalendarDays size={13}/>{fullDate.format(new Date(workout.performedAt))}</span><span>{workout.durationMinutes ?? 0} min</span><span>{sets} séries</span><span>{volume.toLocaleString('pt-BR',{maximumFractionDigits:1})} kg volume</span></p></div><div className="flex gap-1"><Button aria-label="Editar registro" variant="ghost" className="size-9 p-0" onClick={()=>{setEditing(workout);setModalOpen(true)}}><Pencil size={15}/></Button><Button aria-label="Excluir registro" variant="ghost" className="size-9 p-0 text-app-danger" disabled={deletingId===workout.id} onClick={()=>void remove(workout)}><Trash2 size={15}/></Button></div></div>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between"><div><div className="flex items-center gap-2"><h3 className="font-semibold">{workout.name}</h3><span className="rounded-lg bg-app-primary-soft px-2 py-1 text-[10px] font-bold text-app-primary">{workout.exercises.length} EXERCÍCIOS</span></div><p className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-app-muted"><span className="flex items-center gap-1"><CalendarDays size={13}/>{fullDate.format(new Date(workout.performedAt))}</span><span>{workout.durationMinutes ?? 0} min</span><span>{sets} séries</span><span>{volume.toLocaleString('pt-BR',{maximumFractionDigits:1})} kg volume</span></p></div><div className="flex flex-wrap gap-1"><Button variant="secondary" onClick={()=>openWorkout('guided', workout)}>Repetir treino</Button><Button aria-label="Editar registro" variant="ghost" className="size-9 p-0" onClick={()=>openWorkout('edit', workout)}><Pencil size={15}/></Button><Button aria-label="Excluir registro" variant="ghost" className="size-9 p-0 text-app-danger" disabled={deletingId===workout.id} onClick={()=>void remove(workout)}><Trash2 size={15}/></Button></div></div>
             <div className="mt-4 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">{workout.exercises.map((exercise)=><div key={exercise.id ?? exercise.name} className="rounded-xl bg-surface-muted p-3"><p className="text-sm font-semibold">{exercise.name}</p><p className="mt-1 text-xs text-app-muted">{exercise.sets.map((s)=>`${s.reps ?? 0} reps${s.weightKg != null ? ` × ${s.weightKg}kg` : ''}`).join(' • ')}</p></div>)}</div>
           </div>
         })}</div>}
     </Card>
 
-    <WorkoutFormModal open={modalOpen} workout={editing} onClose={()=>{setModalOpen(false);setEditing(null)}} onSubmit={save}/>
+    <WorkoutFormModal open={modalOpen} workout={editing} guided={guided} template={template} onClose={()=>{setModalOpen(false);setEditing(null);setTemplate(null);setGuided(false)}} onSubmit={save}/>
   </div>
 }
 
