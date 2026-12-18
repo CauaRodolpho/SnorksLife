@@ -11,7 +11,7 @@ O padrão deve ajudar alguém a entender o produto, experimentar o resultado e a
 5. **Execução:** passos reproduzíveis e configuração necessária.
 6. **Validação e limites:** evidências e lacunas.
 7. **Contribuição e aprendizados:** sua participação e o apoio recebido.
-8. **Próximos passos, autor e uso:** prioridades e condições de reutilização.
+8. **Autor e contato:** autoria, contato e condições de uso. Inclua próximos passos apenas quando fizer sentido.
 
 ## Identidade visual
 
@@ -50,6 +50,10 @@ Uma landing page não precisa de uma seção sobre banco de dados. Um projeto se
 
 O [README do portfólio](https://github.com/CauaRodolpho/Portifolio-Caua-Rodolpho) é o primeiro exemplo preenchido desse padrão.
 
-## Roadmap e rastreabilidade
+## Como manter o padrão
 
-Todo README deve ter a aplicação publicada e o link para `ROADMAP.md` no topo. Quando não existir deploy, declarar isso em vez de inventar uma URL. O roadmap registra ID, prioridade, implementação, aceite e dependências. Distinguir observação, hipótese, teste simulado e homologação real; não marcar recursos planejados como concluídos.
+Na abertura, inclua um único link principal para a aplicação. Em Demonstração, descreva uma tarefa curta e o resultado que a pessoa pode conferir. Use um link adicional quando levar direto a uma tela específica.
+
+Deixe instruções de operação e contratos extensos em docs/ ou em seções recolhíveis. Registre o escopo dos testes e o que ainda depende de validação externa.
+
+Próximos passos é uma seção opcional. Vincule um roadmap apenas quando houver um documento publicado. Em trabalhos de cliente, preserve a confidencialidade e indique até onde é seguro navegar.

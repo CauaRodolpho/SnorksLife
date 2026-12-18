@@ -12,11 +12,11 @@ Guia de uso: README_GUIDE.md, nesta pasta.
 
 **Estado:** [estudo / demonstração / beta / em produção / arquivado]
 
-[Demonstração](URL_DA_DEMONSTRACAO) · [Estudo de caso](URL_DO_ESTUDO) · [Reportar problema](URL_DAS_ISSUES) · [Roadmap](ROADMAP.md)
+[**Aplicação na Vercel**](URL_DA_DEMONSTRACAO) · [Portfólio](https://portifolio-caua-rodolpho-hazel.vercel.app/)
 
 <!-- Remova links inexistentes. Código privado deve ser identificado explicitamente. -->
 
-![Descrição objetiva da interface](docs/images/preview.webp)
+<!-- ![Descrição objetiva da interface](docs/images/preview.webp) -->
 
 <!-- Use imagem real do projeto. Identifique mockups e dados fictícios quando necessário. -->
 
@@ -28,7 +28,7 @@ Guia de uso: README_GUIDE.md, nesta pasta.
 
 ## Demonstração
 
-- **Acesso:** [URL ou instrução de acesso].
+- **Acesso:** [perfil de demonstração ou pré-requisito, se houver].
 - **Como explorar:** [um fluxo curto, por exemplo: abrir demo → escolher um item → personalizar → finalizar simulação].
 - **Dados e restrições:** [origem dos dados, conta demo, serviços externos, possível espera ao iniciar].
 
@@ -136,9 +136,9 @@ Abra [ENDERECO_LOCAL](URL_LOCAL).
 
 <!-- Opcional: remova se não houver prioridades definidas. Não misture promessas e recursos prontos. -->
 
-## Autor e uso
+## Autor e contato
 
-**Cauã Rodolpho**
+**Cauã Rodolpho** · Desenvolvedor Front-End
 
 [GitHub](https://github.com/CauaRodolpho) · [LinkedIn](https://www.linkedin.com/in/cau%C3%A3-rodolpho/) · [E-mail](mailto:cauarodolpho@gmail.com)
 
