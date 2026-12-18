@@ -1,0 +1,4 @@
+CREATE TABLE "FocusSession" ("id" TEXT NOT NULL PRIMARY KEY,"userId" TEXT NOT NULL,"topic" TEXT NOT NULL,"category" TEXT NOT NULL,"targetMinutes" INTEGER NOT NULL CHECK ("targetMinutes" BETWEEN 1 AND 480),"startedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,"endedAt" TIMESTAMP(3),"createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,"updatedAt" TIMESTAMP(3) NOT NULL,CONSTRAINT "FocusSession_endedAt_check" CHECK ("endedAt" IS NULL OR "endedAt" >= "startedAt"));
+CREATE INDEX "FocusSession_userId_startedAt_idx" ON "FocusSession"("userId","startedAt");
+CREATE UNIQUE INDEX "FocusSession_one_active_per_user" ON "FocusSession"("userId") WHERE "endedAt" IS NULL;
+ALTER TABLE "FocusSession" ADD CONSTRAINT "FocusSession_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;

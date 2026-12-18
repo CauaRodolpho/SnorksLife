@@ -1,0 +1,3 @@
+import { describe,it,expect } from 'vitest'
+import { focusInput,elapsedSeconds } from '../validators/productivity.validators'
+describe('focus validation',()=>{it('rejects invalid duration and category',()=>{expect(focusInput.safeParse({topic:'React',category:'study',targetMinutes:25}).success).toBe(true);expect(focusInput.safeParse({topic:'React',category:'other',targetMinutes:0}).success).toBe(false)});it('calculates elapsed time from timestamps',()=>{expect(elapsedSeconds('2026-12-18T12:00:00Z','2026-12-18T12:01:30Z')).toBe(90);expect(elapsedSeconds('2026-12-18T12:01:00Z','2026-12-18T12:00:00Z')).toBe(0)})})

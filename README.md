@@ -35,6 +35,12 @@ Para usar o beta com uma conta própria, [faça o cadastro](https://lifetracker-
 
 Web Push exige configuração e validação física. O cadastro manual usa confirmação por **link do Firebase** antes da sessão. A recuperação Firebase também usa e-mail; recursos legados têm requisitos próprios. Não há sincronização de dados offline.
 
+## Produtividade
+
+Sessões de foco reais para estudos, trabalho e atividades pessoais, cronômetro com prazo, meta de duração escolhida pelo usuário, histórico e total registrado. A sessão ativa é persistida no banco e volta após recarregar ou trocar de dispositivo.
+
+[Documentação do módulo](docs/PRODUCTIVITY.md).
+
 ## Tecnologias e decisões
 
 ```mermaid

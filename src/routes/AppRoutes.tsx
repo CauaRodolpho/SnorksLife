@@ -34,6 +34,8 @@ const RecoverPage = lazy(() => import('@/pages/RecoverPage').then(m => ({ defaul
 const DemoPage = lazy(() => import('@/pages/DemoPage').then(m => ({ default: m.DemoPage })))
 const CaseStudyPage = lazy(() => import('@/pages/CaseStudyPage').then(m => ({ default: m.CaseStudyPage })))
 
+const ProductivityPage = lazy(() => import('@/pages/ProductivityPage').then(m => ({ default: m.ProductivityPage })))
+
 function PageFallback() {
   return <div className="py-16"><LoadingState /></div>
 }
@@ -61,6 +63,7 @@ export function AppRoutes() {
           <Route element={<OnboardingGate />}>
             <Route element={<AppLayout />}>
               <Route path="/dashboard" element={<DashboardPage />} />
+              <Route path="/productivity" element={<ProductivityPage />} />
               <Route path="/guide" element={<GuidePage />} />
               <Route path="/finance" element={<FinancePage />} />
               <Route path="/workouts" element={<WorkoutsPage />} />

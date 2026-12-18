@@ -1,4 +1,5 @@
 import {
+  Clock3,
   CalendarDays,
   ChartNoAxesCombined,
   CircleDollarSign,
@@ -18,6 +19,7 @@ import {
 } from 'lucide-react'
 
 export const navigation = [
+  { label: 'Produtividade', path: '/productivity', icon: Clock3 },
   { label: 'Visão geral', path: '/dashboard', icon: LayoutDashboard },
   { label: 'Finanças', path: '/finance', icon: CircleDollarSign },
   { label: 'Treinos', path: '/workouts', icon: Dumbbell },

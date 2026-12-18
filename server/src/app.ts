@@ -25,6 +25,8 @@ import { automationRoutes } from './routes/automation.routes.js'
 import { insightRoutes } from './routes/insight.routes.js'
 import { integrationRoutes } from './routes/integration.routes.js'
 
+import { productivityRoutes } from './routes/productivity.routes.js'
+
 export const app = express()
 
 app.disable('x-powered-by')
@@ -66,6 +68,8 @@ app.use('/api/assistant', assistantRoutes)
 app.use('/api/automations', automationRoutes)
 app.use('/api/insights', insightRoutes)
 app.use('/api/integrations', integrationRoutes)
+
+app.use('/api/productivity', productivityRoutes)
 
 app.use((_req, res) => res.status(404).json({ message: 'Rota não encontrada.' }))
 
