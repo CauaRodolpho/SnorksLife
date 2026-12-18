@@ -67,6 +67,25 @@ try {
     accounts.push({ email, cookie: confirmed.cookie, id: confirmed.data.user.id })
   }
   const [a, b] = accounts
+  await check('fichas e peso: persistência, edição, isolamento e exportação',async()=>{
+    const opts={cookie:a.cookie},other={cookie:b.cookie}
+    assert.equal((await request('/fitness-plans')).status,401)
+    assert.deepEqual((await request('/fitness-plans',opts)).data,{plans:[],weights:[]})
+    const payload={name:'Ficha sintética',weekday:1,exercises:['Supino']}
+    const plan=await request('/fitness-plans/plans',{...opts,method:'POST',body:payload})
+    assert.equal(plan.status,201)
+    assert.equal((await request('/fitness-plans/plans/'+plan.data.id,{...other,method:'PUT',body:payload})).status,404)
+    assert.equal((await request('/fitness-plans/plans/'+plan.data.id,{...opts,method:'PUT',body:{...payload,weekday:2}})).status,204)
+    const weight=await request('/fitness-plans/weight',{...opts,method:'POST',body:{measuredOn:'2026-12-01',kilograms:70}})
+    assert.equal(weight.status,201)
+    assert.equal((await request('/fitness-plans/weight',{...opts,method:'POST',body:{measuredOn:'2026-12-01',kilograms:71}})).data.id,weight.data.id)
+    assert.deepEqual((await request('/fitness-plans',other)).data,{plans:[],weights:[]})
+    const exported=(await request('/privacy/export',opts)).data
+    assert.equal(exported.workoutPlans[0].weekday,2)
+    assert.equal(exported.bodyWeightEntries[0].kilograms,71)
+    assert.equal((await request('/fitness-plans/plans/'+plan.data.id,{...opts,method:'DELETE'})).status,204)
+    assert.equal((await request('/fitness-plans/weight/'+weight.data.id,{...opts,method:'DELETE'})).status,204)
+  })
   await check('código de e-mail: expiração, uso único e consumo concorrente em PostgreSQL', async () => {
     const stored = await prisma.user.findUnique({ where: { id: a.id } })
     const code = '012345', hash = emailLoginHash(a.email, stored.passwordHash, code)
