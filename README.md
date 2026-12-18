@@ -35,6 +35,12 @@ Para usar o beta com uma conta própria, [faça o cadastro](https://lifetracker-
 
 Web Push exige configuração e validação física. O cadastro manual usa confirmação por **link do Firebase** antes da sessão. A recuperação Firebase também usa e-mail; recursos legados têm requisitos próprios. Não há sincronização de dados offline.
 
+## Planejamento financeiro
+
+Planejamento financeiro com limites mensais por categoria, compromissos recorrentes, confirmação manual de lançamento e metas de reserva. Todos os valores monetários são centavos inteiros.
+
+[Documentação do módulo](docs/FINANCE-PLANNING.md).
+
 ## Tecnologias e decisões
 
 ```mermaid

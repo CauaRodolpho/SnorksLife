@@ -53,6 +53,10 @@ export async function exportUserData(req: AuthenticatedRequest, res: Response) {
       assistantMessages: { orderBy: { createdAt: 'asc' } },
       assistantActionProposals: { orderBy: { createdAt: 'asc' } },
       automations: { orderBy: { createdAt: 'asc' } },
+      financeBudgets: { orderBy: { createdAt: 'asc' } },
+      recurringPlans: { orderBy: { createdAt: 'asc' } },
+      recurringPostings: { orderBy: { createdAt: 'asc' } },
+      savingsGoals: { orderBy: { createdAt: 'asc' } },
       lifeLinks: { orderBy: { createdAt: 'asc' } },
     },
   })
@@ -87,6 +91,10 @@ export async function exportUserData(req: AuthenticatedRequest, res: Response) {
       assistantActionProposals: user.assistantActionProposals,
       automations: user.automations,
       lifeLinks: user.lifeLinks,
+      financeBudgets: user.financeBudgets,
+      recurringPlans: user.recurringPlans,
+      recurringPostings: user.recurringPostings,
+      savingsGoals: user.savingsGoals,
     }
 
     res.setHeader('Content-Disposition', `attachment; filename="snorkslife-export-${new Date().toISOString().slice(0, 10)}.json"`)
