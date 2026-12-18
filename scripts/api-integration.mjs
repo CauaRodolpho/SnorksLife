@@ -67,6 +67,22 @@ try {
     accounts.push({ email, cookie: confirmed.cookie, id: confirmed.data.user.id })
   }
   const [a, b] = accounts
+  await check('sessões de foco: persistência, concorrência, finalização e isolamento', async()=>{
+    const opts={cookie:a.cookie},other={cookie:b.cookie}
+    assert.equal((await request('/productivity')).status,401)
+    assert.equal((await request('/productivity',opts)).data.active,null)
+    const body={topic:'Estudo sintético',category:'study',targetMinutes:25}
+    const started=await Promise.all([request('/productivity',{...opts,method:'POST',body}),request('/productivity',{...opts,method:'POST',body})])
+    assert.deepEqual(started.map(r=>r.status).sort(),[201,409])
+    const id=started.find(r=>r.status===201).data.id
+    assert.equal((await request('/productivity',opts)).data.active.id,id)
+    assert.equal((await request('/productivity',other)).data.active,null)
+    assert.equal((await request('/productivity/'+id+'/finish',{...other,method:'POST'})).status,404)
+    assert.equal((await request('/productivity/'+id+'/finish',{...opts,method:'POST'})).status,204)
+    assert.equal((await request('/productivity',opts)).data.history[0].id,id)
+    assert.equal((await request('/privacy/export',opts)).data.focusSessions.length,1)
+    assert.equal((await request('/productivity/'+id,{...opts,method:'DELETE'})).status,204)
+  })
   await check('código de e-mail: expiração, uso único e consumo concorrente em PostgreSQL', async () => {
     const stored = await prisma.user.findUnique({ where: { id: a.id } })
     const code = '012345', hash = emailLoginHash(a.email, stored.passwordHash, code)
