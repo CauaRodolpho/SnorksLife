@@ -33,6 +33,8 @@ Para usar o beta com uma conta própria, [faça o cadastro](https://lifetracker-
 | Conta       | Firebase para e-mail/Google, GitHub, preferências, exportação, exclusão e recuperação conforme o método |
 | Experiência | PWA, temas, guia, ajuda pública e demo com dados fictícios                                              |
 
+O módulo [Fitness](docs/FITNESS.md) inclui treino guiado, cronômetro de descanso, sugestões de exercícios, repetição sem reaproveitar resultados e histórico por exercício. As sessões concluídas usam a API existente; rascunhos não sincronizam offline.
+
 Web Push exige configuração e validação física. O cadastro manual usa confirmação por **link do Firebase** antes da sessão. A recuperação Firebase também usa e-mail; recursos legados têm requisitos próprios. Não há sincronização de dados offline.
 
 ## Tecnologias e decisões

@@ -1,0 +1,31 @@
+# SnorksLife Fitness — primeira entrega
+
+## Fluxos
+
+- **Registrar treino:** mantém o formulário manual existente.
+- **Iniciar treino:** sessão guiada com seleção de nomes de exercícios, entrada de repetições/carga, marcação explícita e cronômetro de descanso.
+- **Repetir treino:** reutiliza o nome, os exercícios e a quantidade de séries de um registro anterior sem copiar cargas, repetições, IDs ou conclusões.
+- **Evolução por exercício:** consulta os dez registros concluídos mais recentes a partir do histórico da conta. A comparação normaliza acentos, espaços e caixa, não identifica sinônimos.
+
+O catálogo inicial tem 32 nomes comuns escritos para o projeto; é uma sugestão de preenchimento, não um plano de treino ou prescrição. O usuário também pode escrever exercícios próprios. Não foram importados código ou imagens do openGym.
+
+## Persistência
+
+A sessão só envia séries marcadas como concluídas. Exercícios sem séries concluídas não entram no payload. O registro utiliza a API de treinos existente, com validação e isolamento por usuário em PostgreSQL. Não há migration nesta entrega. Números anteriores não são usados como se fossem dados novos.
+
+O cronômetro usa um prazo absoluto para calcular o tempo restante, inclusive após atraso de execução de timers em uma aba em segundo plano. A sessão em andamento é temporária; fechar a janela descarta o rascunho, e não há sincronização offline nem alerta em segundo plano garantido.
+
+## Validação
+
+Testes unitários de repetição, filtragem de séries, histórico e cronômetro em `server/src/__tests__/workout-session.test.ts`, executados pela suíte Vitest existente. Teste manual esperado: iniciar um treino, marcar uma série, salvar, recarregar e localizar seu histórico; repetir sem herdar valores e conferir que a duração e as métricas refletem o que foi registrado.
+
+## Evolução planejada
+
+1. Fichas persistentes, organização semanal e seleção por grupo muscular.
+2. Histórico de peso corporal e gráficos, com consentimento e exportação.
+3. Mídia de exercícios com licença adequada e recursos offline com sincronização segura.
+4. Library: catálogo remoto de obras autorizadas, favoritos, progresso, EPUB/PDF, audiolivros e notas.
+5. Finance: orçamento, recorrências e metas.
+6. Productivity: gerenciamento de tempo, estudos e integrações entre módulos.
+
+Não há promessa de disponibilidade permanente de APIs gratuitas. Cada módulo terá validação separada antes de publicar.
