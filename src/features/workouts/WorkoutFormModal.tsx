@@ -13,7 +13,7 @@ const localDate = () => {
   return `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`
 }
 
-export function WorkoutFormModal({ open, workout, guided = false, template = null, onClose, onSubmit }: { open: boolean; workout: Workout | null; guided?: boolean; template?: Workout | null; onClose: () => void; onSubmit: (input: WorkoutInput) => Promise<void> }) {
+export function WorkoutFormModal({ open, workout, guided = false, template = null, onClose, onSubmit }: { open: boolean; workout: Workout | null; guided?: boolean; template?: Pick<Workout, 'name' | 'exercises'> | null; onClose: () => void; onSubmit: (input: WorkoutInput) => Promise<void> }) {
   const [name, setName] = useState('')
   const [date, setDate] = useState(localDate())
   const [duration, setDuration] = useState('')

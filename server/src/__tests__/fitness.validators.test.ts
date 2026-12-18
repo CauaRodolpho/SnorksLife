@@ -1,0 +1,3 @@
+import { describe,it,expect } from 'vitest'
+import { planSchema,weightSchema } from '../validators/fitness.validators'
+describe('fitness planning',()=>{it('requires a named workout and exercises',()=>{expect(planSchema.safeParse({name:'Treino A',weekday:1,exercises:['Supino']}).success).toBe(true);expect(planSchema.safeParse({name:'Treino A',weekday:7,exercises:[]}).success).toBe(false)});it('validates date and measurement',()=>{expect(weightSchema.safeParse({measuredOn:'2026-02-30',kilograms:70}).success).toBe(false);expect(weightSchema.safeParse({measuredOn:'2026-12-18',kilograms:70}).success).toBe(true)})})

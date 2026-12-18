@@ -1,4 +1,5 @@
 import {
+  ClipboardList,
   CalendarDays,
   ChartNoAxesCombined,
   CircleDollarSign,
@@ -18,6 +19,7 @@ import {
 } from 'lucide-react'
 
 export const navigation = [
+  { label: 'Fichas e evolução', path: '/fitness-plans', icon: ClipboardList },
   { label: 'Visão geral', path: '/dashboard', icon: LayoutDashboard },
   { label: 'Finanças', path: '/finance', icon: CircleDollarSign },
   { label: 'Treinos', path: '/workouts', icon: Dumbbell },

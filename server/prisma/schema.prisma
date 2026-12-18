@@ -10,6 +10,9 @@ datasource db {
 }
 
 model User {
+  workoutPlans WorkoutPlan[]
+  bodyWeightEntries BodyWeightEntry[]
+
   id                    String                 @id @default(cuid())
   name                  String
   email                 String                 @unique
@@ -369,4 +372,26 @@ model LifeLink {
   @@unique([userId, sourceType, sourceId, targetType, targetId])
   @@index([userId, sourceType, sourceId])
   @@index([userId, targetType, targetId])
+}
+
+model WorkoutPlan {
+ id String @id @default(cuid())
+ userId String
+ name String
+ weekday Int
+ exercises String[]
+ createdAt DateTime @default(now())
+ updatedAt DateTime @updatedAt
+ user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+ @@index([userId,weekday])
+}
+model BodyWeightEntry {
+ id String @id @default(cuid())
+ userId String
+ kilograms Float
+ measuredOn String
+ createdAt DateTime @default(now())
+ updatedAt DateTime @updatedAt
+ user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+ @@unique([userId,measuredOn])
 }

@@ -1,7 +1,7 @@
 name: Quality and isolated integration
 on:
   push:
-    branches: [main, codex/lifetracker-v1-audit, feat/secure-social-login]
+    branches: [main, codex/lifetracker-v1-audit, feat/secure-social-login, 'feat/fitness-guided-workouts']
   pull_request:
   workflow_dispatch:
 permissions:

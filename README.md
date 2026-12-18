@@ -37,6 +37,8 @@ O módulo [Fitness](docs/FITNESS.md) inclui treino guiado, cronômetro de descan
 
 Web Push exige configuração e validação física. O cadastro manual usa confirmação por **link do Firebase** antes da sessão. A recuperação Firebase também usa e-mail; recursos legados têm requisitos próprios. Não há sincronização de dados offline.
 
+O planejamento semanal e o histórico de peso estão em **Fichas e evolução**; uma ficha abre o treino guiado sem preencher resultados.
+
 ## Tecnologias e decisões
 
 ```mermaid

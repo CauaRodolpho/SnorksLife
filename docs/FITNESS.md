@@ -1,3 +1,7 @@
+# SnorksLife Fitness — fichas e evolução
+
+Planejamento semanal persistente, fichas editáveis e registro opcional de peso informado pelo usuário. Uma ficha inicia treino guiado com uma série vazia por exercício, sem inventar cargas, repetições ou conclusões; é possível adicionar séries antes de salvar. O histórico de peso usa medições reais, com um registro por data (salvar a mesma data atualiza o valor). Não há prescrição, meta automática ou avaliação corporal.
+
 # SnorksLife Fitness — primeira entrega
 
 ## Fluxos
@@ -29,3 +33,8 @@ Testes unitários de repetição, filtragem de séries, histórico e cronômetro
 6. Productivity: gerenciamento de tempo, estudos e integrações entre módulos.
 
 Não há promessa de disponibilidade permanente de APIs gratuitas. Cada módulo terá validação separada antes de publicar.
+
+
+## Atualização desta fase
+
+Fichas persistentes e histórico de peso foram implantados no código da branch. Mídia licenciada e sincronização offline continuam planejadas. A rota usa sessão verificada, validação Zod, isolamento, exportação JSON e exclusão em cascata; testar o fluxo no navegador antes de liberar.

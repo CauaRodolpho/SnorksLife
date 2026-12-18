@@ -19,7 +19,7 @@ export function blankExercise(completed = true): WorkoutExercise {
   return { name: '', notes: '', sets: [{ reps: null, weightKg: null, completed }] }
 }
 
-export function repeatWorkout(workout: Workout): WorkoutExercise[] {
+export function repeatWorkout(workout: Pick<Workout, 'exercises'>): WorkoutExercise[] {
   return workout.exercises.map(exercise => ({
     name: exercise.name,
     notes: '',

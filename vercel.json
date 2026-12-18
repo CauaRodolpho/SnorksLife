@@ -57,5 +57,13 @@
       "source": "/((?!api(?:/|$)).*)",
       "destination": "/index.html"
     }
-  ]
+  ],
+  "git": {
+    "deploymentEnabled": {
+      "feat/fitness-guided-workouts": false,
+      "feat/library": false,
+      "feat/finance-planning": false,
+      "feat/productivity": false
+    }
+  }
 }
