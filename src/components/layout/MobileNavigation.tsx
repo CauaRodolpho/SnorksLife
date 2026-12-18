@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { NavLink, useLocation } from 'react-router'
 import {
-  CalendarDays, CircleDollarSign, Dumbbell, Goal, LayoutDashboard, Lightbulb,
+  BookOpen, CalendarDays, CircleDollarSign, Dumbbell, Goal, LayoutDashboard, Lightbulb,
   Link2, ListChecks, Menu, Repeat2, Salad, Sparkles, X, BarChart3, CalendarClock,
   Settings, UserRound, Bell
 } from 'lucide-react'
@@ -15,6 +15,7 @@ const primaryItems = [
 ]
 
 const moreItems = [
+  { label: 'Biblioteca', path: '/library', icon: BookOpen },
   { label: 'Conhecer o app', path: '/guide', icon: Sparkles },
   { label: 'Hábitos', path: '/habits', icon: Repeat2 },
   { label: 'Treinos', path: '/workouts', icon: Dumbbell },

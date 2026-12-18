@@ -35,6 +35,12 @@ Para usar o beta com uma conta própria, [faça o cadastro](https://lifetracker-
 
 Web Push exige configuração e validação física. O cadastro manual usa confirmação por **link do Firebase** antes da sessão. A recuperação Firebase também usa e-mail; recursos legados têm requisitos próprios. Não há sincronização de dados offline.
 
+## Biblioteca
+
+Biblioteca pessoal com pesquisa remota Gutendex, estante inicialmente vazia, favoritos, progresso manual e notas editáveis. O banco guarda apenas metadados e registros pessoais; não guarda arquivos de livros.
+
+[Documentação do módulo](docs/LIBRARY.md).
+
 ## Tecnologias e decisões
 
 ```mermaid

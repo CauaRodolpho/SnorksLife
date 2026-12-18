@@ -1,0 +1,4 @@
+CREATE TABLE "LibraryBook" ("id" TEXT NOT NULL, "userId" TEXT NOT NULL, "gutenbergId" INTEGER NOT NULL, "title" TEXT NOT NULL, "author" TEXT NOT NULL, "language" TEXT NOT NULL, "progress" INTEGER NOT NULL DEFAULT 0, "favorite" BOOLEAN NOT NULL DEFAULT false, "notes" TEXT NOT NULL DEFAULT '', "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, "updatedAt" TIMESTAMP(3) NOT NULL, CONSTRAINT "LibraryBook_pkey" PRIMARY KEY ("id"), CONSTRAINT "LibraryBook_progress_check" CHECK ("progress" BETWEEN 0 AND 100));
+CREATE UNIQUE INDEX "LibraryBook_userId_gutenbergId_key" ON "LibraryBook"("userId","gutenbergId");
+CREATE INDEX "LibraryBook_userId_updatedAt_idx" ON "LibraryBook"("userId","updatedAt");
+ALTER TABLE "LibraryBook" ADD CONSTRAINT "LibraryBook_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;

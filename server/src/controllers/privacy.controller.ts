@@ -53,6 +53,7 @@ export async function exportUserData(req: AuthenticatedRequest, res: Response) {
       assistantMessages: { orderBy: { createdAt: 'asc' } },
       assistantActionProposals: { orderBy: { createdAt: 'asc' } },
       automations: { orderBy: { createdAt: 'asc' } },
+      libraryBooks: { orderBy: { createdAt: 'asc' } },
       lifeLinks: { orderBy: { createdAt: 'asc' } },
     },
   })
@@ -87,6 +88,7 @@ export async function exportUserData(req: AuthenticatedRequest, res: Response) {
       assistantActionProposals: user.assistantActionProposals,
       automations: user.automations,
       lifeLinks: user.lifeLinks,
+      libraryBooks: user.libraryBooks,
     }
 
     res.setHeader('Content-Disposition', `attachment; filename="snorkslife-export-${new Date().toISOString().slice(0, 10)}.json"`)
