@@ -67,6 +67,30 @@ try {
     accounts.push({ email, cookie: confirmed.cookie, id: confirmed.data.user.id })
   }
   const [a, b] = accounts
+  await check('planejamento financeiro: limites, recorrência concorrente e isolamento', async()=>{
+    const opts={cookie:a.cookie},other={cookie:b.cookie},month='2026-02'
+    const url='/finance-planning?month='+month
+    assert.equal((await request(url)).status,401)
+    assert.deepEqual((await request(url,opts)).data,{budgets:[],recurring:[],goals:[]})
+    const budget=await request('/finance-planning/budgets',{...opts,method:'POST',body:{month,category:'Teste módulo',limitCents:5000}})
+    assert.equal(budget.status,201)
+    const plan=await request('/finance-planning/recurring',{...opts,method:'POST',body:{name:'Conta sintética',category:'Teste módulo',type:'expense',amountCents:1234,day:31}})
+    assert.equal(plan.status,201)
+    const endpoint='/finance-planning/recurring/'+plan.data.id+'/post'
+    assert.equal((await request(endpoint,{...other,method:'POST',body:{month}})).status,404)
+    const results=await Promise.all([request(endpoint,{...opts,method:'POST',body:{month}}),request(endpoint,{...opts,method:'POST',body:{month}})])
+    assert.deepEqual(results.map(r=>r.status).sort(),[201,409])
+    const overview=(await request(url,opts)).data
+    assert.equal(overview.budgets[0].spentCents,1234)
+    assert.equal(overview.recurring[0].posted,true)
+    const goal=await request('/finance-planning/goals',{...opts,method:'POST',body:{name:'Meta sintética',targetCents:10000,savedCents:0}})
+    assert.equal(goal.status,201)
+    assert.equal((await request('/finance-planning/goals/'+goal.data.id,{...other,method:'DELETE'})).status,404)
+    assert.equal((await request('/privacy/export',opts)).data.savingsGoals.length,1)
+    const posting=await prisma.recurringPosting.findFirst({where:{userId:a.id}})
+    assert.equal((await request('/finance/transactions/'+posting.transactionId,{...opts,method:'DELETE'})).status,204)
+    for(const [kind,id] of [['budgets',budget.data.id],['recurring',plan.data.id],['goals',goal.data.id]])assert.equal((await request('/finance-planning/'+kind+'/'+id,{...opts,method:'DELETE'})).status,204)
+  })
   await check('código de e-mail: expiração, uso único e consumo concorrente em PostgreSQL', async () => {
     const stored = await prisma.user.findUnique({ where: { id: a.id } })
     const code = '012345', hash = emailLoginHash(a.email, stored.passwordHash, code)
