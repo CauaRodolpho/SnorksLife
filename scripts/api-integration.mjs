@@ -23,6 +23,10 @@ globalThis.fetch = async (input, options) => {
     if (link) verificationTokens.set(body.to[0], new URLSearchParams(new URL(link).hash.slice(1)).get('token'))
     return Response.json({ id: 'synthetic-mail' })
   }
+  if (String(input).startsWith('https://gutendex.com/books')) {
+    const item={id:12345,title:'Obra sintética',authors:[{name:'Autor sintético'}],languages:['pt'],copyright:false}
+    return Response.json(new URL(String(input)).pathname==='/books/'?{count:2,next:null,results:[item,{...item,id:12346,copyright:true}]}:item)
+  }
   return upstreamFetch(input, options)
 }
 const { app } = await import('../server/dist/app.js')
@@ -67,6 +71,23 @@ try {
     accounts.push({ email, cookie: confirmed.cookie, id: confirmed.data.user.id })
   }
   const [a, b] = accounts
+  await check('biblioteca: catálogo simulado, estante vazia, edição, exportação e isolamento', async () => {
+    const opts={cookie:a.cookie}, other={cookie:b.cookie}
+    assert.equal((await request('/library')).status,401)
+    assert.deepEqual((await request('/library',opts)).data.books,[])
+    const catalog=await request('/library/catalog?search=teste&language=pt',opts)
+    assert.equal(catalog.status,200)
+    assert.equal(catalog.data.results.length,1)
+    const row=await request('/library',{...opts,method:'POST',body:{gutenbergId:12345}})
+    assert.equal(row.status,201)
+    assert.deepEqual((await request('/library',other)).data.books,[])
+    const body={progress:42,favorite:true,notes:'Nota sintética'}
+    assert.equal((await request('/library/'+row.data.id,{...other,method:'PUT',body})).status,404)
+    assert.equal((await request('/library/'+row.data.id,{...opts,method:'PUT',body})).status,204)
+    assert.equal((await request('/library',opts)).data.books[0].progress,42)
+    assert.equal((await request('/privacy/export',opts)).data.libraryBooks[0].notes,'Nota sintética')
+    assert.equal((await request('/library/'+row.data.id,{...opts,method:'DELETE'})).status,204)
+  })
   await check('código de e-mail: expiração, uso único e consumo concorrente em PostgreSQL', async () => {
     const stored = await prisma.user.findUnique({ where: { id: a.id } })
     const code = '012345', hash = emailLoginHash(a.email, stored.passwordHash, code)
