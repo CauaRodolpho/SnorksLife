@@ -38,6 +38,12 @@ libraryRoutes.get('/audio/:id',authenticatedHandler(async(req,res)=>{
   const id=audioId.safeParse(req.params.id);if(!id.success)return res.status(404).json({message:'Audiolivro não disponível.'})
   try{return res.json(await getAudioBook(id.data))}catch{return res.status(503).json({message:'LibriVox indisponível no momento.'})}
 }))
+const audioUpdate=z.object({chapter:z.number().int().min(0).max(499),seconds:z.number().int().min(0).max(86400)})
+libraryRoutes.patch('/:id/audio',authenticatedHandler(async(req,res)=>{
+ const data=audioUpdate.safeParse(req.body);if(!data.success)return res.status(400).json({message:'Posição de áudio inválida.'})
+ const result=await prisma.libraryBook.updateMany({where:{id:String(req.params.id),userId:req.userId,gutenbergId:{in:[55752,54829,67740]}},data:{audioChapter:data.data.chapter,audioSeconds:data.data.seconds}})
+ return result.count?res.status(204).send():res.status(404).json({message:'Audiolivro não encontrado.'})
+}))
 libraryRoutes.patch('/:id/reading',authenticatedHandler(async(req,res)=>{
   const data=readingUpdate.safeParse(req.body);if(!data.success)return res.status(400).json({message:'Registro de leitura inválido.'})
   const {progress,position,format,seconds}=data.data

@@ -42,3 +42,6 @@ Fichas persistentes e histórico de peso foram implantados no código da branch.
 ## Catálogo visual
 
 A rota /workouts abre o catálogo com 32 exercícios, filtros e 23 demonstrações de duas posições. Os 46 PNGs em public/exercises são os originais não modificados de Everkinetic (Greg Priday), licenciados sob CC BY-SA 4.0. Fonte: https://github.com/everkinetic/data. Licença: https://creativecommons.org/licenses/by-sa/4.0/. Exercícios sem ilustração exibem aviso explícito. As duas posições são referências estáticas alternadas por botão, não GIFs nem avaliação técnica. O histórico e as fichas permanecem disponíveis.
+
+## Evolução de 19/12/2026
+44 exercícios, 35 com duas posições alternáveis (70 imagens originais). Filtro por equipamento, fichas com metas e ordem editável, tela inicial com treino do dia, duração automática, rascunho explícito na conta e evolução por carga/volume e peso. Metas nunca são copiadas como resultados. Apenas séries concluídas entram nas métricas de volume. Rascunho é único por conta e requer salvar explicitamente; sem sincronização offline. As duas poses não são vídeo contínuo nem prescrição.

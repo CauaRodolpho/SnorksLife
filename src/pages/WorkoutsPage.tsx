@@ -1,3 +1,4 @@
+import {getFitness,type WorkoutPlan} from '@/features/workouts/fitness.service'
 import { Link } from 'react-router'
 import { ExerciseCatalog } from '@/features/workouts/ExerciseCatalog'
 import { useEffect, useMemo, useState } from 'react'
@@ -8,6 +9,7 @@ import { EmptyState } from '@/components/feedback/EmptyState'
 import { ErrorState } from '@/components/feedback/ErrorState'
 import { LoadingState } from '@/components/feedback/LoadingState'
 import { WorkoutFormModal } from '@/features/workouts/WorkoutFormModal'
+import { completedVolume } from '@/features/workouts/workout-session'
 import { ExerciseHistory } from '@/features/workouts/ExerciseHistory'
 import { createWorkout, deleteWorkout, getWorkoutSummary, listWorkouts, updateWorkout } from '@/features/workouts/workout.service'
 import type { Workout, WorkoutInput, WorkoutSummary } from '@/features/workouts/workout.types'
@@ -25,7 +27,11 @@ export function WorkoutsPage() {
   const [editing, setEditing] = useState<Workout | null>(null)
   const [guided, setGuided] = useState(false)
   const [template, setTemplate] = useState<Pick<Workout,'name'|'exercises'> | null>(null)
-  const [tab,setTab]=useState<'catalog'|'history'>('catalog')
+  const [tab,setTab]=useState<'home'|'catalog'|'history'>('home')
+  const [plans,setPlans]=useState<WorkoutPlan[]>([]),[plansError,setPlansError]=useState(false)
+  useEffect(()=>{void getFitness().then(r=>setPlans(r.plans)).catch(()=>setPlansError(true))},[])
+  const todayPlans=plans.filter(p=>p.weekday===new Date().getDay())
+  function startPlan(p:WorkoutPlan){setEditing(null);setGuided(true);setTemplate({name:p.name,exercises:(p.details??p.exercises.map(name=>({name,sets:1,reps:null,weightKg:null,restSeconds:null}))).map(target=>({name:target.name,target,sets:Array.from({length:target.sets},()=>({completed:false,reps:null,weightKg:null}))}))});setModalOpen(true)}
 
   function openWorkout(mode: 'manual' | 'guided' | 'edit', workout: Workout | null = null) {
     setEditing(mode === 'edit' ? workout : null)
@@ -73,10 +79,10 @@ export function WorkoutsPage() {
       <div className="flex flex-wrap gap-2"><Button variant="secondary" onClick={() => openWorkout('manual')}><Plus size={17}/>Registrar treino</Button><Button onClick={() => openWorkout('guided')}><Dumbbell size={17}/>Iniciar treino</Button></div>
     </div>
 
-    <div className="flex flex-wrap gap-2"><Button variant={tab==='catalog'?'primary':'secondary'} onClick={()=>setTab('catalog')}>Catálogo</Button><Button variant={tab==='history'?'primary':'secondary'} onClick={()=>setTab('history')}>Histórico e métricas</Button><Link to="/fitness-plans" className="inline-flex items-center rounded-xl bg-surface-muted px-4 py-2.5 text-sm font-semibold">Fichas e evolução</Link></div>
+    <div className="flex flex-wrap gap-2"><Button variant={tab==='home'?'primary':'secondary'} onClick={()=>setTab('home')}>Início</Button><Button variant={tab==='catalog'?'primary':'secondary'} onClick={()=>setTab('catalog')}>Catálogo</Button><Button variant={tab==='history'?'primary':'secondary'} onClick={()=>setTab('history')}>Histórico e métricas</Button><Link to="/fitness-plans" className="inline-flex items-center rounded-xl bg-surface-muted px-4 py-2.5 text-sm font-semibold">Fichas e evolução</Link></div>
     {error ? <div className="rounded-xl bg-app-danger/10 px-4 py-3 text-sm text-app-danger">{error}</div> : null}
 
-    {tab==='catalog'?<ExerciseCatalog onStart={name=>{setEditing(null);setGuided(true);setTemplate({name,exercises:[{name,notes:'',sets:[{reps:null,weightKg:null,completed:false}]}]});setModalOpen(true)}}/>:<>
+    {tab==='home'?<><section className="space-y-3"><div className="flex items-center justify-between"><h2 className="text-xl font-bold">Treino de hoje</h2><Link to="/fitness-plans" className="text-sm text-app-primary underline">Organizar semana</Link></div>{plansError?<Card className="p-4 text-sm text-app-muted">Não foi possível consultar suas fichas.</Card>:todayPlans.length?<div className="grid gap-3 sm:grid-cols-2">{todayPlans.map(p=><Card className="p-4 space-y-2" key={p.id}><h3 className="font-bold">{p.name}</h3><p className="text-sm text-app-muted">{p.exercises.join(' · ')}</p><Button onClick={()=>startPlan(p)}>Iniciar ficha</Button></Card>)}</div>:<Card className="p-5"><Dumbbell size={24} className="mb-2 text-app-primary"/><p className="font-semibold">Nenhuma ficha programada para hoje</p><p className="mt-1 text-sm text-app-muted">Crie sua rotina ou comece um treino livre.</p><div className="flex flex-wrap gap-2 mt-4"><Button onClick={()=>openWorkout('guided')}>Treino livre / retomar rascunho</Button><Link to="/fitness-plans" className="rounded-xl bg-surface-muted px-4 py-2.5 text-sm font-semibold">Minhas fichas</Link></div></Card>}</section><div className="grid grid-cols-2 gap-3 sm:grid-cols-4"><Metric label="Treinos" value={String(summary.workoutCount)} icon={Dumbbell}/><Metric label="Tempo total" value={summary.durationMinutes+' min'} icon={Timer}/><Metric label="Séries concluídas" value={String(summary.setCount)} icon={Gauge}/><Metric label="Volume" value={summary.volumeKg.toLocaleString('pt-BR')+' kg'} icon={Dumbbell}/></div><div className="grid gap-3 sm:grid-cols-2"><Card className="p-4 space-y-3"><h3 className="font-semibold">Catálogo visual</h3><p className="text-sm text-app-muted">Encontre exercícios por grupo muscular e equipamento.</p><Button onClick={()=>setTab('catalog')}>Explorar exercícios</Button></Card><Card className="p-4 space-y-3"><h3 className="font-semibold">Último treino</h3><p className="text-sm text-app-muted">{workouts[0]?workouts[0].name:'Nenhum treino registrado'}</p><Button variant="secondary" onClick={()=>setTab('history')}>Histórico e evolução</Button></Card></div></>:tab==='catalog'?<ExerciseCatalog onStart={name=>{setEditing(null);setGuided(true);setTemplate({name,exercises:[{name,notes:'',sets:[{reps:null,weightKg:null,completed:false}]}]});setModalOpen(true)}}/>:<>
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
       <Metric label="Treinos" value={summary.workoutCount.toString()} icon={Dumbbell}/>
       <Metric label="Tempo total" value={`${summary.durationMinutes} min`} icon={Timer}/>
@@ -101,11 +107,11 @@ export function WorkoutsPage() {
       {workouts.length === 0 ? <EmptyState icon={Dumbbell} title="Nenhum treino registrado" description="Crie seu primeiro treino e registre exercícios, séries, repetições, carga e duração." actionLabel="Criar primeiro treino" onAction={() => openWorkout('guided')}/>
       : visible.length === 0 ? <div className="p-8 text-center text-sm text-app-muted">Nenhum treino encontrado.</div>
       : <div className="divide-y divide-app-border">{visible.map((workout) => {
-          const sets = workout.exercises.reduce((total, exercise) => total + exercise.sets.length, 0)
-          const volume = workout.exercises.reduce((total, exercise) => total + exercise.sets.reduce((sum,set)=>sum+(set.weightKg??0)*(set.reps??0),0),0)
+          const sets = workout.exercises.reduce((total, exercise) => total + exercise.sets.filter(set=>set.completed).length, 0)
+          const volume = completedVolume(workout)
           return <div key={workout.id} className="p-4 sm:p-5">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between"><div><div className="flex items-center gap-2"><h3 className="font-semibold">{workout.name}</h3><span className="rounded-lg bg-app-primary-soft px-2 py-1 text-[10px] font-bold text-app-primary">{workout.exercises.length} EXERCÍCIOS</span></div><p className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-app-muted"><span className="flex items-center gap-1"><CalendarDays size={13}/>{fullDate.format(new Date(workout.performedAt))}</span><span>{workout.durationMinutes ?? 0} min</span><span>{sets} séries</span><span>{volume.toLocaleString('pt-BR',{maximumFractionDigits:1})} kg volume</span></p></div><div className="flex flex-wrap gap-1"><Button variant="secondary" onClick={()=>openWorkout('guided', workout)}>Repetir treino</Button><Button aria-label="Editar registro" variant="ghost" className="size-9 p-0" onClick={()=>openWorkout('edit', workout)}><Pencil size={15}/></Button><Button aria-label="Excluir registro" variant="ghost" className="size-9 p-0 text-app-danger" disabled={deletingId===workout.id} onClick={()=>void remove(workout)}><Trash2 size={15}/></Button></div></div>
-            <div className="mt-4 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">{workout.exercises.map((exercise)=><div key={exercise.id ?? exercise.name} className="rounded-xl bg-surface-muted p-3"><p className="text-sm font-semibold">{exercise.name}</p><p className="mt-1 text-xs text-app-muted">{exercise.sets.map((s)=>`${s.reps ?? 0} reps${s.weightKg != null ? ` × ${s.weightKg}kg` : ''}`).join(' • ')}</p></div>)}</div>
+            <div className="mt-4 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">{workout.exercises.map((exercise)=><div key={exercise.id ?? exercise.name} className="rounded-xl bg-surface-muted p-3"><p className="text-sm font-semibold">{exercise.name}</p><p className="mt-1 text-xs text-app-muted">{exercise.sets.filter(s=>s.completed).map((s)=>`${s.reps ?? 0} reps${s.weightKg != null ? ` × ${s.weightKg}kg` : ''}`).join(' • ')}</p></div>)}</div>
           </div>
         })}</div>}
     </Card>

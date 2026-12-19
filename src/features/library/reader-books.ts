@@ -76,6 +76,15 @@ export const readerBooks = [
     "author": "Luís de Camões",
     "language": "pt",
     "category": "Poesia"
-  }
+  },
+{"gutenbergId":18220,"title":"A Cidade e as Serras","author":"Eça de Queirós","language":"pt","category":"Romance"},
+{"gutenbergId":31971,"title":"O Crime do Padre Amaro","author":"Eça de Queirós","language":"pt","category":"Romance"},
+{"gutenbergId":17515,"title":"A Relíquia","author":"Eça de Queirós","language":"pt","category":"Romance"},
+{"gutenbergId":67724,"title":"O Guarani — volume 1","author":"José de Alencar","language":"pt","category":"Romance"},
+{"gutenbergId":67725,"title":"O Guarani — volume 2","author":"José de Alencar","language":"pt","category":"Romance"},
+{"gutenbergId":67162,"title":"Helena","author":"Machado de Assis","language":"pt","category":"Romance"},
+{"gutenbergId":33056,"title":"Histórias Sem Data","author":"Machado de Assis","language":"pt","category":"Contos"},
+{"gutenbergId":16384,"title":"O Mandarim","author":"Eça de Queirós","language":"pt","category":"Romance"},
+{"gutenbergId":16425,"title":"Amor de Perdição","author":"Camilo Castelo Branco","language":"pt","category":"Romance"}
 ] as const
 export function hasReader(id:number){return readerBooks.some(book=>book.gutenbergId===id)}

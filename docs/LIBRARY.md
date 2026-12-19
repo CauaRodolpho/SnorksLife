@@ -4,10 +4,10 @@ A biblioteca possui Explorar, Estante, Ouvir e Progresso. A estante começa vazi
 
 - Gutendex: pesquisa paginada, filtros de idioma e assunto, catálogo remoto; links oficiais do Project Gutenberg.
 - Open Library: metadados complementares sob demanda, sem enviar dados da conta.
-- Project Gutenberg: 11 edições revisadas em português para leitura interna em EPUB.js ou texto. O servidor baixa o conteúdo sob demanda de fontes fixas; não armazena arquivos no banco.
+- Project Gutenberg: 20 edições revisadas em português para leitura interna em EPUB.js ou texto. O servidor baixa o conteúdo sob demanda de fontes fixas; não armazena arquivos no banco.
 - LibriVox: 3 gravações em português, capítulos MP3 transmitidos pelo Internet Archive.
 - PDF.js e EPUB.js: arquivos pessoais abertos localmente no navegador, sem upload; limite de 20 MB para PDF, 15 MB para EPUB. Arquivos protegidos não são suportados.
-- Progresso, posição, tempo visível de leitura, notas e favoritos persistem na conta para obras da estante. Arquivos locais não sincronizam; audiolivros não sincronizam posição.
+- Progresso, posição, tempo visível de leitura, com salvamento periódico e ao fechar pelo leitor, notas e favoritos persistem na conta para obras da estante. Arquivos locais não sincronizam; audiolivros sincronizam capítulo e posição quando pausados, salvos ou periodicamente durante a reprodução.
 - Disponibilidade depende das fontes externas. Os demais itens do catálogo abrem na fonte oficial. A classificação de copyright do Gutenberg refere-se aos EUA; verifique direitos no país de uso.
 
 ## Banco e segurança
@@ -17,3 +17,5 @@ Migração aditiva `20261218223000_library_reading` mantém registros existentes
 ## Validação
 
 Execute `pnpm typecheck`, `pnpm build`, testes do servidor e integração em banco descartável. Confira pesquisa, abertura de EPUB, paginação, salvar e retomar, PDF local, streaming, indisponibilidade das fontes e isolamento entre contas.
+
+As novas capas são cópias da fonte Gutenberg, não arquivos dos livros. Fechar abruptamente o navegador pode perder alterações posteriores ao último salvamento. Arquivos pessoais continuam locais, e títulos fora da seleção revisada continuam na fonte externa.

@@ -66,8 +66,9 @@ export async function getWorkoutSummary(req: Request, res: Response) {
   const weekly = new Map<string, number>()
   for (const workout of workouts) {
     durationMinutes += workout.durationMinutes ?? 0
-    exerciseCount += workout.exercises.length
+    exerciseCount += workout.exercises.filter(exercise=>exercise.sets.some(set=>set.completed)).length
     for (const exercise of workout.exercises) for (const set of exercise.sets) {
+      if (!set.completed) continue
       setCount += 1
       volumeKg += (set.weightKg ?? 0) * (set.reps ?? 0)
     }

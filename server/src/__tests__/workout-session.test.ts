@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { blankExercise, completedExercises, exerciseHistory, normalizeExerciseName, repeatWorkout, restSeconds } from '../../../src/features/workouts/workout-session'
+import { blankExercise, completedVolume, exerciseRecords, completedExercises, exerciseHistory, normalizeExerciseName, repeatWorkout, restSeconds } from '../../../src/features/workouts/workout-session'
 import type { Workout } from '../../../src/features/workouts/workout.types'
 
 const workout: Workout = {
@@ -32,6 +32,10 @@ describe('guided workout helpers', () => {
     expect(history.map(entry => entry.workoutId)).toEqual(['new', workout.id])
     expect(history[0].sets).toHaveLength(1)
     expect(exerciseHistory([workout], '')).toEqual([])
+  })
+  it('counts only completed sets in volume and exercise records',()=>{
+    expect(completedVolume(workout)).toBe(50)
+    expect(exerciseRecords([workout],'elevação lateral')[0]).toMatchObject({maxLoad:5,volume:50})
   })
   it('uses an absolute timer deadline and never returns a negative time', () => {
     expect(restSeconds(61000, 1000)).toBe(60)

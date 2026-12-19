@@ -9,6 +9,7 @@ export const exerciseCatalog = [
   'Barra fixa', 'Desenvolvimento com halteres', 'Elevação lateral', 'Face pull',
   'Rosca direta', 'Rosca martelo', 'Tríceps na polia', 'Tríceps francês',
   'Prancha', 'Abdominal', 'Remada no aparelho', 'Caminhada',
+  "Supino com halteres", "Crossover na polia", "Supino inclinado com halteres", "Remada cavalinho", "Puxada com triângulo", "Elevação frontal com halteres", "Rosca concentrada", "Tríceps corda", "Prancha lateral", "Abdominal com polia", "Afundo com barra", "Elevação de pernas no banco",
 ] as const
 
 export function normalizeExerciseName(name: string) {
@@ -23,6 +24,7 @@ export function repeatWorkout(workout: Pick<Workout, 'exercises'>): WorkoutExerc
   return workout.exercises.map(exercise => ({
     name: exercise.name,
     notes: '',
+    ...(exercise.target?{target:exercise.target}:{}),
     sets: exercise.sets.map(() => ({ reps: null, weightKg: null, completed: false })),
   }))
 }
@@ -45,4 +47,12 @@ export function exerciseHistory(workouts: Workout[], name: string) {
 
 export function restSeconds(deadline: number, now: number) {
   return Math.max(0, Math.ceil((deadline - now) / 1000))
+}
+
+export function completedVolume(workout:Pick<Workout,'exercises'>){
+ return workout.exercises.reduce((sum,e)=>sum+e.sets.reduce((v,s)=>v+(s.completed?(s.weightKg??0)*(s.reps??0):0),0),0)
+}
+export function exerciseRecords(workouts:Workout[],name:string){
+ const entries=exerciseHistory(workouts,name).slice().reverse()
+ return entries.map(entry=>({date:entry.performedAt,maxLoad:Math.max(0,...entry.sets.map(s=>s.weightKg??0)),volume:entry.sets.reduce((n,s)=>n+(s.weightKg??0)*(s.reps??0),0)}))
 }
