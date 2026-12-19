@@ -23,10 +23,11 @@ async function readBounded(url:string){
   try {for(;;){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>MAX_BYTES)throw new Error('Book too large');raw+=decoder.decode(value,{stream:true})}raw+=decoder.decode();return extractBookText(raw)}finally{await reader.cancel().catch(()=>{});reader.releaseLock()}
 }
 function sources(id:number){
+  const archive='https://gutenberg.pglaf.org/cache/epub/'+id+'/pg'+id+'.txt'
   const mirror='https://mirror.cs.odu.edu/gutenberg-epub/'+id+'/pg'+id+'.txt'
   const main='https://mirror.cs.odu.edu/gutenberg/'+String(id).slice(0,-1).split('').join('/')+'/'+id+'/'+id+'-0.txt'
   // A public mirror copy of Dom Casmurro, including Gutenberg's original text markers.
-  return id===55752?['https://raw.githubusercontent.com/Insper/cd19/master/aula08_bayes/textos/pg55752_domcasmurro.txt',mirror,main]:[mirror,main]
+  return id===55752?['https://raw.githubusercontent.com/Insper/cd19/master/aula08_bayes/textos/pg55752_domcasmurro.txt',archive,mirror,main]:[archive,mirror,main]
 }
 export async function readLibraryBook(id:number){
   catalogId.parse(id);if(!isReaderBook(id))throw new Error('Not approved')
