@@ -45,3 +45,5 @@ A rota /workouts abre o catálogo com 32 exercícios, filtros e 23 demonstraçõ
 
 ## Evolução de 19/12/2026
 44 exercícios, 35 com duas posições alternáveis (70 imagens originais). Filtro por equipamento, fichas com metas e ordem editável, tela inicial com treino do dia, duração automática, rascunho explícito na conta e evolução por carga/volume e peso. Metas nunca são copiadas como resultados. Apenas séries concluídas entram nas métricas de volume. Rascunho é único por conta e requer salvar explicitamente; sem sincronização offline. As duas poses não são vídeo contínuo nem prescrição.
+
+Catálogo pessoal com favoritos e exercícios próprios, módulo de cardio com duração e distância opcionais conforme informação do usuário, calendário mensal de musculação. Cardio usa registros separados e não é somado ao volume de musculação.

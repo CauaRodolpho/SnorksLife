@@ -19,3 +19,5 @@ Migração aditiva `20261218223000_library_reading` mantém registros existentes
 Execute `pnpm typecheck`, `pnpm build`, testes do servidor e integração em banco descartável. Confira pesquisa, abertura de EPUB, paginação, salvar e retomar, PDF local, streaming, indisponibilidade das fontes e isolamento entre contas.
 
 As novas capas são cópias da fonte Gutenberg, não arquivos dos livros. Fechar abruptamente o navegador pode perder alterações posteriores ao último salvamento. Arquivos pessoais continuam locais, e títulos fora da seleção revisada continuam na fonte externa.
+
+Coleções pessoais podem ser definidas nas notas e filtradas na estante.

@@ -12,6 +12,8 @@ datasource db {
 model User {
   workoutPlans WorkoutPlan[]
   workoutDraft WorkoutDraft?
+  fitnessCatalogEntries FitnessCatalogEntry[]
+  cardioEntries CardioEntry[]
   bodyWeightEntries BodyWeightEntry[]
   libraryBooks LibraryBook[]
   financeBudgets FinanceBudget[]
@@ -380,6 +382,32 @@ model LifeLink {
   @@index([userId, targetType, targetId])
 }
 
+model FitnessCatalogEntry {
+  id String @id @default(cuid())
+  userId String
+  name String
+  normalizedName String
+  muscleGroup String
+  equipment String
+  custom Boolean @default(false)
+  favorite Boolean @default(false)
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  @@unique([userId,normalizedName])
+}
+
+model CardioEntry {
+  id String @id @default(cuid())
+  userId String
+  activity String
+  performedOn String
+  minutes Int
+  distanceKm Float?
+  notes String @default("")
+  createdAt DateTime @default(now())
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  @@index([userId,performedOn])
+}
+
 model WorkoutDraft {
   userId String @id
   payload Json
@@ -423,6 +451,7 @@ model LibraryBook {
   readingSeconds Int @default(0)
   audioChapter Int?
   audioSeconds Int?
+  collection String @default("")
   lastReadAt DateTime?
   favorite Boolean @default(false)
   notes String @default("")

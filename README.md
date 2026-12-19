@@ -37,7 +37,7 @@ Web Push exige configuração e validação física. O cadastro manual usa confi
 
 ## Módulos de evolução em homologação
 
-As quatro evoluções estão integradas na main: [Fitness](docs/FITNESS.md), [Library](docs/LIBRARY.md), [Finance](docs/FINANCE-PLANNING.md) e [Productivity](docs/PRODUCTIVITY.md). As migrations são aditivas; use banco separado para homologação. A interface inclui catálogo de exercícios com mídia licenciada, biblioteca com 20 clássicos em EPUB/texto, PDF local, audiolivros com retomada e salvamento automático durante a leitura. Fitness inclui 44 exercícios, fichas estruturadas, rascunhos e evolução por carga.
+As quatro evoluções estão integradas na main: [Fitness](docs/FITNESS.md), [Library](docs/LIBRARY.md), [Finance](docs/FINANCE-PLANNING.md) e [Productivity](docs/PRODUCTIVITY.md). As migrations são aditivas; use banco separado para homologação. A interface inclui catálogo de exercícios com mídia licenciada, biblioteca com 20 clássicos em EPUB/texto, PDF local, audiolivros com retomada e salvamento automático durante a leitura. Fitness inclui 44 exercícios, fichas estruturadas, rascunhos, cardio, favoritos, exercícios personalizados, calendário e evolução por carga.
 
 ## Tecnologias e decisões
 

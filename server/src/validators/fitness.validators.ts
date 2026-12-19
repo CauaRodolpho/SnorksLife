@@ -4,3 +4,6 @@ export const draftSchema=z.object({name:z.string().max(100),date:z.string().rege
 export const planSchema=z.object({name:z.string().trim().min(2).max(100),weekday:z.number().int().min(0).max(6),exercises:z.array(z.string().trim().min(2).max(100)).min(1).max(50),details:z.array(targetSchema).min(1).max(50).optional()}).refine(p=>!p.details||p.details.length===p.exercises.length&&p.details.every((d,i)=>d.name===p.exercises[i]),'Exercícios e metas inconsistentes')
 const dateSchema=z.string().regex(/^20\d{2}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/).refine(s=>{const date=new Date(s+'T12:00:00Z');return Number.isFinite(date.getTime())&&date.toISOString().slice(0,10)===s},'Data inválida')
 export const weightSchema=z.object({measuredOn:dateSchema,kilograms:z.number().finite().positive().max(1000)})
+
+export const catalogEntrySchema=z.object({name:z.string().trim().min(2).max(100),muscleGroup:z.enum(['Pernas e glúteos','Peito','Costas','Ombros','Braços','Abdômen','Cardio']),equipment:z.enum(['Barra','Halteres','Máquina','Polia','Peso corporal','Outro']),custom:z.boolean(),favorite:z.boolean()})
+export const cardioSchema=z.object({activity:z.string().trim().min(2).max(100),performedOn:dateSchema,minutes:z.number().int().min(1).max(1440),distanceKm:z.number().finite().nonnegative().max(1000).nullable(),notes:z.string().trim().max(500).default('')})

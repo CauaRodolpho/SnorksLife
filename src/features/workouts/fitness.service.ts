@@ -10,3 +10,8 @@ export type FitnessData={plans:WorkoutPlan[];weights:WeightEntry[]}
 export const getFitness=()=>http<FitnessData>('/fitness-plans')
 export const saveFitness=(path:string,data:unknown,method='POST')=>http<unknown>('/fitness-plans/'+path,{method,body:JSON.stringify(data)})
 export const deleteFitness=(path:string)=>http<void>('/fitness-plans/'+path,{method:'DELETE'})
+
+export type CatalogEntry={id:string;name:string;normalizedName:string;muscleGroup:import('./exercise-media').MuscleGroup;equipment:string;custom:boolean;favorite:boolean}
+export type CardioEntry={id:string;activity:string;performedOn:string;minutes:number;distanceKm:number|null;notes:string}
+export const getCatalogEntries=()=>http<{entries:CatalogEntry[]}>('/fitness-plans/exercises')
+export const getCardio=()=>http<{entries:CardioEntry[]}>('/fitness-plans/cardio')

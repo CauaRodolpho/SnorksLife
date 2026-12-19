@@ -1,4 +1,6 @@
 import {getFitness,type WorkoutPlan} from '@/features/workouts/fitness.service'
+import {CardioHistory} from '@/features/workouts/CardioHistory'
+import {WorkoutCalendar} from '@/features/workouts/WorkoutCalendar'
 import { Link } from 'react-router'
 import { ExerciseCatalog } from '@/features/workouts/ExerciseCatalog'
 import { useEffect, useMemo, useState } from 'react'
@@ -23,11 +25,12 @@ export function WorkoutsPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [search, setSearch] = useState('')
+  const [filterDay,setFilterDay]=useState('')
   const [modalOpen, setModalOpen] = useState(false)
   const [editing, setEditing] = useState<Workout | null>(null)
   const [guided, setGuided] = useState(false)
   const [template, setTemplate] = useState<Pick<Workout,'name'|'exercises'> | null>(null)
-  const [tab,setTab]=useState<'home'|'catalog'|'history'>('home')
+  const [tab,setTab]=useState<'home'|'catalog'|'history'|'cardio'>('home')
   const [plans,setPlans]=useState<WorkoutPlan[]>([]),[plansError,setPlansError]=useState(false)
   useEffect(()=>{void getFitness().then(r=>setPlans(r.plans)).catch(()=>setPlansError(true))},[])
   const todayPlans=plans.filter(p=>p.weekday===new Date().getDay())
@@ -53,9 +56,10 @@ export function WorkoutsPage() {
 
   const visible = useMemo(() => {
     const query = search.trim().toLowerCase()
-    if (!query) return workouts
-    return workouts.filter((w) => w.name.toLowerCase().includes(query) || w.exercises.some((e) => e.name.toLowerCase().includes(query)))
-  }, [workouts, search])
+    const dateFilter=filterDay?workouts.filter(w=>{const d=new Date(w.performedAt);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')===filterDay}):workouts
+    if (!query) return dateFilter
+    return dateFilter.filter((w) => w.name.toLowerCase().includes(query) || w.exercises.some((e) => e.name.toLowerCase().includes(query)))
+  }, [workouts, search,filterDay])
 
   const chartMax = Math.max(1, ...summary.weekly.map((item) => item.workouts))
 
@@ -79,10 +83,10 @@ export function WorkoutsPage() {
       <div className="flex flex-wrap gap-2"><Button variant="secondary" onClick={() => openWorkout('manual')}><Plus size={17}/>Registrar treino</Button><Button onClick={() => openWorkout('guided')}><Dumbbell size={17}/>Iniciar treino</Button></div>
     </div>
 
-    <div className="flex flex-wrap gap-2"><Button variant={tab==='home'?'primary':'secondary'} onClick={()=>setTab('home')}>Início</Button><Button variant={tab==='catalog'?'primary':'secondary'} onClick={()=>setTab('catalog')}>Catálogo</Button><Button variant={tab==='history'?'primary':'secondary'} onClick={()=>setTab('history')}>Histórico e métricas</Button><Link to="/fitness-plans" className="inline-flex items-center rounded-xl bg-surface-muted px-4 py-2.5 text-sm font-semibold">Fichas e evolução</Link></div>
+    <div className="flex flex-wrap gap-2"><Button variant={tab==='home'?'primary':'secondary'} onClick={()=>setTab('home')}>Início</Button><Button variant={tab==='catalog'?'primary':'secondary'} onClick={()=>setTab('catalog')}>Catálogo</Button><Button variant={tab==='history'?'primary':'secondary'} onClick={()=>setTab('history')}>Histórico e métricas</Button><Button variant={tab==='cardio'?'primary':'secondary'} onClick={()=>setTab('cardio')}>Cardio</Button><Link to="/fitness-plans" className="inline-flex items-center rounded-xl bg-surface-muted px-4 py-2.5 text-sm font-semibold">Fichas e evolução</Link></div>
     {error ? <div className="rounded-xl bg-app-danger/10 px-4 py-3 text-sm text-app-danger">{error}</div> : null}
 
-    {tab==='home'?<><section className="space-y-3"><div className="flex items-center justify-between"><h2 className="text-xl font-bold">Treino de hoje</h2><Link to="/fitness-plans" className="text-sm text-app-primary underline">Organizar semana</Link></div>{plansError?<Card className="p-4 text-sm text-app-muted">Não foi possível consultar suas fichas.</Card>:todayPlans.length?<div className="grid gap-3 sm:grid-cols-2">{todayPlans.map(p=><Card className="p-4 space-y-2" key={p.id}><h3 className="font-bold">{p.name}</h3><p className="text-sm text-app-muted">{p.exercises.join(' · ')}</p><Button onClick={()=>startPlan(p)}>Iniciar ficha</Button></Card>)}</div>:<Card className="p-5"><Dumbbell size={24} className="mb-2 text-app-primary"/><p className="font-semibold">Nenhuma ficha programada para hoje</p><p className="mt-1 text-sm text-app-muted">Crie sua rotina ou comece um treino livre.</p><div className="flex flex-wrap gap-2 mt-4"><Button onClick={()=>openWorkout('guided')}>Treino livre / retomar rascunho</Button><Link to="/fitness-plans" className="rounded-xl bg-surface-muted px-4 py-2.5 text-sm font-semibold">Minhas fichas</Link></div></Card>}</section><div className="grid grid-cols-2 gap-3 sm:grid-cols-4"><Metric label="Treinos" value={String(summary.workoutCount)} icon={Dumbbell}/><Metric label="Tempo total" value={summary.durationMinutes+' min'} icon={Timer}/><Metric label="Séries concluídas" value={String(summary.setCount)} icon={Gauge}/><Metric label="Volume" value={summary.volumeKg.toLocaleString('pt-BR')+' kg'} icon={Dumbbell}/></div><div className="grid gap-3 sm:grid-cols-2"><Card className="p-4 space-y-3"><h3 className="font-semibold">Catálogo visual</h3><p className="text-sm text-app-muted">Encontre exercícios por grupo muscular e equipamento.</p><Button onClick={()=>setTab('catalog')}>Explorar exercícios</Button></Card><Card className="p-4 space-y-3"><h3 className="font-semibold">Último treino</h3><p className="text-sm text-app-muted">{workouts[0]?workouts[0].name:'Nenhum treino registrado'}</p><Button variant="secondary" onClick={()=>setTab('history')}>Histórico e evolução</Button></Card></div></>:tab==='catalog'?<ExerciseCatalog onStart={name=>{setEditing(null);setGuided(true);setTemplate({name,exercises:[{name,notes:'',sets:[{reps:null,weightKg:null,completed:false}]}]});setModalOpen(true)}}/>:<>
+    {tab==='cardio'?<CardioHistory/>:tab==='home'?<><section className="space-y-3"><div className="flex items-center justify-between"><h2 className="text-xl font-bold">Treino de hoje</h2><Link to="/fitness-plans" className="text-sm text-app-primary underline">Organizar semana</Link></div>{plansError?<Card className="p-4 text-sm text-app-muted">Não foi possível consultar suas fichas.</Card>:todayPlans.length?<div className="grid gap-3 sm:grid-cols-2">{todayPlans.map(p=><Card className="p-4 space-y-2" key={p.id}><h3 className="font-bold">{p.name}</h3><p className="text-sm text-app-muted">{p.exercises.join(' · ')}</p><Button onClick={()=>startPlan(p)}>Iniciar ficha</Button></Card>)}</div>:<Card className="p-5"><Dumbbell size={24} className="mb-2 text-app-primary"/><p className="font-semibold">Nenhuma ficha programada para hoje</p><p className="mt-1 text-sm text-app-muted">Crie sua rotina ou comece um treino livre.</p><div className="flex flex-wrap gap-2 mt-4"><Button onClick={()=>openWorkout('guided')}>Treino livre / retomar rascunho</Button><Link to="/fitness-plans" className="rounded-xl bg-surface-muted px-4 py-2.5 text-sm font-semibold">Minhas fichas</Link></div></Card>}</section><div className="grid grid-cols-2 gap-3 sm:grid-cols-4"><Metric label="Treinos" value={String(summary.workoutCount)} icon={Dumbbell}/><Metric label="Tempo total" value={summary.durationMinutes+' min'} icon={Timer}/><Metric label="Séries concluídas" value={String(summary.setCount)} icon={Gauge}/><Metric label="Volume" value={summary.volumeKg.toLocaleString('pt-BR')+' kg'} icon={Dumbbell}/></div><div className="grid gap-3 sm:grid-cols-2"><Card className="p-4 space-y-3"><h3 className="font-semibold">Catálogo visual</h3><p className="text-sm text-app-muted">Encontre exercícios por grupo muscular e equipamento.</p><Button onClick={()=>setTab('catalog')}>Explorar exercícios</Button></Card><Card className="p-4 space-y-3"><h3 className="font-semibold">Último treino</h3><p className="text-sm text-app-muted">{workouts[0]?workouts[0].name:'Nenhum treino registrado'}</p><Button variant="secondary" onClick={()=>setTab('history')}>Histórico e evolução</Button></Card></div></>:tab==='catalog'?<ExerciseCatalog onStart={name=>{setEditing(null);setGuided(true);setTemplate({name,exercises:[{name,notes:'',sets:[{reps:null,weightKg:null,completed:false}]}]});setModalOpen(true)}}/>:<>
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
       <Metric label="Treinos" value={summary.workoutCount.toString()} icon={Dumbbell}/>
       <Metric label="Tempo total" value={`${summary.durationMinutes} min`} icon={Timer}/>
@@ -100,6 +104,7 @@ export function WorkoutsPage() {
       <Card className="p-5 sm:p-6"><p className="text-sm font-medium text-app-muted">Resumo acumulado</p><div className="mt-5 space-y-4 text-sm"><Row label="Séries registradas" value={summary.setCount.toString()}/><Row label="Exercícios executados" value={summary.exerciseCount.toString()}/><Row label="Minutos treinados" value={summary.durationMinutes.toString()}/><Row label="Volume movimentado" value={`${summary.volumeKg.toLocaleString('pt-BR',{maximumFractionDigits:1})} kg`}/></div></Card>
     </div>
 
+    <WorkoutCalendar workouts={workouts} onDay={setFilterDay}/>
     <ExerciseHistory workouts={workouts}/>
 
     <Card>
