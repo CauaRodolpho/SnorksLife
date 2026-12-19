@@ -111,6 +111,18 @@ try {
     assert.equal((await request('/library/'+row.data.id,{...other,method:'PUT',body})).status,404)
     assert.equal((await request('/library/'+row.data.id,{...opts,method:'PUT',body})).status,204)
     assert.equal((await request('/library',opts)).data.books[0].progress,42)
+    const reading={progress:53,position:'epubcfi(/6/2)',format:'epub',seconds:75}
+    assert.equal((await request('/library/'+row.data.id+'/reading',{...other,method:'PATCH',body:reading})).status,404)
+    assert.equal((await request('/library/'+row.data.id+'/reading',{...opts,method:'PATCH',body:{...reading,seconds:-1}})).status,400)
+    assert.equal((await request('/library/'+row.data.id+'/reading',{...opts,method:'PATCH',body:reading})).status,204)
+    const savedReading=(await request('/library',opts)).data.books[0]
+    assert.equal(savedReading.progress,53)
+    assert.equal(savedReading.readerPosition,reading.position)
+    assert.equal(savedReading.readingSeconds,75)
+    assert.equal(savedReading.readerFormat,'epub')
+    assert.equal((await request('/library/epub/55752')).status,401)
+    assert.equal((await request('/library/epub/12345',opts)).status,404)
+    assert.equal((await request('/library/audio/12345',opts)).status,404)
     assert.equal((await request('/privacy/export',opts)).data.libraryBooks[0].notes,'Nota sintética')
     assert.equal((await request('/library/'+row.data.id,{...opts,method:'DELETE'})).status,204)
   })

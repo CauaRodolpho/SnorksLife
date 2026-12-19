@@ -1,11 +1,19 @@
-# SnorksLife Library
+# Biblioteca SnorksLife
 
-Biblioteca pessoal com pesquisa remota Gutendex, estante inicialmente vazia, favoritos, progresso manual e notas editáveis. O banco guarda apenas metadados e registros pessoais; não guarda arquivos de livros.
+A biblioteca possui Explorar, Estante, Ouvir e Progresso. A estante começa vazia; não há dados de leitura fictícios.
 
-A pesquisa é explícita, paginada, com timeout, e usa apenas o catálogo fixo do Gutendex. As obras filtradas são marcadas como sem copyright nos EUA pela fonte; isso não garante domínio público no Brasil. A leitura abre a página oficial do Project Gutenberg em outra aba; a disponibilidade por formato varia. Não há redistribuição de livros, leitor EPUB/PDF embutido, áudio ou sincronização de página nesta etapa. Para uso contínuo, avalie hospedar Gutendex conforme a recomendação do projeto.
+- Gutendex: pesquisa paginada, filtros de idioma e assunto, catálogo remoto; links oficiais do Project Gutenberg.
+- Open Library: metadados complementares sob demanda, sem enviar dados da conta.
+- Project Gutenberg: 11 edições revisadas em português para leitura interna em EPUB.js ou texto. O servidor baixa o conteúdo sob demanda de fontes fixas; não armazena arquivos no banco.
+- LibriVox: 3 gravações em português, capítulos MP3 transmitidos pelo Internet Archive.
+- PDF.js e EPUB.js: arquivos pessoais abertos localmente no navegador, sem upload; limite de 20 MB para PDF, 15 MB para EPUB. Arquivos protegidos não são suportados.
+- Progresso, posição, tempo visível de leitura, notas e favoritos persistem na conta para obras da estante. Arquivos locais não sincronizam; audiolivros não sincronizam posição.
+- Disponibilidade depende das fontes externas. Os demais itens do catálogo abrem na fonte oficial. A classificação de copyright do Gutenberg refere-se aos EUA; verifique direitos no país de uso.
 
-Migração aditiva, exportação JSON e exclusão em cascata. Não há carga inicial. A API requer sessão verificada, valida alterações e restringe as operações à conta. Valide pesquisa, salvar, edição, exclusão, isolamento e indisponibilidade externa em ambiente de teste.
+## Banco e segurança
 
-## Exploração e leitura interna
+Migração aditiva `20261218223000_library_reading` mantém registros existentes e inicializa tempo em zero. A API exige autenticação, valida o corpo, limita o tamanho das respostas externas, restringe EPUB/áudio a identificadores revisados e isola os registros por usuário. EPUB com execução de scripts desabilitada e preflight do ZIP; PDF em canvas local. A exportação de privacidade inclui os novos campos.
 
-A biblioteca abre com clássicos brasileiros selecionados, pesquisa opcional, idioma e categoria, capas tipográficas ilustrativas originais (não são as capas oficiais das edições). O leitor de texto simples aceita cinco IDs revisados: 55752, 54829, 53101, 55682, 67740 (Machado de Assis e José de Alencar, originais em português). Busca sob demanda por espelho público de arquivos, com timeout, limite de 2 MB, cache em memória e URLs fixas, sem HTML remoto nem armazenamento integral em banco. Dom Casmurro tem uma cópia de contingência no repositório público Insper/cd19. O link canônico para a fonte permanece disponível se o espelho falhar. O progresso é salvo explicitamente para livros na estante. As demais obras são abertas na fonte original. Referências: https://www.gutenberg.org/policy/linking.html; https://www.gutenberg.org/help/mirroring.html; https://www.gutenberg.org/ebooks/55752; https://www.gutenberg.org/ebooks/54829; https://www.gutenberg.org/ebooks/53101; https://www.gutenberg.org/ebooks/55682; https://www.gutenberg.org/ebooks/67740. Não há leitor EPUB/PDF, arquivos de livros no repositório ou capas oficiais hospedadas.
+## Validação
+
+Execute `pnpm typecheck`, `pnpm build`, testes do servidor e integração em banco descartável. Confira pesquisa, abertura de EPUB, paginação, salvar e retomar, PDF local, streaming, indisponibilidade das fontes e isolamento entre contas.

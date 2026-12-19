@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { ArrowLeft, ArrowRight, ExternalLink, X } from 'lucide-react'
 import { ModalDialog } from '@/components/ui/ModalDialog'
 import { Button } from '@/components/ui/Button'
-import { readBook, sourceLink, type CatalogBook } from './library.service'
+import { useReadingClock } from './useReadingClock'
+import { readBook, sourceLink, type CatalogBook,type ReadingUpdate } from './library.service'
 
 export function paginateText(text:string){
   const pages:string[]=[]
@@ -15,12 +16,13 @@ export function paginateText(text:string){
   if(rest)pages.push(rest)
   return pages
 }
-export function BookReader({book,initialProgress,onClose,onSave}:{book:CatalogBook;initialProgress:number;onClose:()=>void;onSave?:(progress:number)=>Promise<void>}){
+export function BookReader({book,initialProgress,onClose,onSave}:{book:CatalogBook;initialProgress:number;onClose:()=>void;onSave?:(data:ReadingUpdate)=>Promise<void>}){
   const [text,setText]=useState(''),[error,setError]=useState(''),[loading,setLoading]=useState(true),[page,setPage]=useState(0),[font,setFont]=useState(19),[saving,setSaving]=useState(false),[message,setMessage]=useState('')
-  useEffect(()=>{let active=true;setLoading(true);setError('');readBook(book.gutenbergId).then(data=>{if(active){setText(data.text);const n=paginateText(data.text).length;setPage(Math.max(0,Math.min(n-1,Math.ceil(initialProgress*n/100)-1)))}}).catch(e=>{if(active)setError(e instanceof Error?e.message:'Não foi possível carregar o texto.')}).finally(()=>{if(active)setLoading(false)});return()=>{active=false}},[book.gutenbergId,initialProgress])
+  useEffect(()=>{let active=true;setLoading(true);setError('');readBook(book.gutenbergId).then(data=>{if(active){setText(data.text);const n=paginateText(data.text).length;setPage(Math.max(0,Math.min(n-1,Math.ceil(initialProgress*n/100)-1)))}}).catch(e=>{if(active)setError(e instanceof Error?e.message:'Não foi possível carregar o texto.')}).finally(()=>{if(active)setLoading(false)});return()=>{active=false}},[book.gutenbergId])
+  const clock=useReadingClock(!loading&&!error)
   const pages=useMemo(()=>paginateText(text),[text])
   const progress=pages.length?Math.round((page+1)*100/pages.length):0
-  async function save(){if(!onSave)return;setSaving(true);setMessage('');try{await onSave(progress);setMessage('Progresso salvo.')}catch(e){setMessage(e instanceof Error?e.message:'Não foi possível salvar.')}finally{setSaving(false)}}
+  async function save(){if(!onSave)return;setSaving(true);setMessage('');const seconds=clock.get();try{await onSave({progress,position:String(page),format:'text',seconds});clock.commit(seconds);setMessage('Progresso e tempo salvos.')}catch(e){setMessage(e instanceof Error?e.message:'Não foi possível salvar.')}finally{setSaving(false)}}
   return <ModalDialog label={'Leitor: '+book.title} onClose={onClose} className="fixed inset-0 z-50 flex justify-center bg-black/60 sm:p-4">
     <div className="flex h-full w-full max-w-3xl flex-col overflow-hidden bg-surface sm:rounded-2xl">
       <header className="flex items-center justify-between gap-3 border-b border-app-border p-4"><div className="min-w-0"><h2 className="truncate font-bold">{book.title}</h2><p className="text-xs text-app-muted">{book.author} · Texto de edição em domínio público</p></div><Button variant="ghost" iconOnly aria-label="Fechar leitor" onClick={onClose}><X size={20}/></Button></header>

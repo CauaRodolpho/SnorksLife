@@ -409,6 +409,10 @@ model LibraryBook {
   author String
   language String
   progress Int @default(0)
+  readerPosition String?
+  readerFormat String?
+  readingSeconds Int @default(0)
+  lastReadAt DateTime?
   favorite Boolean @default(false)
   notes String @default("")
   createdAt DateTime @default(now())

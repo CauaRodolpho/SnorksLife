@@ -3,8 +3,13 @@ import { prisma } from '../config/prisma.js'
 import { requireAuth, authenticatedHandler } from '../middleware/auth.middleware.js'
 import { catalogId, catalogQuery, fetchCatalogBook, libraryUpdate, searchCatalog } from '../services/library-catalog.service.js'
 
-import { approvedReaderBook, isReaderBook, readLibraryBook } from '../services/library-reader.service.js'
+import { approvedReaderBook, isReaderBook, readLibraryBook, readLibraryEpub } from '../services/library-reader.service.js'
 
+import { lookupMetadata } from '../services/library-metadata.service.js'
+import { audioId, getAudioBook } from '../services/library-audio.service.js'
+import { z } from 'zod'
+
+const readingUpdate=z.object({progress:z.number().int().min(0).max(100),position:z.string().max(2000).nullable(),format:z.enum(['text','epub']),seconds:z.number().int().min(0).max(3600)})
 export const libraryRoutes = Router()
 libraryRoutes.use(requireAuth)
 libraryRoutes.get('/',authenticatedHandler(async(req,res)=>{
@@ -20,6 +25,24 @@ libraryRoutes.get('/reader/:id',authenticatedHandler(async(req,res)=>{
   const id=catalogId.safeParse(Number(req.params.id))
   if(!id.success||!isReaderBook(id.data))return res.status(404).json({message:'Leitura interna não disponível para esta obra.'})
   try{return res.json({text:await readLibraryBook(id.data)})}catch{return res.status(503).json({message:'Texto indisponível no espelho. Você ainda pode ler na fonte oficial.'})}
+}))
+libraryRoutes.get('/metadata/:id',authenticatedHandler(async(req,res)=>{
+  const id=catalogId.safeParse(Number(req.params.id));if(!id.success)return res.status(400).json({message:'Livro inválido.'})
+  try{const book=approvedReaderBook(id.data)??await fetchCatalogBook(id.data);return res.json({metadata:book?await lookupMetadata(book):null})}catch{return res.status(503).json({message:'Metadados externos indisponíveis.'})}
+}))
+libraryRoutes.get('/epub/:id',authenticatedHandler(async(req,res)=>{
+  const id=catalogId.safeParse(Number(req.params.id));if(!id.success||!isReaderBook(id.data))return res.status(404).json({message:'EPUB não disponível.'})
+  try{const bytes=await readLibraryEpub(id.data);return res.type('application/epub+zip').send(bytes)}catch{return res.status(503).json({message:'EPUB indisponível. Tente o modo texto.'})}
+}))
+libraryRoutes.get('/audio/:id',authenticatedHandler(async(req,res)=>{
+  const id=audioId.safeParse(req.params.id);if(!id.success)return res.status(404).json({message:'Audiolivro não disponível.'})
+  try{return res.json(await getAudioBook(id.data))}catch{return res.status(503).json({message:'LibriVox indisponível no momento.'})}
+}))
+libraryRoutes.patch('/:id/reading',authenticatedHandler(async(req,res)=>{
+  const data=readingUpdate.safeParse(req.body);if(!data.success)return res.status(400).json({message:'Registro de leitura inválido.'})
+  const {progress,position,format,seconds}=data.data
+  const result=await prisma.libraryBook.updateMany({where:{id:String(req.params.id),userId:req.userId},data:{progress,readerPosition:position,readerFormat:format,readingSeconds:{increment:seconds},lastReadAt:new Date()}})
+  return result.count?res.status(204).send():res.status(404).json({message:'Livro não encontrado.'})
 }))
 libraryRoutes.post('/',authenticatedHandler(async(req,res)=>{
   const id=catalogId.safeParse(req.body?.gutenbergId)

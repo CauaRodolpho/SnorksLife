@@ -40,9 +40,11 @@
     "test:design": "node --test scripts/design-system.test.mjs"
   },
   "dependencies": {
+    "epubjs": "0.3.93",
     "firebase": "^13.5.0",
     "framer-motion": "^12.23.0",
     "lucide-react": "^0.544.0",
+    "pdfjs-dist": "6.5.438",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
     "react-hook-form": "^7.62.0",
