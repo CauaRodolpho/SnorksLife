@@ -14,3 +14,6 @@ allowBuilds:
   esbuild: true
   prisma: true
   protobufjs: true
+
+  core-js: false
+  es5-ext: false
