@@ -37,7 +37,7 @@ Web Push exige configuração e validação física. O cadastro manual usa confi
 
 ## Módulos de evolução em homologação
 
-As quatro evoluções estão integradas nesta branch: [Fitness](docs/FITNESS.md), [Library](docs/LIBRARY.md), [Finance](docs/FINANCE-PLANNING.md) e [Productivity](docs/PRODUCTIVITY.md). As migrations são aditivas; use banco separado para homologação. O deploy de prévia não altera a main.
+As quatro evoluções estão integradas na main: [Fitness](docs/FITNESS.md), [Library](docs/LIBRARY.md), [Finance](docs/FINANCE-PLANNING.md) e [Productivity](docs/PRODUCTIVITY.md). As migrations são aditivas; use banco separado para homologação. A interface inclui catálogo de exercícios com mídia licenciada, biblioteca com descoberta e leitor de texto para clássicos selecionados.
 
 ## Tecnologias e decisões
 

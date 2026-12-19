@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import { useEffect, useMemo, useState } from 'react'
 import { ArrowDownRight, ArrowUpRight, CircleDollarSign, Pencil, Plus, ReceiptText, Search, Trash2, WalletCards } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
@@ -78,7 +79,7 @@ export function FinancePage() {
       <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>
           <p className="text-sm font-semibold text-app-primary">FINANCEIRO</p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">Controle do seu dinheiro</h1>
+          <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">Controle do seu dinheiro</h1><Link to="/finance-planning" className="mt-3 inline-flex rounded-xl bg-surface-muted px-4 py-2 text-sm font-semibold">Planejamento financeiro</Link>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-app-muted">Receitas e despesas registradas por você. Saldo e análises são calculados automaticamente a partir do banco.</p>
         </div>
         <Button onClick={() => { setEditing(null); setModalOpen(true) }}><Plus size={17} /> Adicionar movimentação</Button>

@@ -1,3 +1,5 @@
+import { Link } from 'react-router'
+import { ExerciseCatalog } from '@/features/workouts/ExerciseCatalog'
 import { useEffect, useMemo, useState } from 'react'
 import { CalendarDays, Dumbbell, Gauge, Pencil, Plus, Search, Timer, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
@@ -22,7 +24,8 @@ export function WorkoutsPage() {
   const [modalOpen, setModalOpen] = useState(false)
   const [editing, setEditing] = useState<Workout | null>(null)
   const [guided, setGuided] = useState(false)
-  const [template, setTemplate] = useState<Workout | null>(null)
+  const [template, setTemplate] = useState<Pick<Workout,'name'|'exercises'> | null>(null)
+  const [tab,setTab]=useState<'catalog'|'history'>('catalog')
 
   function openWorkout(mode: 'manual' | 'guided' | 'edit', workout: Workout | null = null) {
     setEditing(mode === 'edit' ? workout : null)
@@ -70,8 +73,10 @@ export function WorkoutsPage() {
       <div className="flex flex-wrap gap-2"><Button variant="secondary" onClick={() => openWorkout('manual')}><Plus size={17}/>Registrar treino</Button><Button onClick={() => openWorkout('guided')}><Dumbbell size={17}/>Iniciar treino</Button></div>
     </div>
 
+    <div className="flex flex-wrap gap-2"><Button variant={tab==='catalog'?'primary':'secondary'} onClick={()=>setTab('catalog')}>Catálogo</Button><Button variant={tab==='history'?'primary':'secondary'} onClick={()=>setTab('history')}>Histórico e métricas</Button><Link to="/fitness-plans" className="inline-flex items-center rounded-xl bg-surface-muted px-4 py-2.5 text-sm font-semibold">Fichas e evolução</Link></div>
     {error ? <div className="rounded-xl bg-app-danger/10 px-4 py-3 text-sm text-app-danger">{error}</div> : null}
 
+    {tab==='catalog'?<ExerciseCatalog onStart={name=>{setEditing(null);setGuided(true);setTemplate({name,exercises:[{name,notes:'',sets:[{reps:null,weightKg:null,completed:false}]}]});setModalOpen(true)}}/>:<>
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
       <Metric label="Treinos" value={summary.workoutCount.toString()} icon={Dumbbell}/>
       <Metric label="Tempo total" value={`${summary.durationMinutes} min`} icon={Timer}/>
@@ -105,6 +110,7 @@ export function WorkoutsPage() {
         })}</div>}
     </Card>
 
+    </>}
     <WorkoutFormModal open={modalOpen} workout={editing} guided={guided} template={template} onClose={()=>{setModalOpen(false);setEditing(null);setTemplate(null);setGuided(false)}} onSubmit={save}/>
   </div>
 }

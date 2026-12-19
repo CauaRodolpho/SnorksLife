@@ -3,6 +3,8 @@ import { prisma } from '../config/prisma.js'
 import { requireAuth, authenticatedHandler } from '../middleware/auth.middleware.js'
 import { catalogId, catalogQuery, fetchCatalogBook, libraryUpdate, searchCatalog } from '../services/library-catalog.service.js'
 
+import { approvedReaderBook, isReaderBook, readLibraryBook } from '../services/library-reader.service.js'
+
 export const libraryRoutes = Router()
 libraryRoutes.use(requireAuth)
 libraryRoutes.get('/',authenticatedHandler(async(req,res)=>{
@@ -14,13 +16,18 @@ libraryRoutes.get('/catalog',authenticatedHandler(async(req,res)=>{
   if(!parsed.success) return res.status(400).json({message:'Pesquisa inválida.'})
   try{return res.json(await searchCatalog(parsed.data))}catch{return res.status(503).json({message:'Catálogo externo temporariamente indisponível.'})}
 }))
+libraryRoutes.get('/reader/:id',authenticatedHandler(async(req,res)=>{
+  const id=catalogId.safeParse(Number(req.params.id))
+  if(!id.success||!isReaderBook(id.data))return res.status(404).json({message:'Leitura interna não disponível para esta obra.'})
+  try{return res.json({text:await readLibraryBook(id.data)})}catch{return res.status(503).json({message:'Texto indisponível no espelho. Você ainda pode ler na fonte oficial.'})}
+}))
 libraryRoutes.post('/',authenticatedHandler(async(req,res)=>{
   const id=catalogId.safeParse(req.body?.gutenbergId)
   if(!id.success)return res.status(400).json({message:'Livro inválido.'})
   const existing=await prisma.libraryBook.findUnique({where:{userId_gutenbergId:{userId:req.userId,gutenbergId:id.data}}})
   if(existing)return res.json(existing)
   let book
-  try{book=await fetchCatalogBook(id.data)}catch{return res.status(503).json({message:'Não foi possível consultar a obra.'})}
+  try{book=approvedReaderBook(id.data)??await fetchCatalogBook(id.data)}catch{return res.status(503).json({message:'Não foi possível consultar a obra.'})}
   if(!book)return res.status(400).json({message:'Obra não disponível no catálogo filtrado.'})
   const saved=await prisma.libraryBook.upsert({where:{userId_gutenbergId:{userId:req.userId,gutenbergId:id.data}},create:{userId:req.userId,...book},update:{}})
   return res.status(201).json(saved)

@@ -23,6 +23,9 @@ globalThis.fetch = async (input, options) => {
     if (link) verificationTokens.set(body.to[0], new URLSearchParams(new URL(link).hash.slice(1)).get('token'))
     return Response.json({ id: 'synthetic-mail' })
   }
+  if (String(input).startsWith('https://raw.githubusercontent.com/Insper/cd19/')) {
+    return new Response('*** START OF THE PROJECT GUTENBERG EBOOK TEST ***\n'+ 'Texto sintético. '.repeat(200)+'\n*** END OF THE PROJECT GUTENBERG EBOOK TEST ***',{headers:{'content-type':'text/plain'}})
+  }
   if (String(input).startsWith('https://gutendex.com/books')) {
     const item={id:12345,title:'Obra sintética',authors:[{name:'Autor sintético'}],languages:['pt'],copyright:false}
     return Response.json(new URL(String(input)).pathname==='/books/'?{count:2,next:null,results:[item,{...item,id:12346,copyright:true}]}:item)
@@ -94,6 +97,10 @@ try {
     const opts={cookie:a.cookie}, other={cookie:b.cookie}
     assert.equal((await request('/library')).status,401)
     assert.deepEqual((await request('/library',opts)).data.books,[])
+    assert.equal((await request('/library/reader/55752')).status,401)
+    assert.equal((await request('/library/reader/12345',opts)).status,404)
+    assert.equal((await request('/library/reader/55752',opts)).status,200)
+    assert.equal((await request('/library/catalog?topic=fiction',opts)).status,200)
     const catalog=await request('/library/catalog?search=teste&language=pt',opts)
     assert.equal(catalog.status,200)
     assert.equal(catalog.data.results.length,1)

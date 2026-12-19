@@ -8,7 +8,7 @@ const bookSchema = z.object({
   copyright: z.boolean().nullable(),
 })
 const catalogSchema = z.object({ count: z.number().int().nonnegative(), next: z.string().nullable(), results: z.array(bookSchema).max(32) })
-export const catalogQuery = z.object({ search: z.string().trim().min(1).max(100), language: z.enum(['pt','en','es','fr','all']).default('pt'), page: z.coerce.number().int().min(1).max(100).default(1) })
+export const catalogQuery = z.object({ search: z.string().trim().max(100).default(''), topic: z.enum(['all','fiction','poetry','history','science','philosophy']).default('all'), language: z.enum(['pt','en','es','fr','all']).default('pt'), page: z.coerce.number().int().min(1).max(100).default(1) })
 export const libraryUpdate = z.object({ progress: z.number().int().min(0).max(100), favorite: z.boolean(), notes: z.string().max(10000) })
 export const catalogId = z.number().int().positive().max(2147483647)
 
@@ -24,7 +24,8 @@ async function request(url: URL) {
 export async function searchCatalog(query: z.infer<typeof catalogQuery>) {
   const url = new URL('https://gutendex.com/books/')
   url.searchParams.set('copyright','false')
-  url.searchParams.set('search',query.search)
+  if(query.search) url.searchParams.set('search',query.search)
+  if(query.topic !== 'all') url.searchParams.set('topic',query.topic)
   url.searchParams.set('page',String(query.page))
   if(query.language !== 'all') url.searchParams.set('languages',query.language)
   const result = catalogSchema.parse(await request(url))

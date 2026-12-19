@@ -22,13 +22,13 @@ import {
 } from 'lucide-react'
 
 export const navigation = [
-  { label: 'Fichas e evolução', path: '/fitness-plans', icon: ClipboardList },
-  { label: 'Biblioteca', path: '/library', icon: BookOpen },
-  { label: 'Planejamento financeiro', path: '/finance-planning', icon: Wallet },
-  { label: 'Produtividade', path: '/productivity', icon: Clock3 },
   { label: 'Visão geral', path: '/dashboard', icon: LayoutDashboard },
   { label: 'Finanças', path: '/finance', icon: CircleDollarSign },
+  { label: 'Planejamento financeiro', path: '/finance-planning', icon: Wallet },
   { label: 'Treinos', path: '/workouts', icon: Dumbbell },
+  { label: 'Fichas e evolução', path: '/fitness-plans', icon: ClipboardList },
+  { label: 'Biblioteca', path: '/library', icon: BookOpen },
+  { label: 'Produtividade', path: '/productivity', icon: Clock3 },
   { label: 'Alimentação e água', path: '/nutrition', icon: Salad },
   { label: 'Hábitos', path: '/habits', icon: ChartNoAxesCombined },
   { label: 'Tarefas', path: '/tasks', icon: ListChecks },

@@ -38,3 +38,7 @@ Não há promessa de disponibilidade permanente de APIs gratuitas. Cada módulo 
 ## Atualização desta fase
 
 Fichas persistentes e histórico de peso foram implantados no código da branch. Mídia licenciada e sincronização offline continuam planejadas. A rota usa sessão verificada, validação Zod, isolamento, exportação JSON e exclusão em cascata; testar o fluxo no navegador antes de liberar.
+
+## Catálogo visual
+
+A rota /workouts abre o catálogo com 32 exercícios, filtros e 23 demonstrações de duas posições. Os 46 PNGs em public/exercises são os originais não modificados de Everkinetic (Greg Priday), licenciados sob CC BY-SA 4.0. Fonte: https://github.com/everkinetic/data. Licença: https://creativecommons.org/licenses/by-sa/4.0/. Exercícios sem ilustração exibem aviso explícito. As duas posições são referências estáticas alternadas por botão, não GIFs nem avaliação técnica. O histórico e as fichas permanecem disponíveis.

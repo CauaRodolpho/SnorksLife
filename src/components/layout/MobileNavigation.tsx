@@ -15,13 +15,13 @@ const primaryItems = [
 ]
 
 const moreItems = [
+  { label: 'Treinos', path: '/workouts', icon: Dumbbell },
   { label: 'Fichas e evolução', path: '/fitness-plans', icon: ClipboardList },
   { label: 'Biblioteca', path: '/library', icon: BookOpen },
   { label: 'Planejamento financeiro', path: '/finance-planning', icon: Wallet },
   { label: 'Produtividade', path: '/productivity', icon: Clock3 },
   { label: 'Conhecer o app', path: '/guide', icon: Sparkles },
   { label: 'Hábitos', path: '/habits', icon: Repeat2 },
-  { label: 'Treinos', path: '/workouts', icon: Dumbbell },
   { label: 'Alimentação e água', path: '/nutrition', icon: Salad },
   { label: 'Metas', path: '/goals', icon: Goal },
   { label: 'Relatórios', path: '/analytics', icon: BarChart3 },
