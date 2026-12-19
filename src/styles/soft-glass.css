@@ -105,3 +105,13 @@
 .soft-shortcut:hover { border-color: var(--module-accent); transform: translateY(-2px); }
 @media (min-width: 640px) { .soft-ring { width: 10rem; } }
 @media (prefers-reduced-motion: reduce) { .soft-shortcut:hover { transform: none; } }
+
+/* Apply the module accent to native controls and links within its content only. */
+.soft-module-page[data-tone="finance"],
+.soft-module-page[data-tone="fitness"],
+.soft-module-page[data-tone="nutrition"],
+.soft-module-page[data-tone="library"],
+.soft-module-page[data-tone="planning"] {
+  --primary: var(--module-accent);
+  --primary-soft: color-mix(in srgb, var(--module-accent) 12%, var(--surface));
+}
