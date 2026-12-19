@@ -6,6 +6,7 @@ import {
   AlertTriangle,
   ArrowRight,
   BrainCircuit,
+  BookOpen,
   CalendarDays,
   CheckCircle2,
   CircleDollarSign,
@@ -23,6 +24,7 @@ import { Card } from '@/components/ui/Card'
 import { EmptyState } from '@/components/feedback/EmptyState'
 import { ErrorState } from '@/components/feedback/ErrorState'
 import { LoadingState } from '@/components/feedback/LoadingState'
+import { DailyOverview } from '@/features/dashboard/DailyOverview'
 import { SummaryCard } from '@/features/dashboard/SummaryCard'
 import { getDashboard } from '@/features/dashboard/dashboard.service'
 import type { DashboardActivity, DashboardData } from '@/features/dashboard/dashboard.types'
@@ -84,29 +86,51 @@ export function DashboardPage() {
   const todayItems = today.tasks.length + today.events.length + pendingHabits.length
 
   const cards = [
-    { label: 'Saldo atual', value: money.format(summary.balance), helper: summary.balance === 0 ? 'Sem movimentações ou saldo zerado' : 'Calculado pelas suas movimentações', icon: CircleDollarSign },
-    { label: 'Treinos registrados', value: String(summary.workouts), helper: summary.workouts === 0 ? 'Nenhum treino registrado' : 'Histórico total de treinos', icon: Dumbbell },
-    { label: 'Hábitos hoje', value: String(summary.habitsCompleted), helper: pendingHabits.length === 0 && today.habits.length > 0 ? 'Tudo concluído por hoje' : `${pendingHabits.length} pendente(s) hoje`, icon: Repeat2 },
-    { label: 'Tarefas abertas', value: String(summary.pendingTasks), helper: summary.pendingTasks === 0 ? 'Nenhuma tarefa aberta' : 'Pendentes ou em andamento', icon: ListChecks },
-    { label: 'Metas ativas', value: String(summary.goals), helper: summary.goals === 0 ? 'Nenhuma meta ativa' : 'Objetivos em andamento', icon: Goal },
-    { label: 'Próximos eventos', value: String(summary.events), helper: summary.events === 0 ? 'Sua agenda está livre' : 'Eventos futuros cadastrados', icon: CalendarDays },
+    { label: 'Saldo atual', value: money.format(summary.balance), helper: summary.balance === 0 ? 'Sem movimentações ou saldo zerado' : 'Calculado pelas suas movimentações', icon: CircleDollarSign, tone: 'finance' as const, href: '/finance' },
+    { label: 'Treinos registrados', value: String(summary.workouts), helper: summary.workouts === 0 ? 'Nenhum treino registrado' : 'Histórico total de treinos', icon: Dumbbell, tone: 'fitness' as const, href: '/workouts' },
+    { label: 'Hábitos hoje', value: String(summary.habitsCompleted), helper: pendingHabits.length === 0 && today.habits.length > 0 ? 'Tudo concluído por hoje' : `${pendingHabits.length} pendente(s) hoje`, icon: Repeat2, tone: 'finance' as const, href: '/habits' },
+    { label: 'Tarefas abertas', value: String(summary.pendingTasks), helper: summary.pendingTasks === 0 ? 'Nenhuma tarefa aberta' : 'Pendentes ou em andamento', icon: ListChecks, tone: 'planning' as const, href: '/tasks' },
+    { label: 'Metas ativas', value: String(summary.goals), helper: summary.goals === 0 ? 'Nenhuma meta ativa' : 'Objetivos em andamento', icon: Goal, tone: 'library' as const, href: '/goals' },
+    { label: 'Próximos eventos', value: String(summary.events), helper: summary.events === 0 ? 'Sua agenda está livre' : 'Eventos futuros cadastrados', icon: CalendarDays, tone: 'neutral' as const, href: '/calendar' },
   ]
 
   return (
     <div className="space-y-6">
-      <GettingStartedCard />
-      <TodayRoutineCard habits={data.today.habits} onRefresh={loadDashboard} />
       <section className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-app-primary"><Sparkles size={16} /> HOJE NO SNORKSLIFE</div>
-          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Olá, {firstName}. O que importa hoje?</h1>
-          <p className="mt-2 text-sm capitalize text-app-muted">{date.format(new Date())} • {todayItems === 0 ? 'sem prioridades cadastradas para hoje' : `${todayItems} item(ns) pedindo sua atenção`}</p>
+          <p className="mb-2 text-sm font-medium capitalize text-app-muted">{date.format(new Date())}</p>
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Olá, {firstName}!</h1>
+          <p className="mt-2 text-sm capitalize text-app-muted">{todayItems === 0 ? 'sem prioridades cadastradas para hoje' : `${todayItems} item(ns) pedindo sua atenção`}</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Link to="/tasks" className="rounded-xl bg-app-primary px-4 py-2.5 text-sm font-semibold text-white transition hover:opacity-90">+ Nova tarefa</Link>
           <Link to="/calendar" className="rounded-xl bg-surface-muted px-4 py-2.5 text-sm font-semibold transition hover:brightness-95 dark:hover:brightness-110">Abrir agenda</Link>
         </div>
       </section>
+
+      <div className="grid gap-4 xl:grid-cols-[1.1fr_0.9fr]">
+        <DailyOverview completed={today.habits.length - pendingHabits.length} total={today.habits.length} tasks={today.tasks.length} events={today.events.length} />
+        <section className="grid grid-cols-2 gap-3">
+          {[
+            { label: 'Treinos', detail: 'Rotina e evolução', href: '/workouts', icon: Dumbbell, tone: 'fitness' },
+            { label: 'Nutrição', detail: 'Refeições e água', href: '/nutrition', icon: Salad, tone: 'nutrition' },
+            { label: 'Biblioteca', detail: 'Sua leitura', href: '/library', icon: BookOpen, tone: 'library' },
+            { label: 'Finanças', detail: 'Entradas e saídas', href: '/finance', icon: CircleDollarSign, tone: 'finance' },
+          ].map(({ label, detail, href, icon: Icon, tone }) => (
+            <Link key={href} to={href} data-tone={tone} className="soft-card soft-tone soft-shortcut flex min-w-0 flex-col justify-between gap-3 rounded-2xl p-4 sm:flex-row sm:items-center">
+              <div className="soft-module-icon grid size-11 shrink-0 place-items-center rounded-2xl"><Icon size={22} /></div>
+              <div className="min-w-0 flex-1"><h2 className="text-sm font-bold">{label}</h2><p className="mt-1 text-xs text-app-muted">{detail}</p></div>
+              <ArrowRight size={15} className="hidden shrink-0 text-app-muted sm:block" />
+            </Link>
+          ))}
+        </section>
+      </div>
+
+      <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        {cards.map((card) => <SummaryCard key={card.label} {...card} />)}
+      </section>
+      <TodayRoutineCard habits={data.today.habits} onRefresh={loadDashboard} />
+      <GettingStartedCard />
 
       <section className="grid gap-4 xl:grid-cols-[1.25fr_0.75fr]">
         <Card className="overflow-hidden">
@@ -133,10 +157,6 @@ export function DashboardPage() {
         <div className="mb-3 flex items-center justify-between"><div><h2 className="font-bold text-app-text">Precisa da sua atenção</h2><p className="text-xs text-app-muted">Padrões detectados automaticamente nos seus dados.</p></div><Link to="/insights" className="text-xs font-semibold text-app-primary">Ver todos</Link></div>
         <div className="grid gap-3 md:grid-cols-3">{intelligence.insights.map(insight=><Link key={insight.id} to={insight.path} className="rounded-2xl border border-app-danger/20 bg-app-danger/5 p-4 transition hover:border-app-danger/40"><div className="flex items-center gap-2 text-app-danger"><AlertTriangle size={16}/><span className="text-xs font-bold uppercase">{insight.category}</span></div><p className="mt-2 text-sm font-bold text-app-text">{insight.title}</p><p className="mt-1 line-clamp-2 text-xs leading-5 text-app-muted">{insight.message}</p></Link>)}</div>
       </section>}
-
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        {cards.map((card) => <SummaryCard key={card.label} {...card} />)}
-      </section>
 
       <section className="grid gap-4 xl:grid-cols-[1.2fr_0.8fr]">
         <Card>

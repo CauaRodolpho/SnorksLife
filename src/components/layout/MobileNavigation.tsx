@@ -47,9 +47,9 @@ export function MobileNavigation() {
       </section>
     </div>}
 
-    <nav className="mobile-safe-bottom fixed inset-x-0 bottom-0 z-40 grid grid-cols-6 border-t border-app-border bg-surface/95 px-1 pt-1.5 backdrop-blur-xl lg:hidden">
+    <nav className="soft-mobile-nav mobile-safe-bottom fixed inset-x-2 bottom-0 z-40 grid grid-cols-6 border-t border-app-border bg-surface/95 px-1 pt-1.5 backdrop-blur-xl lg:hidden">
       {primaryItems.map(({ label, path, icon: Icon }) => (
-        <NavLink key={path} to={path} className={({ isActive }) => `flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl text-[9px] font-semibold transition ${isActive ? 'bg-app-primary-soft text-app-primary' : 'text-app-muted active:bg-surface-muted'}`}>
+        <NavLink key={path} to={path} className={({ isActive }) => `flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl text-[10px] font-semibold transition ${isActive ? 'bg-app-primary-soft text-app-primary' : 'text-app-muted active:bg-surface-muted'}`}>
           <Icon size={19} />
           <span className="max-w-full truncate px-1">{label}</span>
         </NavLink>

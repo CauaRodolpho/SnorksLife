@@ -15,7 +15,7 @@ const variants = {
 export function Button({ children, variant = 'primary', iconOnly = false, className = '', ...props }: ButtonProps) {
   return (
     <button
-      className={`inline-flex shrink-0 items-center justify-center gap-2 rounded-xl ${iconOnly ? 'size-11 p-0' : 'px-4 py-2.5'} text-sm font-semibold transition disabled:pointer-events-none disabled:opacity-50 [&>svg]:shrink-0 ${variants[variant]} ${className}`}
+      className={`soft-button inline-flex shrink-0 items-center justify-center gap-2 rounded-xl ${iconOnly ? 'size-11 p-0' : 'px-4 py-2.5'} text-sm font-semibold transition disabled:pointer-events-none disabled:opacity-50 [&>svg]:shrink-0 ${variants[variant]} ${className}`}
       {...props}
     >
       {children}

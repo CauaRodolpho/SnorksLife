@@ -145,3 +145,8 @@ Validar a jornada de confirmação por e-mail em dispositivos físicos, testar a
 [GitHub](https://github.com/CauaRodolpho) · [LinkedIn](https://www.linkedin.com/in/cau%C3%A3-rodolpho/) · [E-mail](mailto:cauarodolpho@gmail.com)
 
 Consulte os arquivos de licença e os créditos deste repositório antes de reutilizar código, imagens ou dados. A publicação de uma demonstração não concede direitos sobre materiais de terceiros.
+
+
+### Identidade visual — Soft Glass
+
+O shell da aplicação e a demonstração usam `src/styles/soft-glass.css`, com tokens centralizados em `src/styles/palette.css`. O dashboard destaca hábitos concluídos, tarefas e eventos do dia, além de atalhos para os módulos. O indicador circular deriva exclusivamente das atividades registradas; contas sem registros começam em zero. A rota `/demo` exibe exemplos fictícios, sem persistência nem acesso aos dados da conta. Os temas claro/escuro e o layout responsivo mantêm as funcionalidades existentes.
