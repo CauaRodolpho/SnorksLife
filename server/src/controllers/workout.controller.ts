@@ -1,3 +1,5 @@
+import { recordActivity } from '../intelligence/rules/service.js'
+import { workoutCounts } from '../intelligence/rules/engine.js'
 import type { Request, Response } from 'express'
 import { prisma } from '../config/prisma.js'
 import type { AuthenticatedRequest } from '../middleware/auth.middleware.js'
@@ -16,7 +18,8 @@ export async function createWorkout(req: Request, res: Response) {
   const parsed = workoutInputSchema.safeParse(req.body)
   if (!parsed.success) return res.status(400).json({ message: parsed.error.issues[0]?.message ?? 'Dados inválidos.' })
   const input = parsed.data
-  const workout = await prisma.workout.create({
+  const workout = await prisma.$transaction(async tx=>{
+    const created = await tx.workout.create({
     data: {
       userId, name: input.name, durationMinutes: input.durationMinutes ?? null, performedAt: input.performedAt, notes: input.notes || null,
       exercises: { create: input.exercises.map((exercise, index) => ({
@@ -24,6 +27,9 @@ export async function createWorkout(req: Request, res: Response) {
         sets: { create: exercise.sets.map((set, setIndex) => ({ setNumber: setIndex + 1, reps: set.reps ?? null, weightKg: set.weightKg ?? null, completed: set.completed })) },
       })) },
     }, include: includeWorkout,
+  })
+    await recordActivity(tx,userId,'workout:'+created.id,workoutCounts(input.exercises))
+    return created
   })
   return res.status(201).json({ workout })
 }

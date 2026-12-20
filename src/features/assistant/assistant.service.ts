@@ -7,7 +7,7 @@ export interface AssistantEvidence {
 }
 
 export interface AssistantActionPreviewItem {
-  actionType:'create_task'|'create_financial_transaction'|'create_calendar_event'|'create_automation'|'create_reading_rule'
+  actionType:'create_task'|'create_financial_transaction'|'create_calendar_event'|'create_automation'|'create_reading_rule'|'create_activity_rule'
   title:string
   description:string
   fields:{label:string;value:string}[]
@@ -15,7 +15,7 @@ export interface AssistantActionPreviewItem {
 
 export interface AssistantActionProposal {
   id:string
-  actionType:'create_task'|'create_financial_transaction'|'create_calendar_event'|'create_automation'|'create_reading_rule'|'composite'
+  actionType:'create_task'|'create_financial_transaction'|'create_calendar_event'|'create_automation'|'create_reading_rule'|'create_activity_rule'|'composite'
   title:string
   description:string
   fields:{label:string;value:string}[]

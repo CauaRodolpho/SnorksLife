@@ -6,7 +6,7 @@ const mocks = vi.hoisted(() => ({
 }))
 vi.mock('../intelligence/providers/gemini.provider.js',()=>({generatePublicReply:vi.fn()}))
 vi.mock('../intelligence/intent/reading-rules.service.js',()=>({prepareReadingRule:vi.fn().mockResolvedValue({id:'reading-rule'}),executeReadingRule:vi.fn()}))
-vi.mock('../config/prisma.js', () => ({ prisma: { assistantMessage: { create: mocks.message } } }))
+vi.mock('../config/prisma.js', () => ({ prisma: { assistantMessage: { create: mocks.message, findMany: vi.fn(async()=>[]) } } }))
 vi.mock('../services/assistant.service.js', () => ({ answerAssistant: mocks.answer }))
 vi.mock('../services/assistant-ai.service.js', () => ({ getAssistantAiStatus: vi.fn(), interpretAssistantQuestion: mocks.interpret }))
 vi.mock('../services/assistant-tool-router.service.js', () => ({ routeWithGeminiTools: mocks.tools }))

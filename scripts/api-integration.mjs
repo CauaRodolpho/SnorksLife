@@ -348,6 +348,32 @@ try {
     assert.equal(exportData.readingPageLogs.length,3)
     assert.equal((await request('/library/reading-rules/'+rule.id,{...opts,method:'DELETE'})).status,204)
   })
+  await check('atividade → cofrinho exige duas confirmações e protege contra duplicação',async()=>{
+    const opts={cookie:a.cookie},other={cookie:b.cookie}
+    const path='/assistant/activity-rules'
+    const reply=await request('/assistant/ask',{...opts,method:'POST',body:{question:'quero que voce crie uma atividade para min a cada vez q eu fazer 30 flexão eu vou colocar 10 reais no cofrinho',conversationId:randomUUID()}})
+    assert.equal(reply.data.intent,'activity.preview')
+    assert.equal((await request(path,opts)).data.rules.length,0)
+    const confirm='/assistant/actions/'+reply.data.actionProposal.id+'/confirm'
+    assert.equal((await request(confirm,{...opts,method:'POST'})).status,200)
+    assert.equal((await request(confirm,{...opts,method:'POST'})).status,409)
+    const goal=await prisma.savingsGoal.create({data:{userId:a.id,name:'Cofrinho',targetCents:50000}})
+    const post=async reps=>request('/workouts',{...opts,method:'POST',body:{name:'Série de teste',performedAt:new Date().toISOString(),exercises:[{name:'Flexão de braço',sets:[{reps,completed:true},{reps:100,completed:false}]}]}})
+    assert.equal((await post(20)).status,201)
+    assert.equal((await request(path,opts)).data.rules[0].progress.pushup,20)
+    assert.equal((await post(15)).status,201)
+    const state=(await request(path,opts)).data
+    assert.equal(state.rules[0].progress.pushup,5)
+    assert.equal(state.rewards[0].cents,1000)
+    assert.equal(state.goals.find(g=>g.id===goal.id).savedCents,0)
+    const endpoint=path+'/rewards/'+state.rewards[0].id
+    const body={decision:'confirm',goalId:goal.id,cents:1000}
+    assert.equal((await request(endpoint,{...other,method:'POST',body})).status,409)
+    const results=await Promise.all([1,2].map(()=>request(endpoint,{...opts,method:'POST',body})))
+    assert.deepEqual(results.map(r=>r.status).sort(),[204,409])
+    assert.equal((await prisma.savingsGoal.findUniqueOrThrow({where:{id:goal.id}})).savedCents,1000)
+    assert.equal((await request('/privacy/export',opts)).data.activityRewards[0].status,'confirmed')
+  })
   await check('confirmação concorrente executa uma única tarefa', async () => {
     const title = `Atomic-${randomUUID()}`
     const proposal = await prisma.assistantActionProposal.create({ data: { userId: a.id, actionType: 'create_task', payloadJson: JSON.stringify({ title }), expiresAt: new Date(Date.now() + 60_000) } })

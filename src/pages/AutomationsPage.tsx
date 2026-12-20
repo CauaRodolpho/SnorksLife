@@ -1,3 +1,4 @@
+import { ActivityRulesPanel } from '@/features/automations/ActivityRulesPanel'
 import { useEffect, useState } from 'react'
 import { Bot, CalendarClock, CheckCircle2, Clock3, Plus, Power, Trash2 } from 'lucide-react'
 import { ReadingRulesPanel } from '@/features/library/ReadingRulesPanel'
@@ -52,6 +53,7 @@ export function AutomationsPage(){
 
     {error&&<div className="rounded-xl border border-app-danger/30 bg-app-danger/10 p-3 text-sm text-app-danger">{error}</div>}
 
+    <ActivityRulesPanel/>
     <ReadingRulesPanel manage/>
     <Card>
       <form onSubmit={submit} className="grid gap-4 p-5 lg:grid-cols-2">

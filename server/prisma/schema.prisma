@@ -10,6 +10,8 @@ datasource db {
 }
 
 model User {
+  activityRules ActivityRule[]
+  activityRewards ActivityReward[]
   workoutPlans WorkoutPlan[]
   workoutDraft WorkoutDraft?
   fitnessCatalogEntries FitnessCatalogEntry[]
@@ -556,4 +558,32 @@ model ReadingPageLog {
   user User @relation(fields:[userId],references:[id],onDelete:Cascade)
   @@unique([userId, requestId])
   @@index([userId, createdAt])
+}
+
+model ActivityRule {
+  id String @id @default(cuid())
+  userId String
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  definition String
+  progress String @default("{}")
+  enabled Boolean @default(true)
+  createdAt DateTime @default(now())
+  @@index([userId])
+}
+
+model ActivityReward {
+  id String @id @default(cuid())
+  userId String
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  ruleId String
+  eventId String
+  description String
+  cycles Int
+  cents BigInt
+  status String
+  destination String?
+  createdAt DateTime @default(now())
+  resolvedAt DateTime?
+  @@unique([ruleId,eventId])
+  @@index([userId,status,createdAt])
 }

@@ -1,3 +1,5 @@
+import { parseRule, looksLikeRule, isRewardReply, completeRule } from '../intelligence/rules/engine.js'
+import { executeActivityRule, prepareActivityRule } from '../intelligence/rules/service.js'
 import { canonicalAction, isConditionalRequest, parseReadingRule, isConditionalFollowup, resolveConditionalFollowup } from '../intelligence/intent/intent.js'
 import { prepareReadingRule, executeReadingRule } from '../intelligence/intent/reading-rules.service.js'
 import { generatePublicReply } from '../intelligence/providers/gemini.provider.js'
@@ -45,8 +47,24 @@ export async function askAssistant(req:Request,res:Response){
     const recent=await prisma.assistantMessage.findMany({where:{userId,conversationId},orderBy:{createdAt:'desc'},take:2,select:{role:true,intent:true,content:true}})
     if(recent[0]?.role==='assistant'&&recent[0].intent==='automation.clarify'&&recent[1]?.role==='user')question=resolveConditionalFollowup(original,recent[1].content)
   }
+  let partial=null
+  if(useContext&&isRewardReply(original)){
+    const recent=await prisma.assistantMessage.findMany({where:{userId,conversationId},orderBy:{createdAt:'desc'},take:2,select:{role:true,intent:true,content:true}})
+    if(recent[0]?.role==='assistant'&&recent[0].intent==='activity.clarify'&&recent[1]?.role==='user')partial=completeRule(recent[1].content,original)
+  }
   await prisma.assistantMessage.create({data:{userId,conversationId,role:'user',content:original}})
   // Conditional intent takes precedence over single-module queries, even with typos.
+  const spec=partial??parseRule(question)
+  if(spec||(!parseReadingRule(question)&&looksLikeRule(question))){
+    const actionProposal=spec?await prepareActivityRule(userId,conversationId,spec):undefined
+    const content=spec?(spec.reward.kind==='save'
+      ?'Ao completar cada ciclo, vou pedir sua confirmação em Automações. Escolha uma meta de economia e confirme somente depois de guardar o dinheiro. Nenhum valor foi movimentado.'
+      :'Ao completar o ciclo, você receberá uma tarefa. Revise e confirme para ativar.')
+      :'Qual é a quantidade e o que deve acontecer depois? Posso combinar flexões, agachamentos, páginas e minutos de estudo para criar uma tarefa ou pedir a confirmação de uma economia. Nada foi alterado.'
+    const intent=spec?'activity.preview':'activity.clarify'
+    const assistant=await prisma.assistantMessage.create({data:{userId,conversationId,role:'assistant',content,intent,evidenceJson:'[]'}})
+    return res.json({answer:content,intent,evidence:[],suggestions:spec?[]:['A cada 30 flexões, guardar 10 reais no cofrinho','Quando eu estudar 2 horas, crie uma tarefa para descansar'],messageId:assistant.id,source:'deterministic',toolsUsed:[],ai:null,actionProposal})
+  }
   if(isConditionalRequest(question)){
     const rule=parseReadingRule(question)
     const actionProposal=rule?await prepareReadingRule(userId,conversationId,rule):undefined
@@ -182,7 +200,7 @@ export async function confirmAssistantAction(req:Request,res:Response){
   const {userId}=req as AuthenticatedRequest
   try{
     const proposal=await prisma.assistantActionProposal.findFirst({where:{id:routeId(req),userId}})
-    const result=proposal?.actionType==='create_reading_rule' ? await executeReadingRule(userId,routeId(req)) : proposal?.actionType==='create_automation'
+    const result=proposal?.actionType==='create_activity_rule'?await executeActivityRule(userId,routeId(req)):proposal?.actionType==='create_reading_rule' ? await executeReadingRule(userId,routeId(req)) : proposal?.actionType==='create_automation'
       ? await executeAutomationProposal(userId,routeId(req))
       : await executeProposal(userId,routeId(req))
     const evidence=('results' in result ? result.results : [{label:result.label,path:result.path}]).map(item=>({label:item.label,value:'Concluído',path:item.path}))
@@ -192,6 +210,7 @@ export async function confirmAssistantAction(req:Request,res:Response){
     return res.json({messageId:assistant.id,answer:`${result.label} com sucesso.`,path:result.path,evidence})
   }catch(error){
     const code=error instanceof Error?error.message:''
+    if(code==='ACTIVITY_LIMIT')return res.status(409).json({message:'Limite de 20 regras de atividade atingido.'})
     if(code==='READING_RULE_LIMIT')return res.status(409).json({message:'Limite de 20 regras de leitura. Remova uma regra antes de criar outra.'})
     if(code==='PROPOSAL_NOT_FOUND')return res.status(404).json({message:'Proposta não encontrada.'})
     if(code==='PROPOSAL_EXPIRED')return res.status(410).json({message:'Esta proposta expirou. Faça o pedido novamente.'})
