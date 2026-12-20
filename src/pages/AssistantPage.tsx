@@ -1,13 +1,18 @@
 import { Link } from 'react-router'
 import { useEffect, useRef, useState } from 'react'
-import { Bot, Check, ExternalLink, LoaderCircle, Send, Sparkles, Trash2, UserRound, X } from 'lucide-react'
+import { Bot, Check, Copy, Plus, MessageSquare, ExternalLink, LoaderCircle, Send, Sparkles, Trash2, UserRound, X } from 'lucide-react'
 import { useNavigate } from 'react-router'
+import { AssistantChart } from '@/features/assistant/AssistantChart'
 import { Card } from '@/components/ui/Card'
-import { askAssistant, cancelAssistantAction, clearAssistantHistory, confirmAssistantAction, getAssistantHistory, getAssistantStatus, type AssistantActionProposal, type AssistantEvidence, type AssistantHistoryMessage } from '@/features/assistant/assistant.service'
+import { askAssistant, cancelAssistantAction, clearAssistantHistory, confirmAssistantAction, getAssistantHistory, getAssistantStatus, getAssistantConversations, type AssistantConversation, type AssistantActionProposal, type AssistantEvidence, type AssistantHistoryMessage } from '@/features/assistant/assistant.service'
 
 type ChatMessage = AssistantHistoryMessage & { suggestions?: string[]; source?: 'gemini-action'|'gemini-tools'|'gemini-router'|'deterministic'; confidence?: number; toolsUsed?: string[]; actionProposal?:AssistantActionProposal; actionState?:'pending'|'confirmed'|'cancelled' }
 
 const starterQuestions = [
+  'Planeje minha semana',
+  'Compare meus gastos deste mês com o mês passado.',
+  'Quais livros estou lendo?',
+  'Quanto tempo de foco registrei esta semana?',
   'Como começar no SnorksLife?',
   'Como usar os hábitos?',
   'Qual a diferença entre tarefas e metas?',
@@ -27,6 +32,10 @@ const starterQuestions = [
 export function AssistantPage(){
   const navigate=useNavigate()
   const [messages,setMessages]=useState<ChatMessage[]>([])
+  const [conversationId,setConversationId]=useState('default')
+  const [conversations,setConversations]=useState<AssistantConversation[]>([])
+  const [useContext,setUseContext]=useState(true)
+  const [copied,setCopied]=useState<string|null>(null)
   const [question,setQuestion]=useState('')
   const [loading,setLoading]=useState(true)
   const [sending,setSending]=useState(false)
@@ -37,11 +46,28 @@ export function AssistantPage(){
   useEffect(()=>{
     void Promise.all([
       getAssistantHistory().then(r=>setMessages(r.messages)),
+      getAssistantConversations().then(r=>setConversations(r.conversations)).catch(()=>undefined),
       getAssistantStatus().then(setAiStatus).catch(()=>undefined),
     ]).catch((e:Error)=>setError(e.message)).finally(()=>setLoading(false))
   },[])
   useEffect(()=>{bottomRef.current?.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})},[messages,sending])
 
+  async function switchConversation(id:string){
+    if(sending||loading)return
+    setLoading(true);setError('')
+    try{const history=await getAssistantHistory(id);setConversationId(id);setMessages(history.messages);setQuestion('')}
+    catch(e){setError(e instanceof Error?e.message:'Não foi possível abrir a conversa.')}
+    finally{setLoading(false)}
+  }
+  function newConversation(){
+    if(sending||loading)return
+    setConversationId(crypto.randomUUID());setMessages([]);setQuestion('');setError('')
+  }
+  async function copyMessage(id:string,content:string){
+    try{await navigator.clipboard.writeText(content);setCopied(id)}
+    catch{setError('Não foi possível copiar. Selecione o texto manualmente.')}
+  }
+  async function refreshConversations(){try{setConversations((await getAssistantConversations()).conversations)}catch{/* chat remains available */}}
   async function submit(text=question){
     const value=text.trim()
     if(!value||sending)return
@@ -49,10 +75,10 @@ export function AssistantPage(){
     const tempId=`temp-${Date.now()}`
     setMessages(v=>[...v,{id:tempId,role:'user',content:value,evidence:[],createdAt:new Date().toISOString()}])
     try{
-      const reply=await askAssistant(value)
-      setMessages(v=>[...v,{id:reply.messageId,role:'assistant',content:reply.answer,intent:reply.intent,evidence:reply.evidence,createdAt:new Date().toISOString(),suggestions:reply.suggestions,source:reply.source,confidence:reply.ai?.confidence,toolsUsed:reply.toolsUsed,actionProposal:reply.actionProposal,actionState:reply.actionProposal?'pending':undefined}])
+      const reply=await askAssistant(value,conversationId,useContext)
+      setMessages(v=>[...v,{id:reply.messageId,role:'assistant',content:reply.answer,intent:reply.intent,evidence:reply.evidence,createdAt:new Date().toISOString(),suggestions:reply.suggestions,source:reply.source,presentation:reply.presentation,confidence:reply.ai?.confidence,toolsUsed:reply.toolsUsed,actionProposal:reply.actionProposal,actionState:reply.actionProposal?'pending':undefined}]);void refreshConversations()
     }catch(e){
-      setError(e instanceof Error?e.message:'Não foi possível consultar o assistente.')
+      setQuestion(value);setMessages(v=>v.filter(m=>m.id!==tempId));setError(e instanceof Error?e.message:'Não foi possível consultar o assistente.')
     }finally{setSending(false)}
   }
 
@@ -60,7 +86,7 @@ export function AssistantPage(){
     setSending(true);setError('')
     try{
       const result=await confirmAssistantAction(proposal.id)
-      setMessages(v=>v.map(m=>m.id===messageId?{...m,actionState:'confirmed',content:result.answer,evidence:result.evidence}:m))
+      setMessages(v=>v.map(m=>m.id===messageId?{...m,actionState:'confirmed',content:result.answer,evidence:result.evidence,presentation:undefined}:m))
       window.dispatchEvent(new Event('lifetracker:notifications-changed'))
     }catch(e){setError(e instanceof Error?e.message:'Não foi possível confirmar a ação.')}
     finally{setSending(false)}
@@ -76,10 +102,11 @@ export function AssistantPage(){
   }
 
   async function clear(){
-    try{await clearAssistantHistory();setMessages([]);setError('')}catch(e){setError(e instanceof Error?e.message:'Não foi possível limpar o histórico.')}
+    if(sending||!window.confirm('Limpar esta conversa? Propostas pendentes também serão canceladas.'))return
+    try{await clearAssistantHistory(conversationId);setMessages([]);setError('');void refreshConversations()}catch(e){setError(e instanceof Error?e.message:'Não foi possível limpar o histórico.')}
   }
 
-  if(loading)return <div className="py-16 text-center text-app-muted">Carregando assistente...</div>
+  if(loading)return <div className="py-16 text-center text-app-muted" role="status">Carregando assistente...</div>
 
   return <div className="mx-auto flex min-h-[calc(100vh-9rem)] max-w-5xl flex-col gap-5">
     <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
@@ -87,9 +114,14 @@ export function AssistantPage(){
       {messages.length>0&&<button onClick={clear} className="flex items-center gap-2 self-start rounded-xl border border-app-border px-3 py-2 text-sm text-app-muted transition hover:bg-surface-muted hover:text-app-text"><Trash2 size={16}/>Limpar histórico</button>}
     </div>
 
-    <Link to="/guide" className="inline-flex min-h-11 items-center self-start rounded-xl border border-app-primary/30 bg-app-primary-soft px-4 text-sm font-semibold text-app-primary">Me apresente o app passo a passo →</Link>
+    <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-app-border bg-surface p-3">
+      <button type="button" disabled={sending} onClick={newConversation} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-app-primary px-4 text-sm font-semibold text-white disabled:opacity-50"><Plus size={18}/>Nova conversa</button>
+      <label className="flex min-w-0 flex-1 items-center gap-2 text-sm text-app-muted"><MessageSquare size={17} className="shrink-0"/><select aria-label="Selecionar conversa" className="min-h-11 min-w-0 flex-1 rounded-xl border border-app-border bg-surface px-3 text-app-text" disabled={sending} value={conversationId} onChange={e=>void switchConversation(e.target.value)}>{!conversations.some(c=>c.id===conversationId)&&<option value={conversationId}>{conversationId==='default'?'Conversa inicial':'Nova conversa'}</option>}{conversations.map(c=><option key={c.id} value={c.id}>{c.title}</option>)}</select></label>
+      <label className="flex min-h-11 items-center gap-2 text-sm text-app-muted"><input type="checkbox" checked={useContext} onChange={e=>setUseContext(e.target.checked)}/>Usar contexto desta conversa</label>
+    </div>
+    <Link to="/guide"  className="inline-flex min-h-11 items-center self-start rounded-xl border border-app-primary/30 bg-app-primary-soft px-4 text-sm font-semibold text-app-primary">Me apresente o app passo a passo →</Link>
     <Card className="flex min-h-0 flex-1 flex-col overflow-hidden">
-      <div className="flex-1 space-y-5 overflow-y-auto p-4 sm:p-6">
+      <div aria-live="polite" className="flex-1 space-y-5 overflow-y-auto p-4 sm:p-6">
         {messages.length===0&&<div className="mx-auto grid max-w-2xl place-items-center py-10 text-center">
           <div className="grid size-16 place-items-center rounded-3xl bg-app-primary-soft text-app-primary"><Bot size={30}/></div>
           <h2 className="mt-5 text-xl font-bold text-app-text">O que você quer entender?</h2>
@@ -99,8 +131,10 @@ export function AssistantPage(){
 
         {messages.map(message=><div key={message.id} className={`flex gap-3 ${message.role==='user'?'justify-end':''}`}>
           {message.role==='assistant'&&<div className="grid size-9 shrink-0 place-items-center rounded-xl bg-app-primary-soft text-app-primary"><Bot size={18}/></div>}
-          <div className={`max-w-[85%] rounded-2xl px-4 py-3 ${message.role==='user'?'bg-app-primary text-white':'border border-app-border bg-surface-muted text-app-text'}`}>
-            <p className="whitespace-pre-wrap text-sm leading-6">{message.content}</p>{message.role==='assistant'&&message.source&&<div className="mt-2">
+          <div className={`min-w-0 max-w-[88%] break-words rounded-2xl px-4 py-3 ${message.role==='user'?'bg-app-primary text-white':'border border-app-border bg-surface-muted text-app-text'}`}>
+            <div className="space-y-3">{(message.presentation?.paragraphs??[message.content]).map((paragraph,index)=><p key={index} className="whitespace-pre-wrap text-sm leading-6">{paragraph}</p>)}</div>
+            {message.presentation?.chart&&<AssistantChart chart={message.presentation.chart}/>}
+            {message.role==='assistant'&&<button type="button" onClick={()=>void copyMessage(message.id,message.content)} className="mt-2 inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2 text-xs text-app-muted hover:bg-surface" aria-label="Copiar resposta"><Copy size={14}/>{copied===message.id?'Copiado':'Copiar'}</button>}{message.role==='assistant'&&message.source&&<div className="mt-2">
               <p className="text-[10px] text-app-muted">{message.actionProposal?'Ação preparada localmente para revisão':message.source==='gemini-action'?'Gemini preparou uma ação para revisão':message.source==='gemini-tools'?'Gemini priorizou ferramentas seguras':message.source==='gemini-router'?`Gemini usado no fallback${message.confidence?` • ${Math.round(message.confidence*100)}%`:''}`:'Interpretado localmente • custo de IA zero'} • resposta calculada pelo backend</p>
               {message.toolsUsed&&message.toolsUsed.length>0&&<div className="mt-2 flex flex-wrap gap-1">{message.toolsUsed.map(tool=><span key={tool} className="rounded-full border border-app-border bg-surface px-2 py-0.5 text-[9px] text-app-muted">{tool.replace('get_','').replace('_summary','').replaceAll('_',' ')}</span>)}</div>}
             </div>}
@@ -133,7 +167,7 @@ export function AssistantPage(){
 
       <form onSubmit={(e)=>{e.preventDefault();void submit()}} className="border-t border-app-border bg-surface p-3 sm:p-4">
         <div className="flex items-end gap-2 rounded-2xl border border-app-border bg-app-bg p-2 focus-within:border-app-primary/60">
-          <textarea aria-label="Mensagem para o assistente" rows={1} value={question} onChange={e=>setQuestion(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();void submit()}}} maxLength={500} placeholder="Pergunte sobre suas finanças, treinos, tarefas..." className="max-h-32 min-h-11 flex-1 resize-none bg-transparent px-2 py-2.5 text-sm text-app-text outline-none placeholder:text-app-muted"/>
+          <textarea aria-label="Mensagem para o assistente" rows={1} value={question} onChange={e=>setQuestion(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();void submit()}}} maxLength={500} placeholder="Pergunte sobre suas finanças, treinos, tarefas..." className="max-h-32 min-h-11 flex-1 resize-none bg-transparent px-2 py-2.5 text-sm text-app-text outline-none placeholder:text-app-muted"/>
           <button disabled={sending||!question.trim()} className="grid size-11 shrink-0 place-items-center rounded-xl bg-app-primary text-white transition disabled:opacity-40" aria-label="Enviar pergunta"><Send size={18}/></button>
         </div>
         <p className="mt-2 px-1 text-[11px] text-app-muted">Consultas usam seus registros reais. Ações de escrita exigem pré-visualização e confirmação explícita antes de alterar o banco.</p>
@@ -141,3 +175,4 @@ export function AssistantPage(){
     </Card>
   </div>
 }
+
