@@ -11,7 +11,7 @@ export function isConditionalRequest(input:string){
   const q=normalizeIntent(input)
   return /\b(?:quando|sempre que|toda vez que|a cada|assim que|se eu)\b/.test(q)
     && /\b(?:ler|leio|leitura|paginas|estudar|treinar|terminar|concluir|gastar|receber|completar|beber|fizer)\b/.test(q)
-    && /\b(?:fazer|faco|fac[ao]|criar|crie|lembre|vou|quero|entao|monte|adicionar|adicione|gere)\b/.test(q)
+    && (/\b(?:fazer|faco|fac[ao]|criar|crie|lembre|vou|quero|queria|entao|monte|monta|adicionar|adicione|gere)\b/.test(q)||/^(?:quando|sempre que|toda vez que|a cada|assim que|se eu)\b/.test(q))
     && !/^\s*(?:como|por que|porque|o que acontece)\b/.test(q)
 }
 const words:Record<string,number>={uma:1,um:1,duas:2,dois:2,tres:3,quatro:4,cinco:5,seis:6,sete:7,oito:8,nove:9,dez:10,quinze:15,vinte:20,trinta:30,cinquenta:50,cem:100}
@@ -35,4 +35,16 @@ export function canonicalAction(input:string){
   const stripped=input.replace(/^(?:eu\s+)?(?:quero que (?:voc[eê]|vc|c[eê])\s+|quero\s+|voc[eê] consegue\s+|vc consegue\s+|me ajuda a\s+)(criar|crie|cria|adicionar|adicione|adiciona|registrar|registre|registra|agendar|agende|agenda)\b/i, '$1')
   if(stripped===input&&/^agenda\b/i.test(stripped)&&!/^agenda\s+(?:um\s+)?(?:evento|compromisso)\b/i.test(stripped))return stripped
   return stripped.replace(/^(cria|adiciona|registra|agenda)\b/i,verb=>({cria:'crie',adiciona:'adicione',registra:'registre',agenda:'agende'}[verb.toLowerCase()]??verb))
+}
+
+// Accept a brief activity as a follow-up only to the immediately preceding
+// conditional clarification within the same authenticated conversation.
+export function isConditionalFollowup(input:string){
+  const q=normalizeQuestion(input)
+  return /^(?:fazer|vou fazer|criar uma tarefa para|me lembre de)\s+.{2,100}$/.test(q)||/^\d{1,3}\s+(?:flexao|flexoes|agachamentos?|abdominais?|minutos?|exercicios?)\b/.test(q)
+}
+export function resolveConditionalFollowup(input:string,prior:string|null){
+  if(!prior||!isConditionalFollowup(input)||!isConditionalRequest(prior)||parseReadingRule(prior))return input
+  const activity=/^(?:fazer|vou fazer|criar uma tarefa para|me lembre de)\b/i.test(input)?input:'vou fazer '+input
+  return prior.replace(/[.!?]+$/,'')+' '+activity
 }

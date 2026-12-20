@@ -297,6 +297,12 @@ try {
   await check('regra condicional de leitura: confirmação, contagem, idempotência e isolamento', async()=>{
     const opts={cookie:a.cookie}, other={cookie:b.cookie}
     const title='20 flexões'
+    const followupId=randomUUID()
+    const clarification=await request('/assistant/ask',{...opts,method:'POST',body:{question:'Quando eu ler 10 páginas',conversationId:followupId}})
+    assert.equal(clarification.data.intent,'automation.clarify')
+    const followup=await request('/assistant/ask',{...opts,method:'POST',body:{question:'20 flexões',conversationId:followupId}})
+    assert.equal(followup.data.intent,'automation.reading.preview')
+    assert.equal((await request('/assistant/actions/'+followup.data.actionProposal.id+'/cancel',{...opts,method:'POST'})).status,204)
     const reply=await request('/assistant/ask',{...opts,method:'POST',body:{question:'quero que voce monte um noegocio para min quando eu ler 10 pagian eu vou fazer 20 flexão',conversationId:randomUUID()}})
     assert.equal(reply.status,200)
     assert.equal(reply.data.intent,'automation.reading.preview')

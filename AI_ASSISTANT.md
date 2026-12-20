@@ -44,4 +44,6 @@ O motor interpreta condições antes de consultar módulos, reconhecendo os form
 
 A regra de leitura é uma proposta revisável. Após confirmação, cada registro manual de páginas na Biblioteca acumula progresso; a cada limiar cria uma tarefa, agrupando múltiplos ciclos do mesmo registro em uma tarefa com a contagem de ciclos na descrição. EPUB e livros físicos não têm página padronizada, portanto porcentagens do leitor não disparam regras. O usuário pode pausar ou excluir regras; páginas durante pausa não contam e tarefas anteriores permanecem. Registro idempotente por usuário e UUID, transação serializada, limite de 20 regras e 500 páginas por registro. Novos dados são exportados no JSON e excluídos junto da conta.
 
+Uma resposta breve de atividade pode completar uma condição de leitura incompleta apenas quando a última resposta foi um esclarecimento na mesma conversa e o contexto está ligado.
+
 Preferência de foco persistida em UserSettings (equilibrado, leitura, treino, estudo, organização), editável no assistente, usada no planejamento local. Nenhuma ação financeira ou agenda é gerada automaticamente pela regra. Outros tipos de gatilhos precisam de implementações futuras. Sem memória livre ou chat generalista ilimitado. Migração aditiva: 20261220043000_reading_rules.

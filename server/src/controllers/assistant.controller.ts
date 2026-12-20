@@ -1,4 +1,4 @@
-import { canonicalAction, isConditionalRequest, parseReadingRule, readingRuleSchema, normalizeIntent } from '../intelligence/intent/intent.js'
+import { canonicalAction, isConditionalRequest, parseReadingRule, readingRuleSchema, normalizeIntent, isConditionalFollowup, resolveConditionalFollowup } from '../intelligence/intent/intent.js'
 import { prepareReadingRule, executeReadingRule } from '../intelligence/intent/reading-rules.service.js'
 import { interpretNaturalRequest } from '../intelligence/providers/gemini.provider.js'
 import { findGuide } from '../services/app-guide.js'
@@ -39,7 +39,11 @@ export async function askAssistant(req:Request,res:Response){
   const previous = useContext && isFollowup(original)
     ? await prisma.assistantMessage.findFirst({where:{userId,conversationId,role:'user'},orderBy:{createdAt:'desc'},select:{content:true}})
     : null
-  const question=canonicalAction(resolveFollowup(original,previous?.content??null))
+  let question=canonicalAction(resolveFollowup(original,previous?.content??null))
+  if(useContext&&isConditionalFollowup(original)){
+    const recent=await prisma.assistantMessage.findMany({where:{userId,conversationId},orderBy:{createdAt:'desc'},take:2,select:{role:true,intent:true,content:true}})
+    if(recent[0]?.role==='assistant'&&recent[0].intent==='automation.clarify'&&recent[1]?.role==='user')question=resolveConditionalFollowup(original,recent[1].content)
+  }
   await prisma.assistantMessage.create({data:{userId,conversationId,role:'user',content:original}})
   // Conditional intent takes precedence over single-module queries, even with typos.
   if(isConditionalRequest(question)){
@@ -54,7 +58,7 @@ export async function askAssistant(req:Request,res:Response){
     }
     const actionProposal=rule?await prepareReadingRule(userId,conversationId,rule):undefined
     const content=rule?`Entendi! Você quer associar a leitura a uma tarefa: a cada ${rule.pages} páginas, vou criar a atividade “${rule.taskTitle}”. Registre as páginas na Biblioteca. Revise a regra e confirme para ativar. Nada foi criado ainda.`
-      :'Entendi que você quer uma automação condicional, não um relatório. Por enquanto posso criar uma tarefa a cada quantidade de páginas lidas. Informe a quantidade e a atividade juntas, por exemplo: “Sempre que eu ler 10 páginas, vou fazer 20 flexões”. Nada foi alterado.'
+      :'Entendi que você quer uma automação condicional, não um relatório. Por enquanto posso criar uma tarefa a cada quantidade de páginas lidas. Informe a quantidade e a atividade (ou complete a informação que falta), por exemplo: “Sempre que eu ler 10 páginas, vou fazer 20 flexões”. Nada foi alterado.'
     const intent=rule?'automation.reading.preview':'automation.clarify'
     const assistant=await prisma.assistantMessage.create({data:{userId,conversationId,role:'assistant',content,intent,evidenceJson:'[]'}})
     return res.json({answer:content,intent,evidence:[],suggestions:rule?[]:['Sempre que eu ler 10 páginas, vou fazer 20 flexões'],messageId:assistant.id,source:usedGemini?'gemini-action':'deterministic',toolsUsed:[],ai:null,...(actionProposal?{actionProposal}:{})})
