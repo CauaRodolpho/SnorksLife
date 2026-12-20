@@ -10,7 +10,9 @@ import { routeWithGeminiTools } from '../services/assistant-tool-router.service.
 import { cancelProposal, detectActionProposal, executeProposal } from '../services/assistant-actions.service.js'
 import { detectAutomationProposal, executeAutomationProposal } from '../services/assistant-automation.service.js'
 
-import { isExplicitAction, isRecurringRequest, hasUnsupportedPeriod, projectSafeQuery } from '../intelligence/context/safe-query.js'
+import { isExplicitAction, isRecurringRequest, hasUnsupportedPeriod } from '../intelligence/context/safe-query.js'
+
+import { planQuery } from '../intelligence/orchestrator/query-plan.js'
 
 const questionSchema=z.object({question:z.string().trim().min(2).max(500)})
 
@@ -64,9 +66,7 @@ export async function askAssistant(req:Request,res:Response){
   } else if (hasUnsupportedPeriod(parsed.data.question)) {
     result={intent:'query.clarify',answer:'Ainda não consigo comparar períodos anteriores com precisão pelo chat. Posso consultar seus registros de hoje, resumir os últimos 7 ou 30 dias ou abrir os relatórios.',evidence:[{label:'Relatórios',value:'Abrir',path:'/analytics'}],suggestions:['Como foi minha semana no geral?','Quanto gastei este mês?']}
   } else {
-    const query=projectSafeQuery(parsed.data.question)
-    // Explicit overview/multiple domains must not be swallowed by the first keyword.
-    const multi=query.overview || query.domains.length>1 || ((query.period==='today' || query.period==='week') && query.domains.some(domain=>domain==='finance'||domain==='workout'))
+    const multi=planQuery(parsed.data.question).prefersTools
     let toolResult=multi?await routeWithGeminiTools(userId,parsed.data.question):null
     if (toolResult) {
       result={answer:toolResult.answer,intent:toolResult.intent,evidence:toolResult.evidence,suggestions:toolResult.suggestions}
@@ -130,3 +130,4 @@ export async function cancelAssistantAction(req:Request,res:Response){
   if(!cancelled)return res.status(409).json({message:'A proposta não está mais pendente.'})
   return res.status(204).send()
 }
+
