@@ -294,6 +294,60 @@ try {
     assert.equal((await prisma.assistantActionProposal.findUnique({ where: { id: reply.data.actionProposal.id } })).status, 'cancelled')
     assert.equal(await prisma.task.count({ where: { userId: a.id, title } }), 0)
   })
+  await check('regra condicional de leitura: confirmação, contagem, idempotência e isolamento', async()=>{
+    const opts={cookie:a.cookie}, other={cookie:b.cookie}
+    // The full suite performs hundreds of requests from one loopback IP.
+    // Respect the unchanged application-wide limit before this new group.
+    const budget=await request('/library/reading-rules',opts)
+    assert.equal(budget.status,200)
+    const remaining=Number(budget.headers.get('ratelimit-remaining'))
+    const reset=Number(budget.headers.get('ratelimit-reset'))
+    if(remaining<55&&reset>0){
+      const wait=Math.min(61_000,Math.max(0,reset*1000-Date.now()+250))
+      await new Promise(resolve=>setTimeout(resolve,wait))
+    }
+    const title='20 flexões'
+    const followupId=randomUUID()
+    const clarification=await request('/assistant/ask',{...opts,method:'POST',body:{question:'Quando eu ler 10 páginas',conversationId:followupId}})
+    assert.equal(clarification.data.intent,'automation.clarify')
+    const followup=await request('/assistant/ask',{...opts,method:'POST',body:{question:'20 flexões',conversationId:followupId}})
+    assert.equal(followup.data.intent,'automation.reading.preview')
+    assert.equal((await request('/assistant/actions/'+followup.data.actionProposal.id+'/cancel',{...opts,method:'POST'})).status,204)
+    const reply=await request('/assistant/ask',{...opts,method:'POST',body:{question:'quero que voce monte um noegocio para min quando eu ler 10 pagian eu vou fazer 20 flexão',conversationId:randomUUID()}})
+    assert.equal(reply.status,200)
+    assert.equal(reply.data.intent,'automation.reading.preview')
+    const id=reply.data.actionProposal.id
+    assert.equal(await prisma.readingRule.count({where:{userId:a.id}}),0)
+    assert.equal((await request('/assistant/actions/'+id+'/confirm',{...other,method:'POST'})).status,404)
+    assert.equal((await request('/assistant/actions/'+id+'/confirm',{...opts,method:'POST'})).status,200)
+    assert.equal((await request('/assistant/actions/'+id+'/confirm',{...opts,method:'POST'})).status,409)
+    const rules=await request('/library/reading-rules',opts)
+    const rule=rules.data.rules[0]
+    assert.equal(rule.pages,10)
+    assert.equal(rule.taskTitle,title)
+    assert.equal((await request('/library/reading-rules',other)).data.rules.length,0)
+    assert.equal((await request('/library/reading-rules/'+rule.id,{...other,method:'PATCH',body:{isEnabled:false}})).status,404)
+    const first=await request('/library/reading-pages',{...opts,method:'POST',body:{requestId:randomUUID(),pages:6}})
+    assert.equal(first.status,200)
+    assert.equal(first.data.tasksCreated,0)
+    const requestId=randomUUID()
+    const second=await request('/library/reading-pages',{...opts,method:'POST',body:{requestId,pages:7}})
+    assert.equal(second.status,200)
+    assert.equal(second.data.tasksCreated,1)
+    assert.equal((await request('/library/reading-pages',{...opts,method:'POST',body:{requestId,pages:7}})).data.duplicate,true)
+    assert.equal((await request('/library/reading-rules',opts)).data.rules[0].remainder,3)
+    assert.equal(await prisma.task.count({where:{userId:a.id,title}}),1)
+    assert.equal(await prisma.task.count({where:{userId:b.id,title}}),0)
+    assert.equal((await request('/library/reading-rules/'+rule.id,{...opts,method:'PATCH',body:{isEnabled:false}})).status,204)
+    assert.equal((await request('/library/reading-pages',{...opts,method:'POST',body:{requestId:randomUUID(),pages:20}})).data.tasksCreated,0)
+    assert.equal((await request('/assistant/preference',{...opts,method:'PUT',body:{focus:'reading'}})).status,200)
+    assert.equal((await request('/assistant/preference',opts)).data.focus,'reading')
+    assert.equal((await request('/assistant/preference',other)).data.focus,'balanced')
+    const exportData=(await request('/privacy/export',opts)).data
+    assert.equal(exportData.readingRules.length,1)
+    assert.equal(exportData.readingPageLogs.length,3)
+    assert.equal((await request('/library/reading-rules/'+rule.id,{...opts,method:'DELETE'})).status,204)
+  })
   await check('confirmação concorrente executa uma única tarefa', async () => {
     const title = `Atomic-${randomUUID()}`
     const proposal = await prisma.assistantActionProposal.create({ data: { userId: a.id, actionType: 'create_task', payloadJson: JSON.stringify({ title }), expiresAt: new Date(Date.now() + 60_000) } })
@@ -321,6 +375,8 @@ try {
     assert.equal(exported.status, 200)
     assert.equal(JSON.stringify(exported.data).includes('passwordHash'), false)
     const csv = await request('/privacy/export?format=csv&module=finance', { cookie: a.cookie })
+    assert.equal(csv.status,200)
+    assert.equal(typeof csv.data,'string')
     assert.ok(csv.data.includes("'=1+1"))
   })
   await check('automação atrasada recupera uma única execução do dia', async () => {

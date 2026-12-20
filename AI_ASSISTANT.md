@@ -38,3 +38,12 @@ Memória contextual e sessões, ferramentas de todos os módulos, planejamento i
 
 ## Migrações e limitações
 Migrações aditivas `20261220030000_assistant_conversations` e `20261220031000_assistant_presentation`. Aplicar apenas após validação final em ambiente de teste. Não há memória persistente de preferências pessoais, streaming de tokens ou novas notificações agendadas por IA. O ditado depende de suporte e permissão no navegador.
+
+# Intelligence 3.0 — intenções e automações condicionais
+O motor interpreta condições antes de consultar módulos, reconhecendo os formatos informais de leitura e tarefa (incluindo "pagian" e "flexão"). Consultas continuam locais. Se a interpretação falhar e o usuário marcar a autorização para a próxima mensagem, o Gemini pode classificar apenas aquela mensagem em uma estrutura restrita de regra de leitura, tarefa simples, resumo de módulos, planejamento ou esclarecimento. Os limites de chamadas são compartilhados; não enviamos histórico, registros ou identificador de conta. Não existe execução direta de ferramentas pelo modelo.
+
+A regra de leitura é uma proposta revisável. Após confirmação, cada registro manual de páginas na Biblioteca acumula progresso; a cada limiar cria uma tarefa, agrupando múltiplos ciclos do mesmo registro em uma tarefa com a contagem de ciclos na descrição. EPUB e livros físicos não têm página padronizada, portanto porcentagens do leitor não disparam regras. O usuário pode pausar ou excluir regras; páginas durante pausa não contam e tarefas anteriores permanecem. Registro idempotente por usuário e UUID, transação serializada, limite de 20 regras e 500 páginas por registro. Novos dados são exportados no JSON e excluídos junto da conta.
+
+Uma resposta breve de atividade pode completar uma condição de leitura incompleta apenas quando a última resposta foi um esclarecimento na mesma conversa e o contexto está ligado.
+
+Preferência de foco persistida em UserSettings (equilibrado, leitura, treino, estudo, organização), editável no assistente, usada no planejamento local. Nenhuma ação financeira ou agenda é gerada automaticamente pela regra. Outros tipos de gatilhos precisam de implementações futuras. Sem memória livre ou chat generalista ilimitado. Migração aditiva: 20261220043000_reading_rules.

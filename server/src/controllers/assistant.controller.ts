@@ -1,3 +1,6 @@
+import { canonicalAction, isConditionalRequest, parseReadingRule, readingRuleSchema, normalizeIntent, isConditionalFollowup, resolveConditionalFollowup } from '../intelligence/intent/intent.js'
+import { prepareReadingRule, executeReadingRule } from '../intelligence/intent/reading-rules.service.js'
+import { interpretNaturalRequest } from '../intelligence/providers/gemini.provider.js'
 import { findGuide } from '../services/app-guide.js'
 import { routeId } from '../utils/request-params.js'
 import type { Request, Response } from 'express'
@@ -25,19 +28,41 @@ import { planQuery } from '../intelligence/orchestrator/query-plan.js'
 import { defaultConversation, isFollowup, resolveFollowup } from '../intelligence/memory/context.js'
 
 const conversationSchema=z.string().regex(/^(?:default|[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})$/i).default(defaultConversation)
-const questionSchema=z.object({question:z.string().trim().min(2).max(500),conversationId:conversationSchema,useContext:z.boolean().default(true)})
+const questionSchema=z.object({question:z.string().trim().min(2).max(500),conversationId:conversationSchema,useContext:z.boolean().default(true),allowGeminiText:z.boolean().default(false)})
 
 export async function askAssistant(req:Request,res:Response){
   const {userId}=req as AuthenticatedRequest
   const parsed=questionSchema.safeParse(req.body)
   if(!parsed.success)return res.status(400).json({message:parsed.error.issues[0]?.message??'Pergunta inválida.'})
 
-  const { conversationId, useContext, question: original } = parsed.data
+  const { conversationId, useContext, allowGeminiText, question: original } = parsed.data
   const previous = useContext && isFollowup(original)
     ? await prisma.assistantMessage.findFirst({where:{userId,conversationId,role:'user'},orderBy:{createdAt:'desc'},select:{content:true}})
     : null
-  const question=resolveFollowup(original,previous?.content??null)
+  let question=canonicalAction(resolveFollowup(original,previous?.content??null))
+  if(useContext&&isConditionalFollowup(original)){
+    const recent=await prisma.assistantMessage.findMany({where:{userId,conversationId},orderBy:{createdAt:'desc'},take:2,select:{role:true,intent:true,content:true}})
+    if(recent[0]?.role==='assistant'&&recent[0].intent==='automation.clarify'&&recent[1]?.role==='user')question=resolveConditionalFollowup(original,recent[1].content)
+  }
   await prisma.assistantMessage.create({data:{userId,conversationId,role:'user',content:original}})
+  // Conditional intent takes precedence over single-module queries, even with typos.
+  if(isConditionalRequest(question)){
+    let rule=parseReadingRule(question)
+    let usedGemini=false
+    if(!rule&&allowGeminiText&&!/\b(?:nao|nunca|uma unica vez|apenas uma vez)\b/.test(normalizeIntent(question))){
+      const interpreted=await interpretNaturalRequest(original,true)
+      if(interpreted?.kind==='reading_rule'){
+        const candidate=readingRuleSchema.safeParse({pages:interpreted.pages,taskTitle:interpreted.taskTitle})
+        if(candidate.success){rule=candidate.data;usedGemini=true}
+      }
+    }
+    const actionProposal=rule?await prepareReadingRule(userId,conversationId,rule):undefined
+    const content=rule?`Entendi! Você quer associar a leitura a uma tarefa: a cada ${rule.pages} páginas, vou criar a atividade “${rule.taskTitle}”. Registre as páginas na Biblioteca. Revise a regra e confirme para ativar. Nada foi criado ainda.`
+      :'Entendi que você quer uma automação condicional, não um relatório. Por enquanto posso criar uma tarefa a cada quantidade de páginas lidas. Informe a quantidade e a atividade (ou complete a informação que falta), por exemplo: “Sempre que eu ler 10 páginas, vou fazer 20 flexões”. Nada foi alterado.'
+    const intent=rule?'automation.reading.preview':'automation.clarify'
+    const assistant=await prisma.assistantMessage.create({data:{userId,conversationId,role:'assistant',content,intent,evidenceJson:'[]'}})
+    return res.json({answer:content,intent,evidence:[],suggestions:rule?[]:['Sempre que eu ler 10 páginas, vou fazer 20 flexões'],messageId:assistant.id,source:usedGemini?'gemini-action':'deterministic',toolsUsed:[],ai:null,...(actionProposal?{actionProposal}:{})})
+  }
   const help = findGuide(question)
   const actionRequested=!help && isExplicitAction(question)
   const localResult=help ? { intent: 'app.help', answer: `${help.description} ${help.example}`, evidence: [{ label: help.name, value: 'Abrir explicação', path: help.path }], suggestions: ['Como começar no SnorksLife?', 'Como usar os hábitos?', 'Qual a diferença entre tarefas e metas?'] } : null
@@ -54,7 +79,15 @@ export async function askAssistant(req:Request,res:Response){
     })
   }
 
-  const actionProposal=actionRequested && !isRecurringRequest(question)?await detectActionProposal(userId,question,conversationId):null
+  let actionProposal=actionRequested && !isRecurringRequest(question)?await detectActionProposal(userId,question,conversationId):null
+  let naturalAction=false
+  if(!actionProposal&&actionRequested&&allowGeminiText&&!isRecurringRequest(question)&&! /\b(?:nao|nunca|amanha|hoje|ontem|dia|horario|semana|mes|segunda|terca|quarta|quinta|sexta|sabado|domingo)\b|\d{1,2}[:h]/.test(normalizeIntent(question))){
+    const interpreted=await interpretNaturalRequest(original,true)
+    if(interpreted?.kind==='task'&&interpreted.taskTitle.trim()){
+      actionProposal=await detectActionProposal(userId,'Crie uma tarefa para '+interpreted.taskTitle,conversationId)
+      naturalAction=Boolean(actionProposal)
+    }
+  }
   if(actionProposal){
     const content=`Revise os dados abaixo antes de confirmar. Nada foi gravado ainda.`
     const assistant=await prisma.assistantMessage.create({
@@ -66,7 +99,7 @@ export async function askAssistant(req:Request,res:Response){
       evidence:[],
       suggestions:[],
       messageId:assistant.id,
-      source:'deterministic',
+      source:naturalAction?'gemini-action':'deterministic',
       toolsUsed:[],
       ai:null,
       actionProposal,
@@ -74,7 +107,7 @@ export async function askAssistant(req:Request,res:Response){
   }
   const agentResult=!localResult&&!actionRequested?(await planDay(userId,question)??await financeAgent(userId,question)??await fitnessAgent(userId,question)??await nutritionAgent(userId,question)??await libraryAgent(userId,question)??await productivityAgent(userId,question)):null
   let result: AssistantAnswer
-  let source:'gemini-tools'|'deterministic'='deterministic'
+  let source:'gemini-tools'|'gemini-router'|'deterministic'='deterministic'
   let toolsUsed:string[]=[]
   if (localResult) {
     result=localResult
@@ -97,6 +130,18 @@ export async function askAssistant(req:Request,res:Response){
       }
     }
     if(toolResult){ source=toolResult.source; toolsUsed=toolResult.tools }
+    if(result.intent==='unknown'&&allowGeminiText&&!toolResult){
+      const interpreted=await interpretNaturalRequest(original,true)
+      if(interpreted?.kind==='plan_day'||interpreted?.kind==='plan_week'){
+        const plan=await planDay(userId,interpreted.kind==='plan_day'?'planeje meu dia':'planeje minha semana')
+        if(plan){result=plan;source='gemini-router'}
+      }else if(interpreted?.kind==='summary'&&interpreted.domains?.length){
+        const labels={finance:'finanças',workout:'treinos',habit:'hábitos',task:'tarefas',goal:'metas',nutrition:'nutrição',calendar:'calendário',library:'biblioteca',productivity:'produtividade'} as const
+        const period=interpreted.days===1?'hoje':interpreted.days===30?'mês':'semana'
+        const read=await routeWithGeminiTools(userId,'Resumo '+interpreted.domains.map(d=>labels[d]).join(' e ')+' '+period,false)
+        if(read){result={...read,answer:'Interpretei seu pedido como um resumo dos módulos abaixo. '+read.answer};source='gemini-router';toolsUsed=read.tools}
+      }
+    }
   }
   const presentation=makePresentation(result.answer,result.chart)
   const assistant=await prisma.assistantMessage.create({
@@ -150,7 +195,7 @@ export async function confirmAssistantAction(req:Request,res:Response){
   const {userId}=req as AuthenticatedRequest
   try{
     const proposal=await prisma.assistantActionProposal.findFirst({where:{id:routeId(req),userId}})
-    const result=proposal?.actionType==='create_automation'
+    const result=proposal?.actionType==='create_reading_rule' ? await executeReadingRule(userId,routeId(req)) : proposal?.actionType==='create_automation'
       ? await executeAutomationProposal(userId,routeId(req))
       : await executeProposal(userId,routeId(req))
     const evidence=('results' in result ? result.results : [{label:result.label,path:result.path}]).map(item=>({label:item.label,value:'Concluído',path:item.path}))
@@ -160,6 +205,7 @@ export async function confirmAssistantAction(req:Request,res:Response){
     return res.json({messageId:assistant.id,answer:`${result.label} com sucesso.`,path:result.path,evidence})
   }catch(error){
     const code=error instanceof Error?error.message:''
+    if(code==='READING_RULE_LIMIT')return res.status(409).json({message:'Limite de 20 regras de leitura. Remova uma regra antes de criar outra.'})
     if(code==='PROPOSAL_NOT_FOUND')return res.status(404).json({message:'Proposta não encontrada.'})
     if(code==='PROPOSAL_EXPIRED')return res.status(410).json({message:'Esta proposta expirou. Faça o pedido novamente.'})
     if(code==='PROPOSAL_NOT_PENDING')return res.status(409).json({message:'Esta proposta já foi confirmada, cancelada ou expirou.'})
@@ -174,3 +220,17 @@ export async function cancelAssistantAction(req:Request,res:Response){
   return res.status(204).send()
 }
 
+
+const focusSchema=z.enum(['balanced','reading','fitness','study','organization'])
+export async function assistantPreference(req:Request,res:Response){
+  const {userId}=req as AuthenticatedRequest
+  const setting=await prisma.userSettings.findUnique({where:{userId},select:{assistantFocus:true}})
+  return res.json({focus:focusSchema.safeParse(setting?.assistantFocus).data??'balanced'})
+}
+export async function updateAssistantPreference(req:Request,res:Response){
+  const {userId}=req as AuthenticatedRequest
+  const focus=focusSchema.safeParse(req.body?.focus)
+  if(!focus.success)return res.status(400).json({message:'Preferência inválida.'})
+  await prisma.userSettings.upsert({where:{userId},create:{userId,assistantFocus:focus.data},update:{assistantFocus:focus.data}})
+  return res.json({focus:focus.data})
+}
