@@ -10,6 +10,7 @@ vi.mock('../services/assistant-ai.service.js', () => ({ getAssistantAiStatus: vi
 vi.mock('../services/assistant-tool-router.service.js', () => ({ routeWithGeminiTools: mocks.tools }))
 vi.mock('../services/assistant-actions.service.js', () => ({ detectActionProposal: mocks.action, cancelProposal: vi.fn(), executeProposal: vi.fn() }))
 vi.mock('../services/assistant-automation.service.js', () => ({ detectAutomationProposal: mocks.automation, executeAutomationProposal: vi.fn() }))
+vi.mock('../intelligence/agents/finance.agent.js', () => ({ financeAgent: vi.fn().mockResolvedValue(null) }))
 import { askAssistant } from '../controllers/assistant.controller.js'
 
 beforeEach(() => {
@@ -69,3 +70,4 @@ describe('assistant local-first', () => {
     expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ actionProposal: { id: 'proposal' } }))
   })
 })
+

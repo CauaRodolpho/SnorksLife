@@ -12,6 +12,7 @@ import { detectAutomationProposal, executeAutomationProposal } from '../services
 
 import { isExplicitAction, isRecurringRequest, hasUnsupportedPeriod } from '../intelligence/context/safe-query.js'
 
+import { financeAgent } from '../intelligence/agents/finance.agent.js'
 import { planQuery } from '../intelligence/orchestrator/query-plan.js'
 
 import { defaultConversation, isFollowup, resolveFollowup } from '../intelligence/memory/context.js'
@@ -64,6 +65,7 @@ export async function askAssistant(req:Request,res:Response){
       actionProposal,
     })
   }
+  const financeResult=!localResult&&!actionRequested?await financeAgent(userId,question):null
   let result: AssistantAnswer
   let source:'gemini-tools'|'deterministic'='deterministic'
   let toolsUsed:string[]=[]
@@ -71,6 +73,8 @@ export async function askAssistant(req:Request,res:Response){
     result=localResult
   } else if (actionRequested) {
     result={intent:'action.clarify',answer:'Ainda não entendi todos os dados para preparar essa ação. Nada foi alterado. Tente um dos formatos abaixo ou use o formulário do módulo.',evidence:[],suggestions:['Crie uma tarefa para estudar amanhã às 18h.','Registre R$ 50 de mercado como despesa hoje.','Toda segunda e quarta às 18h me lembre de estudar.']}
+  } else if (financeResult) {
+    result=financeResult
   } else if (hasUnsupportedPeriod(question)) {
     result={intent:'query.clarify',answer:'Ainda não consigo comparar períodos anteriores com precisão pelo chat. Posso consultar seus registros de hoje, resumir os últimos 7 ou 30 dias ou abrir os relatórios.',evidence:[{label:'Relatórios',value:'Abrir',path:'/analytics'}],suggestions:['Como foi minha semana no geral?','Quanto gastei este mês?']}
   } else {
