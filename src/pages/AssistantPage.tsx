@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Bot, Check, Copy, Plus, MessageSquare, ExternalLink, LoaderCircle, Send, Sparkles, Trash2, UserRound, X } from 'lucide-react'
 import { useNavigate } from 'react-router'
 import { AssistantBriefing } from '@/features/assistant/AssistantBriefing'
+import { VoiceInput } from '@/features/assistant/VoiceInput'
 import { AssistantChart } from '@/features/assistant/AssistantChart'
 import { Card } from '@/components/ui/Card'
 import { askAssistant, cancelAssistantAction, clearAssistantHistory, confirmAssistantAction, getAssistantHistory, getAssistantStatus, getAssistantConversations, type AssistantConversation, type AssistantActionProposal, type AssistantEvidence, type AssistantHistoryMessage } from '@/features/assistant/assistant.service'
@@ -170,6 +171,7 @@ export function AssistantPage(){
       <form onSubmit={(e)=>{e.preventDefault();void submit()}} className="border-t border-app-border bg-surface p-3 sm:p-4">
         <div className="flex items-end gap-2 rounded-2xl border border-app-border bg-app-bg p-2 focus-within:border-app-primary/60">
           <textarea aria-label="Mensagem para o assistente" rows={1} value={question} onChange={e=>setQuestion(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();void submit()}}} maxLength={500} placeholder="Pergunte sobre suas finanças, treinos, tarefas..." className="max-h-32 min-h-11 flex-1 resize-none bg-transparent px-2 py-2.5 text-sm text-app-text outline-none placeholder:text-app-muted"/>
+          <VoiceInput key={conversationId} disabled={sending} onTranscript={text=>setQuestion(current=>((current.trim()?current.trim()+' ':'')+text).slice(0,500))}/>
           <button disabled={sending||!question.trim()} className="grid size-11 shrink-0 place-items-center rounded-xl bg-app-primary text-white transition disabled:opacity-40" aria-label="Enviar pergunta"><Send size={18}/></button>
         </div>
         <p className="mt-2 px-1 text-[11px] text-app-muted">Consultas usam seus registros reais. Ações de escrita exigem pré-visualização e confirmação explícita antes de alterar o banco.</p>
