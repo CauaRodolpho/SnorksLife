@@ -1,6 +1,6 @@
 // No free-form text is ever returned by this projection. Each value is a fixed
 // vocabulary item, not a substring, name, date, amount, or record from the user.
-export const domainNames = ['finance','workout','habit','task','goal','nutrition','calendar'] as const
+export const domainNames = ['finance','workout','habit','task','goal','nutrition','calendar','library'] as const
 export type Domain = typeof domainNames[number]
 export type QueryPeriod = 'today' | 'week' | 'month' | 'unspecified'
 export type SafeQuery = { domains: Domain[]; period: QueryPeriod; overview: boolean }
@@ -16,6 +16,7 @@ const vocabulary: Record<Domain, RegExp> = {
   task: /\b(tarefas?|pendencias?|produtividade|afazeres)\b/,
   goal: /\b(metas?|objetivos?)\b/,
   nutrition: /\b(nutricao|alimentacao|refeicoes|agua|hidratacao|calorias|proteina)\b/,
+  library: /\b(livros?|biblioteca|estante|leitura|ler|audiolivros?)\b/,
   calendar: /\b(agenda|calendario|eventos?|compromissos?)\b/,
 }
 

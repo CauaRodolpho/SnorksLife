@@ -7,7 +7,7 @@ describe('planejador local', () => {
     expect(resolveTools(plan.domains, ['calendar','workout'])).toEqual(['get_workout_summary','get_finance_summary'])
   })
   it('não transforma consulta desconhecida em visão geral', () => {
-    expect(planQuery('Resumo do livro desconhecido').domains).toEqual([])
+    expect(planQuery('Resumo do filme desconhecido').domains).toEqual([])
     expect(planQuery('Como foi minha semana no geral?').domains.length).toBeGreaterThan(1)
   })
 })
