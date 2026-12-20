@@ -15,6 +15,7 @@ vi.mock('../intelligence/agents/fitness.agent.js', () => ({ fitnessAgent: vi.fn(
 vi.mock('../intelligence/agents/nutrition.agent.js', () => ({ nutritionAgent: vi.fn() }))
 vi.mock('../intelligence/agents/library.agent.js', () => ({ libraryAgent: vi.fn() }))
 vi.mock('../intelligence/agents/productivity.agent.js', () => ({ productivityAgent: vi.fn() }))
+vi.mock('../intelligence/planning/plan.service.js', () => ({ planDay: vi.fn() }))
 import { askAssistant } from '../controllers/assistant.controller.js'
 
 beforeEach(() => {
