@@ -12,6 +12,8 @@ import { detectAutomationProposal, executeAutomationProposal } from '../services
 
 import { isExplicitAction, isRecurringRequest, hasUnsupportedPeriod } from '../intelligence/context/safe-query.js'
 
+import { fitnessAgent } from '../intelligence/agents/fitness.agent.js'
+import { nutritionAgent } from '../intelligence/agents/nutrition.agent.js'
 import { financeAgent } from '../intelligence/agents/finance.agent.js'
 import { planQuery } from '../intelligence/orchestrator/query-plan.js'
 
@@ -65,7 +67,7 @@ export async function askAssistant(req:Request,res:Response){
       actionProposal,
     })
   }
-  const financeResult=!localResult&&!actionRequested?await financeAgent(userId,question):null
+  const financeResult=!localResult&&!actionRequested?(await financeAgent(userId,question)??await fitnessAgent(userId,question)??await nutritionAgent(userId,question)):null
   let result: AssistantAnswer
   let source:'gemini-tools'|'deterministic'='deterministic'
   let toolsUsed:string[]=[]

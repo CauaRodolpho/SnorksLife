@@ -11,6 +11,8 @@ vi.mock('../services/assistant-tool-router.service.js', () => ({ routeWithGemini
 vi.mock('../services/assistant-actions.service.js', () => ({ detectActionProposal: mocks.action, cancelProposal: vi.fn(), executeProposal: vi.fn() }))
 vi.mock('../services/assistant-automation.service.js', () => ({ detectAutomationProposal: mocks.automation, executeAutomationProposal: vi.fn() }))
 vi.mock('../intelligence/agents/finance.agent.js', () => ({ financeAgent: vi.fn().mockResolvedValue(null) }))
+vi.mock('../intelligence/agents/fitness.agent.js', () => ({ fitnessAgent: vi.fn() }))
+vi.mock('../intelligence/agents/nutrition.agent.js', () => ({ nutritionAgent: vi.fn() }))
 import { askAssistant } from '../controllers/assistant.controller.js'
 
 beforeEach(() => {

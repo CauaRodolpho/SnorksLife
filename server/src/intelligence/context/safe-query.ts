@@ -10,8 +10,8 @@ export function normalizeQuestion(input: string) {
 }
 
 const vocabulary: Record<Domain, RegExp> = {
-  finance: /\b(financas?|financeir[oa]s?|dinheiro|saldo|gastos?|despesas?|receitas?|movimentacoes|orcamento|paguei|gastei|recebi)\b/,
-  workout: /\b(treinos?|treinei|academia|exercicios?|cargas?|musculacao)\b/,
+  finance: /\b(financas?|financeir[oa]s?|dinheiro|saldo|gastos?|despesas?|receitas?|movimentacoes|orcamentos?|paguei|gastei|recebi)\b/,
+  workout: /\b(treinos?|treinei|academia|exercicios?|cargas?|musculacao|cardio|fichas?|series|repeticoes|volume)\b/,
   habit: /\b(habitos?|rotina|consistencia)\b/,
   task: /\b(tarefas?|pendencias?|produtividade|afazeres)\b/,
   goal: /\b(metas?|objetivos?)\b/,
@@ -45,3 +45,4 @@ export function isGlobalOverview(input: string) {
   const q=normalizeQuestion(input)
   return /^(?:como (?:foi|esta) (?:a )?(?:minha |meu |o |a )?(?:semana|mes|dia)(?: no geral)?|(?:me de |mostre )?(?:um )?resumo (?:da minha semana|do meu mes|do meu dia|semanal|mensal|diario)|visao geral)[?.!]*$/.test(q)
 }
+
