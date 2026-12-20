@@ -1,3 +1,5 @@
+import { productivitySummary } from '../intelligence/agents/productivity.agent.js'
+import { librarySummary } from '../intelligence/agents/library.agent.js'
 import { prisma } from '../config/prisma.js'
 
 const money=(cents:number)=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(cents/100)
@@ -12,6 +14,8 @@ export type ToolName =
   | 'get_goal_summary'
   | 'get_nutrition_summary'
   | 'get_calendar_summary'
+  | 'get_library_summary'
+  | 'get_productivity_summary'
 
 export interface ToolResult {
   tool:ToolName
@@ -27,6 +31,8 @@ function range(days:number){
 }
 
 export async function runAssistantTool(userId:string,name:ToolName,args:Record<string,unknown>={}):Promise<ToolResult>{
+  if(name==='get_library_summary')return librarySummary(userId)
+  if(name==='get_productivity_summary')return productivitySummary(userId,args.days===1?'hoje':args.days===30?'últimos 30 dias':'esta semana')
   const days=typeof args.days==='number'?Math.max(1,Math.min(Math.trunc(args.days),90)):7
   const {start,end}=range(days)
 
@@ -155,3 +161,4 @@ export function composeToolAnswer(results:ToolResult[],days=7){
     evidence:results.flatMap(r=>r.evidence).slice(0,12),
   }
 }
+

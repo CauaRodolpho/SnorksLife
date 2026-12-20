@@ -10,6 +10,12 @@ vi.mock('../services/assistant-ai.service.js', () => ({ getAssistantAiStatus: vi
 vi.mock('../services/assistant-tool-router.service.js', () => ({ routeWithGeminiTools: mocks.tools }))
 vi.mock('../services/assistant-actions.service.js', () => ({ detectActionProposal: mocks.action, cancelProposal: vi.fn(), executeProposal: vi.fn() }))
 vi.mock('../services/assistant-automation.service.js', () => ({ detectAutomationProposal: mocks.automation, executeAutomationProposal: vi.fn() }))
+vi.mock('../intelligence/agents/finance.agent.js', () => ({ financeAgent: vi.fn().mockResolvedValue(null) }))
+vi.mock('../intelligence/agents/fitness.agent.js', () => ({ fitnessAgent: vi.fn() }))
+vi.mock('../intelligence/agents/nutrition.agent.js', () => ({ nutritionAgent: vi.fn() }))
+vi.mock('../intelligence/agents/library.agent.js', () => ({ libraryAgent: vi.fn() }))
+vi.mock('../intelligence/agents/productivity.agent.js', () => ({ productivityAgent: vi.fn() }))
+vi.mock('../intelligence/planning/plan.service.js', () => ({ planDay: vi.fn() }))
 import { askAssistant } from '../controllers/assistant.controller.js'
 
 beforeEach(() => {
@@ -32,6 +38,7 @@ describe('assistant local-first', () => {
   it('pergunta sobre a semana continua consultando os dados', async () => {
     const res = { json: vi.fn() } as unknown as Response
     await askAssistant({ userId: 'user', body: { question: 'Como foi minha semana no geral?' } } as unknown as Request, res)
+    expect(mocks.tools).toHaveBeenCalledOnce()
     expect(mocks.answer).toHaveBeenCalledOnce()
     expect(res.json).not.toHaveBeenCalledWith(expect.objectContaining({ intent: 'app.help' }))
   })
@@ -44,11 +51,28 @@ describe('assistant local-first', () => {
     expect(mocks.tools).not.toHaveBeenCalled()
     expect(mocks.interpret).not.toHaveBeenCalled()
   })
+  it('não envia comandos desconhecidos ao provedor', async () => {
+    mocks.action.mockResolvedValue(null)
+    const res = { json: vi.fn() } as unknown as Response
+    await askAssistant({ userId: 'user', body: { question: 'Registre uma operação desconhecida' } } as unknown as Request, res)
+    expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ intent: 'action.clarify' }))
+    expect(mocks.tools).not.toHaveBeenCalled()
+    expect(mocks.answer).not.toHaveBeenCalled()
+  })
+  it('não apresenta o mês atual como se fosse o anterior', async () => {
+    const res = { json: vi.fn() } as unknown as Response
+    await askAssistant({ userId: 'user', body: { question: 'Quanto gastei no mês passado?' } } as unknown as Request, res)
+    expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ intent: 'query.clarify' }))
+    expect(mocks.answer).not.toHaveBeenCalled()
+    expect(mocks.tools).not.toHaveBeenCalled()
+  })
   it('pedido explícito de tarefa continua propondo confirmação', async () => {
     const res = { json: vi.fn() } as unknown as Response
     await askAssistant({ userId: 'user', body: { question: 'Crie uma tarefa para conferir meu saldo' } } as unknown as Request, res)
     expect(mocks.action).toHaveBeenCalledOnce()
+    expect(mocks.automation).not.toHaveBeenCalled()
     expect(mocks.answer).not.toHaveBeenCalled()
     expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ actionProposal: { id: 'proposal' } }))
   })
 })
+

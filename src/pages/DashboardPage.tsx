@@ -1,3 +1,4 @@
+import { AssistantBriefing } from '@/features/assistant/AssistantBriefing'
 import { TodayRoutineCard } from '@/features/dashboard/TodayRoutineCard'
 import { GettingStartedCard } from '@/features/getting-started/GettingStartedCard'
 import { useEffect, useState } from 'react'
@@ -129,6 +130,7 @@ export function DashboardPage() {
       <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {cards.map((card) => <SummaryCard key={card.label} {...card} />)}
       </section>
+      <AssistantBriefing/>
       <TodayRoutineCard habits={data.today.habits} onRefresh={loadDashboard} />
       <GettingStartedCard />
 
@@ -227,3 +229,4 @@ export function DashboardPage() {
     </div>
   )
 }
+

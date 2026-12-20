@@ -263,6 +263,37 @@ try {
     assert.equal(reply.data.source, 'deterministic')
     assert.ok((await request('/assistant/history', { cookie: a.cookie })).data.messages.length >= 2)
   })
+  await check('assistente local propõe tarefa sem Gemini e respeita isolamento de contas', async () => {
+    const title = 'Revisar relatorio ' + randomUUID()
+    const reply = await request('/assistant/ask', { cookie: a.cookie, method: 'POST', body: { question: 'Crie uma tarefa para ' + title } })
+    assert.equal(reply.status, 200)
+    assert.equal(reply.data.source, 'deterministic')
+    assert.equal(reply.data.intent, 'action.preview')
+    const id = reply.data.actionProposal.id
+    assert.equal(await prisma.task.count({ where: { userId: a.id, title } }), 0)
+    assert.equal((await request('/assistant/actions/' + id + '/confirm', { cookie: b.cookie, method: 'POST' })).status, 404)
+    assert.equal((await request('/assistant/actions/' + id + '/confirm', { cookie: a.cookie, method: 'POST' })).status, 200)
+    assert.equal(await prisma.task.count({ where: { userId: a.id, title } }), 1)
+    assert.equal(await prisma.task.count({ where: { userId: b.id, title } }), 0)
+  })
+  await check('conversas independentes, briefing e cancelamento ao limpar', async () => {
+    const conversationId = randomUUID(), title = 'Sessao separada ' + randomUUID()
+    const path = '/assistant/history?conversationId=' + conversationId
+    const reply = await request('/assistant/ask', { cookie: a.cookie, method: 'POST', body: { question: 'Crie uma tarefa para ' + title, conversationId, useContext: false } })
+    assert.equal(reply.status, 200)
+    assert.equal(reply.data.intent, 'action.preview')
+    assert.equal((await request(path, { cookie: a.cookie })).data.messages.length, 2)
+    assert.equal((await request(path, { cookie: b.cookie })).data.messages.length, 0)
+    const sessions = await request('/assistant/conversations', { cookie: a.cookie })
+    assert.ok(sessions.data.conversations.some(session => session.id === conversationId))
+    assert.ok(!(await request('/assistant/conversations', { cookie: b.cookie })).data.conversations.some(session => session.id === conversationId))
+    assert.equal((await request('/assistant/briefing?period=week', { cookie: a.cookie })).status, 200)
+    assert.equal((await request(path, { cookie: a.cookie, method: 'DELETE' })).status, 204)
+    assert.equal((await request(path, { cookie: a.cookie })).data.messages.length, 0)
+    assert.ok((await request('/assistant/history', { cookie: a.cookie })).data.messages.length >= 2)
+    assert.equal((await prisma.assistantActionProposal.findUnique({ where: { id: reply.data.actionProposal.id } })).status, 'cancelled')
+    assert.equal(await prisma.task.count({ where: { userId: a.id, title } }), 0)
+  })
   await check('confirmação concorrente executa uma única tarefa', async () => {
     const title = `Atomic-${randomUUID()}`
     const proposal = await prisma.assistantActionProposal.create({ data: { userId: a.id, actionType: 'create_task', payloadJson: JSON.stringify({ title }), expiresAt: new Date(Date.now() + 60_000) } })
@@ -330,3 +361,4 @@ try {
   await prisma.$disconnect()
   globalThis.fetch = upstreamFetch
 }
+

@@ -1,42 +1,40 @@
-# SnorksLife Assistente — Fase 22.1 (Gemini + local-first)
+# SnorksLife Intelligence 2.0 — Fundação (Fase 1)
 
-## Prioridade: custo zero
-O SnorksLife tenta interpretar cada pergunta localmente primeiro.
+## Arquitetura
+- `intelligence/context/safe-query.ts`: sinais de domínio, período e intenção explícita.
+- `intelligence/providers/gemini.provider.ts`: cliente único, entrada e saída validadas, limite local (5 chamadas/minuto por processo), timeout e cooldown de 30s após falha.
+- `intelligence/tools/local-actions.ts`: extração local de comandos estruturados em português; nenhum título, valor, nome, data pessoal ou registro sai do backend.
+- `services/assistant-tool-router.service.ts`: consultas por domínio usando Prisma e identificador da sessão; uma chamada externa no máximo, apenas para priorizar uma consulta ambígua de múltiplos módulos.
+- `controllers/assistant.controller.ts`: consulta local, confirmação explícita para ações e fallback sem IA; histórico permanece no PostgreSQL.
 
-Fluxo:
-1. usuário envia a pergunta;
-2. roteador determinístico local tenta reconhecer a intenção;
-3. se reconhecer, consulta o PostgreSQL sem chamar IA externa;
-4. somente se o resultado local for `unknown`, o backend chama Gemini;
-5. Gemini devolve uma intenção estruturada;
-6. o backend executa a consulta determinística;
-7. Prisma/PostgreSQL continuam sendo a fonte dos números.
+## Privacidade e custos
+A API gratuita recebe somente categorias fixas (ex.: finance/workout), período genérico e indicador de resumo. Não recebe perguntas originais, histórico, credenciais ou resultados de consultas. O modelo não pode adicionar categorias fora dos sinais projetados. Não há chamadas automáticas para cadastros, automações ou consultas simples. A configuração `GEMINI_API_KEY` e `GEMINI_MODEL` segue exclusivamente no backend; sem chave, o assistente continua local. O limite interno é conservador por processo; não substitui cotas do Google ou um limite distribuído.
 
-Isso reduz chamadas externas e prioriza o Free Tier.
+## Comandos suportados nesta fundação
+- Crie uma tarefa para estudar amanhã às 18h.
+- Registre R$ 50 de mercado como despesa hoje.
+- Crie uma tarefa para treinar amanhã às 18h e coloque também no calendário.
+- Toda segunda, quarta e sexta às 18h me lembre de treinar.
 
-## Gemini
-SDK oficial: `@google/genai`.
+A gramática local é deliberadamente limitada: comandos não reconhecidos retornam exemplos, sem inventar dados. Eventos exigem dia e horário. Horários relativos usam America/Sao_Paulo. Propostas antigas mantêm a validação e confirmação existentes; não há alterações de schema, dependências ou banco. Comparações históricas ainda não implementadas retornam esclarecimento, evitando atribuir o mês atual ao anterior.
 
-```env
-GEMINI_API_KEY=...
-GEMINI_MODEL=gemini-3.1-flash-lite
-```
+## Próximas fases
+Memória contextual e sessões, ferramentas de todos os módulos, planejamento integrado, visualização e sugestões proativas. Fase 1 preserva as rotas e contratos do assistente; melhorias de escopo avançam após testes de integração.
 
-A chave fica apenas no backend.
 
-## Dados enviados ao Gemini
-Somente o texto da pergunta que não foi entendido localmente.
-O Gemini não recebe acesso direto ao PostgreSQL nem recebe um dump dos dados do usuário.
+# Evolução — fases 2 a 13
+- Consultas: registro de ferramentas permitidas, agentes por domínio, resultados parciais quando uma ferramenta falha.
+- Conversas: histórico separado por sessão, continuação contextual curta e opção para desativar contexto. Limpeza cancela propostas pendentes da conversa.
+- Finanças e saúde: períodos explícitos, comparação mês atual parcial/mês anterior completo, orçamentos, registros de treino e nutrição. Nenhuma dieta ou prescrição é gerada.
+- Biblioteca: métricas de leitura e descoberta por catálogo externo, sem armazenar conteúdo dos livros no código.
+- Produtividade: foco concluído sem duplicar intervalos sobrepostos, tarefas e planejamento semanal consultivo.
+- Apresentação: respostas estruturadas, gráfico financeiro, evidências e cópia de resposta.
+- Briefing: resumo sob demanda de registros reais, sem chamadas do Gemini.
+- Ditado: reconhecimento opcional do navegador, mediante confirmação, com edição antes de enviar. O navegador pode usar reconhecimento remoto; o app não envia diretamente áudio ao Gemini.
+- Segurança: limites por IP e conta, validação estrita, cache temporário de até 100 classificações genéricas (5 minutos) e orçamento de chamadas por processo.
 
-## Structured Output
-O classificador aceita apenas intenções pré-definidas e retorna JSON estruturado com:
-- `intent`
-- `confidence`
+## Configuração do orçamento
+`GEMINI_MAX_REQUESTS_PER_MINUTE=5` (0–60) e `GEMINI_MAX_REQUESTS_PER_DAY=100` (0–10000). Janelas móveis, por processo; zero impede novas chamadas, mas não é garantia de custo zero para outros serviços ou instâncias. O cache não armazena identificação, mensagens ou registros pessoais. A API mantém o fallback determinístico.
 
-Confidence abaixo de 0.55 ou intenção `unknown` não executam uma consulta nova.
-
-## Fallback
-Sem `GEMINI_API_KEY`, se a pergunta local não for reconhecida, o sistema informa que ainda não consegue responder com segurança.
-
-## Observação sobre Free Tier
-Disponibilidade, limites e termos do Free Tier são definidos pelo Google e podem mudar. Consulte a página oficial de pricing/rate limits antes de produção.
+## Migrações e limitações
+Migrações aditivas `20261220030000_assistant_conversations` e `20261220031000_assistant_presentation`. Aplicar apenas após validação final em ambiente de teste. Não há memória persistente de preferências pessoais, streaming de tokens ou novas notificações agendadas por IA. O ditado depende de suporte e permissão no navegador.

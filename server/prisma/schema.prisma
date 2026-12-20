@@ -314,20 +314,24 @@ model PushSubscription {
 
 model AssistantMessage {
   id           String   @id @default(cuid())
+  conversationId String @default("default")
   userId       String
   role         String
   content      String
   intent       String?
   evidenceJson String?
+  presentationJson String?
   createdAt    DateTime @default(now())
   user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, createdAt])
+  @@index([userId, conversationId, createdAt])
 }
 
 
 model AssistantActionProposal {
   id          String   @id @default(cuid())
+  conversationId String @default("default")
   userId      String
   actionType  String
   payloadJson String
@@ -340,6 +344,7 @@ model AssistantActionProposal {
   user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, status, createdAt])
+  @@index([userId, conversationId, createdAt])
 }
 
 
@@ -524,3 +529,4 @@ model FocusSession {
  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
  @@index([userId,startedAt])
 }
+

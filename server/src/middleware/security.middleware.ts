@@ -45,12 +45,13 @@ export function verifyWriteOrigin(req:Request,res:Response,next:NextFunction){
   next()
 }
 
-export function rateLimit(options:{windowMs:number;limit:number;prefix:string;maxBuckets?:number}){
+export function rateLimit(options:{windowMs:number;limit:number;prefix:string;maxBuckets?:number;identity?:'user'|'ip'}){
   const limiterBuckets = new Map<string, Bucket>()
   const capacity = options.maxBuckets ?? MAX_BUCKETS
   return (req:Request,res:Response,next:NextFunction)=>{
     const now=Date.now()
-    const identity=req.ip||req.socket.remoteAddress||'unknown'
+    const userId=(req as Request & {userId?:string}).userId
+    const identity=options.identity==='user'&&userId?userId:req.ip||req.socket.remoteAddress||'unknown'
     const key=`${options.prefix}:${identity}`
     let bucket=limiterBuckets.get(key)
     if(!bucket||bucket.resetAt<=now){
@@ -80,3 +81,4 @@ export function rateLimit(options:{windowMs:number;limit:number;prefix:string;ma
 
 export const authLimiter=rateLimit({windowMs:15*60*1000,limit:10,prefix:'auth'})
 export const apiLimiter=rateLimit({windowMs:60*1000,limit:180,prefix:'api'})
+

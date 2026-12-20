@@ -23,6 +23,11 @@ export interface AssistantActionProposal {
   expiresAt:string
 }
 
+export interface AssistantPresentation {
+  paragraphs:string[]
+  chart?:{title:string;unit:'BRL'|'min'|'count';points:{label:string;value:number}[]}
+}
+export interface AssistantConversation {id:string;title:string;updatedAt:string|null}
 export interface AssistantReply {
   answer: string
   intent: string
@@ -33,6 +38,7 @@ export interface AssistantReply {
   ai: { confidence:number } | null
   toolsUsed: string[]
   actionProposal?: AssistantActionProposal
+  presentation?: AssistantPresentation
 }
 
 export interface AssistantHistoryMessage {
@@ -42,16 +48,19 @@ export interface AssistantHistoryMessage {
   intent?: string | null
   evidence: AssistantEvidence[]
   createdAt: string
+  presentation?: AssistantPresentation
 }
 
-export const askAssistant = (question:string) =>
-  http<AssistantReply>('/assistant/ask',{method:'POST',body:JSON.stringify({question})})
+export const askAssistant = (question:string,conversationId='default',useContext=true) =>
+  http<AssistantReply>('/assistant/ask',{method:'POST',body:JSON.stringify({question,conversationId,useContext})})
 
-export const getAssistantHistory = () =>
-  http<{messages:AssistantHistoryMessage[]}>('/assistant/history')
+export const getAssistantHistory = (conversationId='default') =>
+  http<{messages:AssistantHistoryMessage[]}>(`/assistant/history?conversationId=${encodeURIComponent(conversationId)}`)
 
-export const clearAssistantHistory = () =>
-  http<void>('/assistant/history',{method:'DELETE'})
+export const getAssistantConversations = () => http<{conversations:AssistantConversation[]}>('/assistant/conversations')
+
+export const clearAssistantHistory = (conversationId='default') =>
+  http<void>(`/assistant/history?conversationId=${encodeURIComponent(conversationId)}`,{method:'DELETE'})
 
 export const getAssistantStatus = () => http<{enabled:boolean;provider:'gemini'|null;model:string|null;strategy:'local-first'}>('/assistant/status')
 
@@ -60,3 +69,7 @@ export const confirmAssistantAction = (id:string) =>
 
 export const cancelAssistantAction = (id:string) =>
   http<void>(`/assistant/actions/${id}/cancel`,{method:'POST'})
+
+
+export type BriefingPeriod='day'|'week'|'month'
+export const getAssistantBriefing=(period:BriefingPeriod)=>http<{period:BriefingPeriod;days:number;generatedAt:string;items:{id:string;title:string;description:string;path:string}[]}>(`/assistant/briefing?period=${period}`)
