@@ -14,22 +14,30 @@ import { isExplicitAction, isRecurringRequest, hasUnsupportedPeriod } from '../i
 
 import { planQuery } from '../intelligence/orchestrator/query-plan.js'
 
-const questionSchema=z.object({question:z.string().trim().min(2).max(500)})
+import { defaultConversation, isFollowup, resolveFollowup } from '../intelligence/memory/context.js'
+
+const conversationSchema=z.string().regex(/^(?:default|[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})$/i).default(defaultConversation)
+const questionSchema=z.object({question:z.string().trim().min(2).max(500),conversationId:conversationSchema,useContext:z.boolean().default(true)})
 
 export async function askAssistant(req:Request,res:Response){
   const {userId}=req as AuthenticatedRequest
   const parsed=questionSchema.safeParse(req.body)
   if(!parsed.success)return res.status(400).json({message:parsed.error.issues[0]?.message??'Pergunta inválida.'})
 
-  await prisma.assistantMessage.create({data:{userId,role:'user',content:parsed.data.question}})
-  const help = findGuide(parsed.data.question)
-  const actionRequested=!help && isExplicitAction(parsed.data.question)
+  const { conversationId, useContext, question: original } = parsed.data
+  const previous = useContext && isFollowup(original)
+    ? await prisma.assistantMessage.findFirst({where:{userId,conversationId,role:'user'},orderBy:{createdAt:'desc'},select:{content:true}})
+    : null
+  const question=resolveFollowup(original,previous?.content??null)
+  await prisma.assistantMessage.create({data:{userId,conversationId,role:'user',content:original}})
+  const help = findGuide(question)
+  const actionRequested=!help && isExplicitAction(question)
   const localResult=help ? { intent: 'app.help', answer: `${help.description} ${help.example}`, evidence: [{ label: help.name, value: 'Abrir explicação', path: help.path }], suggestions: ['Como começar no SnorksLife?', 'Como usar os hábitos?', 'Qual a diferença entre tarefas e metas?'] } : null
-  const automationProposal=actionRequested && isRecurringRequest(parsed.data.question)?await detectAutomationProposal(userId,parsed.data.question):null
+  const automationProposal=actionRequested && isRecurringRequest(question)?await detectAutomationProposal(userId,question,conversationId):null
   if(automationProposal){
     const content='Revise a automação abaixo antes de confirmar. Ela ainda não foi criada.'
     const assistant=await prisma.assistantMessage.create({
-      data:{userId,role:'assistant',content,intent:'automation.preview',evidenceJson:JSON.stringify([])}
+      data:{userId,conversationId,role:'assistant',content,intent:'automation.preview',evidenceJson:JSON.stringify([])}
     })
     return res.json({
       answer:content,intent:'automation.preview',evidence:[],suggestions:[],
@@ -38,11 +46,11 @@ export async function askAssistant(req:Request,res:Response){
     })
   }
 
-  const actionProposal=actionRequested && !isRecurringRequest(parsed.data.question)?await detectActionProposal(userId,parsed.data.question):null
+  const actionProposal=actionRequested && !isRecurringRequest(question)?await detectActionProposal(userId,question,conversationId):null
   if(actionProposal){
     const content=`Revise os dados abaixo antes de confirmar. Nada foi gravado ainda.`
     const assistant=await prisma.assistantMessage.create({
-      data:{userId,role:'assistant',content,intent:'action.preview',evidenceJson:JSON.stringify([])}
+      data:{userId,conversationId,role:'assistant',content,intent:'action.preview',evidenceJson:JSON.stringify([])}
     })
     return res.json({
       answer:content,
@@ -63,37 +71,54 @@ export async function askAssistant(req:Request,res:Response){
     result=localResult
   } else if (actionRequested) {
     result={intent:'action.clarify',answer:'Ainda não entendi todos os dados para preparar essa ação. Nada foi alterado. Tente um dos formatos abaixo ou use o formulário do módulo.',evidence:[],suggestions:['Crie uma tarefa para estudar amanhã às 18h.','Registre R$ 50 de mercado como despesa hoje.','Toda segunda e quarta às 18h me lembre de estudar.']}
-  } else if (hasUnsupportedPeriod(parsed.data.question)) {
+  } else if (hasUnsupportedPeriod(question)) {
     result={intent:'query.clarify',answer:'Ainda não consigo comparar períodos anteriores com precisão pelo chat. Posso consultar seus registros de hoje, resumir os últimos 7 ou 30 dias ou abrir os relatórios.',evidence:[{label:'Relatórios',value:'Abrir',path:'/analytics'}],suggestions:['Como foi minha semana no geral?','Quanto gastei este mês?']}
   } else {
-    const multi=planQuery(parsed.data.question).prefersTools
-    let toolResult=multi?await routeWithGeminiTools(userId,parsed.data.question):null
+    const multi=planQuery(question).prefersTools
+    let toolResult=multi?await routeWithGeminiTools(userId,question):null
     if (toolResult) {
       result={answer:toolResult.answer,intent:toolResult.intent,evidence:toolResult.evidence,suggestions:toolResult.suggestions}
     } else {
-      result=await answerAssistant(userId,parsed.data.question)
+      result=await answerAssistant(userId,question)
       if (result.intent==='unknown' && !multi) {
-        toolResult=await routeWithGeminiTools(userId,parsed.data.question)
+        toolResult=await routeWithGeminiTools(userId,question)
         if(toolResult)result=toolResult
       }
     }
     if(toolResult){ source=toolResult.source; toolsUsed=toolResult.tools }
   }
   const assistant=await prisma.assistantMessage.create({
-    data:{userId,role:'assistant',content:result.answer,intent:result.intent,evidenceJson:JSON.stringify(result.evidence)}
+    data:{userId,conversationId,role:'assistant',content:result.answer,intent:result.intent,evidenceJson:JSON.stringify(result.evidence)}
   })
   return res.json({...result,messageId:assistant.id,source,toolsUsed,ai:null})
 }
 
+export async function assistantConversations(req:Request,res:Response){
+  const {userId}=req as AuthenticatedRequest
+  const groups=await prisma.assistantMessage.groupBy({by:['conversationId'],where:{userId},_max:{createdAt:true},orderBy:{_max:{createdAt:'desc'}},take:50})
+  const conversations=await Promise.all(groups.map(async group=>{
+    const first=await prisma.assistantMessage.findFirst({where:{userId,conversationId:group.conversationId,role:'user'},orderBy:{createdAt:'asc'},select:{content:true}})
+    return {id:group.conversationId,title:first?.content.slice(0,70)??'Conversa',updatedAt:group._max.createdAt}
+  }))
+  return res.json({conversations})
+}
+
 export async function assistantHistory(req:Request,res:Response){
   const {userId}=req as AuthenticatedRequest
-  const messages=(await prisma.assistantMessage.findMany({where:{userId},orderBy:{createdAt:'desc'},take:100})).reverse()
+  const session=conversationSchema.safeParse(req.query.conversationId)
+  if(!session.success)return res.status(400).json({message:'Conversa inválida.'})
+  const messages=(await prisma.assistantMessage.findMany({where:{userId,conversationId:session.data},orderBy:{createdAt:'desc'},take:100})).reverse()
   return res.json({messages:messages.map(m=>({id:m.id,role:m.role,content:m.content,intent:m.intent,evidence:m.evidenceJson?JSON.parse(m.evidenceJson):[],createdAt:m.createdAt}))})
 }
 
 export async function clearAssistantHistory(req:Request,res:Response){
   const {userId}=req as AuthenticatedRequest
-  await prisma.assistantMessage.deleteMany({where:{userId}})
+  const session=conversationSchema.safeParse(req.query.conversationId)
+  if(!session.success)return res.status(400).json({message:'Conversa inválida.'})
+  await prisma.$transaction([
+    prisma.assistantMessage.deleteMany({where:{userId,conversationId:session.data}}),
+    prisma.assistantActionProposal.updateMany({where:{userId,conversationId:session.data,status:'pending'},data:{status:'cancelled',cancelledAt:new Date()}})
+  ])
   return res.status(204).send()
 }
 
@@ -112,7 +137,7 @@ export async function confirmAssistantAction(req:Request,res:Response){
       : await executeProposal(userId,routeId(req))
     const evidence=('results' in result ? result.results : [{label:result.label,path:result.path}]).map(item=>({label:item.label,value:'Concluído',path:item.path}))
     const assistant=await prisma.assistantMessage.create({
-      data:{userId,role:'assistant',content:`${result.label} com sucesso.`,intent:'action.executed',evidenceJson:JSON.stringify(evidence)}
+      data:{userId,conversationId:proposal?.conversationId??defaultConversation,role:'assistant',content:`${result.label} com sucesso.`,intent:'action.executed',evidenceJson:JSON.stringify(evidence)}
     })
     return res.json({messageId:assistant.id,answer:`${result.label} com sucesso.`,path:result.path,evidence})
   }catch(error){

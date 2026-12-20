@@ -10,7 +10,7 @@ export interface AutomationProposal {
   expiresAt:string
 }
 
-export async function detectAutomationProposal(userId:string,question:string){
+export async function detectAutomationProposal(userId:string,question:string,conversationId='default'){
   try{
     const args=parseLocalAutomation(question)
     if(!args)return null
@@ -20,7 +20,7 @@ export async function detectAutomationProposal(userId:string,question:string){
     const expiresAt=new Date(Date.now()+15*60*1000)
     const proposal=await prisma.assistantActionProposal.create({
       data:{
-        userId,actionType:'create_automation',
+        userId,conversationId,actionType:'create_automation',
         payloadJson:JSON.stringify({version:1,automation:{...parsed.data,payload}}),
         expiresAt,
       },
@@ -71,3 +71,4 @@ export async function executeAutomationProposal(userId:string,id:string){
   })
   return {path:'/automations',label:'Automação criada',id:result.id}
 }
+

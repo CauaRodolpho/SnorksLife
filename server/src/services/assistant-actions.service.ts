@@ -97,7 +97,7 @@ function parseCall(call:LocalCall):StoredAction|null{
   return null
 }
 
-export async function detectActionProposal(userId:string,question:string){
+export async function detectActionProposal(userId:string,question:string,conversationId='default'){
   try{
     const calls=parseLocalActions(question).slice(0,5)
 
@@ -113,7 +113,7 @@ export async function detectActionProposal(userId:string,question:string){
     const expiresAt=new Date(Date.now()+15*60*1000)
     const actionType:ActionType=actions.length===1?actions[0]!.actionType:'composite'
     const proposal=await prisma.assistantActionProposal.create({
-      data:{userId,actionType,payloadJson:JSON.stringify({version:2,actions}),expiresAt},
+      data:{userId,conversationId,actionType,payloadJson:JSON.stringify({version:2,actions}),expiresAt},
     })
     return proposalView(proposal.id,actions,expiresAt)
   }catch(error){
@@ -199,3 +199,4 @@ export async function cancelProposal(userId:string,id:string){
   const cancelled=await prisma.assistantActionProposal.updateMany({where:{id,userId,status:'pending'},data:{status:'cancelled',cancelledAt:new Date()}})
   return cancelled.count===1
 }
+
