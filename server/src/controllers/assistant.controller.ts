@@ -1,6 +1,6 @@
-import { canonicalAction, isConditionalRequest, parseReadingRule, readingRuleSchema, normalizeIntent, isConditionalFollowup, resolveConditionalFollowup } from '../intelligence/intent/intent.js'
+import { canonicalAction, isConditionalRequest, parseReadingRule, isConditionalFollowup, resolveConditionalFollowup } from '../intelligence/intent/intent.js'
 import { prepareReadingRule, executeReadingRule } from '../intelligence/intent/reading-rules.service.js'
-import { interpretNaturalRequest } from '../intelligence/providers/gemini.provider.js'
+import { generatePublicReply } from '../intelligence/providers/gemini.provider.js'
 import { findGuide } from '../services/app-guide.js'
 import { routeId } from '../utils/request-params.js'
 import type { Request, Response } from 'express'
@@ -17,29 +17,30 @@ import { isExplicitAction, isRecurringRequest, hasUnsupportedPeriod } from '../i
 
 import { makePresentation, readPresentation } from '../intelligence/presentation/response.js'
 import { getBriefing } from '../intelligence/insights/briefing.service.js'
-import { planDay } from '../intelligence/planning/plan.service.js'
+import { planDay, isPlanningRequest } from '../intelligence/planning/plan.service.js'
 import { productivityAgent } from '../intelligence/agents/productivity.agent.js'
 import { libraryAgent } from '../intelligence/agents/library.agent.js'
 import { fitnessAgent } from '../intelligence/agents/fitness.agent.js'
 import { nutritionAgent } from '../intelligence/agents/nutrition.agent.js'
 import { financeAgent } from '../intelligence/agents/finance.agent.js'
+import { conversationIntent, isPublicFollowup, publicFollowup } from '../intelligence/orchestrator/conversation-intent.js'
 import { planQuery } from '../intelligence/orchestrator/query-plan.js'
 
 import { defaultConversation, isFollowup, resolveFollowup } from '../intelligence/memory/context.js'
 
 const conversationSchema=z.string().regex(/^(?:default|[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})$/i).default(defaultConversation)
-const questionSchema=z.object({question:z.string().trim().min(2).max(500),conversationId:conversationSchema,useContext:z.boolean().default(true),allowGeminiText:z.boolean().default(false)})
+const questionSchema=z.object({question:z.string().trim().min(2).max(500),conversationId:conversationSchema,useContext:z.boolean().default(true)})
 
 export async function askAssistant(req:Request,res:Response){
   const {userId}=req as AuthenticatedRequest
   const parsed=questionSchema.safeParse(req.body)
   if(!parsed.success)return res.status(400).json({message:parsed.error.issues[0]?.message??'Pergunta inválida.'})
 
-  const { conversationId, useContext, allowGeminiText, question: original } = parsed.data
-  const previous = useContext && isFollowup(original)
+  const { conversationId, useContext, question: original } = parsed.data
+  const previous = useContext && (isFollowup(original)||isPublicFollowup(original))
     ? await prisma.assistantMessage.findFirst({where:{userId,conversationId,role:'user'},orderBy:{createdAt:'desc'},select:{content:true}})
     : null
-  let question=canonicalAction(resolveFollowup(original,previous?.content??null))
+  let question=canonicalAction(resolveFollowup(original,previous&&conversationIntent(previous.content).kind==='personal'?previous.content:null))
   if(useContext&&isConditionalFollowup(original)){
     const recent=await prisma.assistantMessage.findMany({where:{userId,conversationId},orderBy:{createdAt:'desc'},take:2,select:{role:true,intent:true,content:true}})
     if(recent[0]?.role==='assistant'&&recent[0].intent==='automation.clarify'&&recent[1]?.role==='user')question=resolveConditionalFollowup(original,recent[1].content)
@@ -47,21 +48,13 @@ export async function askAssistant(req:Request,res:Response){
   await prisma.assistantMessage.create({data:{userId,conversationId,role:'user',content:original}})
   // Conditional intent takes precedence over single-module queries, even with typos.
   if(isConditionalRequest(question)){
-    let rule=parseReadingRule(question)
-    let usedGemini=false
-    if(!rule&&allowGeminiText&&!/\b(?:nao|nunca|uma unica vez|apenas uma vez)\b/.test(normalizeIntent(question))){
-      const interpreted=await interpretNaturalRequest(original,true)
-      if(interpreted?.kind==='reading_rule'){
-        const candidate=readingRuleSchema.safeParse({pages:interpreted.pages,taskTitle:interpreted.taskTitle})
-        if(candidate.success){rule=candidate.data;usedGemini=true}
-      }
-    }
+    const rule=parseReadingRule(question)
     const actionProposal=rule?await prepareReadingRule(userId,conversationId,rule):undefined
     const content=rule?`Entendi! Você quer associar a leitura a uma tarefa: a cada ${rule.pages} páginas, vou criar a atividade “${rule.taskTitle}”. Registre as páginas na Biblioteca. Revise a regra e confirme para ativar. Nada foi criado ainda.`
       :'Entendi que você quer uma automação condicional, não um relatório. Por enquanto posso criar uma tarefa a cada quantidade de páginas lidas. Informe a quantidade e a atividade (ou complete a informação que falta), por exemplo: “Sempre que eu ler 10 páginas, vou fazer 20 flexões”. Nada foi alterado.'
     const intent=rule?'automation.reading.preview':'automation.clarify'
     const assistant=await prisma.assistantMessage.create({data:{userId,conversationId,role:'assistant',content,intent,evidenceJson:'[]'}})
-    return res.json({answer:content,intent,evidence:[],suggestions:rule?[]:['Sempre que eu ler 10 páginas, vou fazer 20 flexões'],messageId:assistant.id,source:usedGemini?'gemini-action':'deterministic',toolsUsed:[],ai:null,...(actionProposal?{actionProposal}:{})})
+    return res.json({answer:content,intent,evidence:[],suggestions:rule?[]:['Sempre que eu ler 10 páginas, vou fazer 20 flexões'],messageId:assistant.id,source:'deterministic',toolsUsed:[],ai:null,...(actionProposal?{actionProposal}:{})})
   }
   const help = findGuide(question)
   const actionRequested=!help && isExplicitAction(question)
@@ -79,15 +72,7 @@ export async function askAssistant(req:Request,res:Response){
     })
   }
 
-  let actionProposal=actionRequested && !isRecurringRequest(question)?await detectActionProposal(userId,question,conversationId):null
-  let naturalAction=false
-  if(!actionProposal&&actionRequested&&allowGeminiText&&!isRecurringRequest(question)&&! /\b(?:nao|nunca|amanha|hoje|ontem|dia|horario|semana|mes|segunda|terca|quarta|quinta|sexta|sabado|domingo)\b|\d{1,2}[:h]/.test(normalizeIntent(question))){
-    const interpreted=await interpretNaturalRequest(original,true)
-    if(interpreted?.kind==='task'&&interpreted.taskTitle.trim()){
-      actionProposal=await detectActionProposal(userId,'Crie uma tarefa para '+interpreted.taskTitle,conversationId)
-      naturalAction=Boolean(actionProposal)
-    }
-  }
+  const actionProposal=actionRequested && !isRecurringRequest(question)?await detectActionProposal(userId,question,conversationId):null
   if(actionProposal){
     const content=`Revise os dados abaixo antes de confirmar. Nada foi gravado ainda.`
     const assistant=await prisma.assistantMessage.create({
@@ -99,15 +84,19 @@ export async function askAssistant(req:Request,res:Response){
       evidence:[],
       suggestions:[],
       messageId:assistant.id,
-      source:naturalAction?'gemini-action':'deterministic',
+      source:'deterministic',
       toolsUsed:[],
       ai:null,
       actionProposal,
     })
   }
-  const agentResult=!localResult&&!actionRequested?(await planDay(userId,question)??await financeAgent(userId,question)??await fitnessAgent(userId,question)??await nutritionAgent(userId,question)??await libraryAgent(userId,question)??await productivityAgent(userId,question)):null
+  const intent=publicFollowup(original,previous?.content??null)??conversationIntent(question)
+  const planning=!localResult&&!actionRequested&&isPlanningRequest(question)
+  const personal=intent.kind==='personal'||(Boolean(previous)&&question!==original&&conversationIntent(previous!.content).kind==='personal')
+  const agentResult=!localResult&&!actionRequested&&(personal||planning)
+    ? (await financeAgent(userId,question)??(!hasUnsupportedPeriod(question)?(await planDay(userId,question)??await fitnessAgent(userId,question)??await nutritionAgent(userId,question)??await libraryAgent(userId,question)??await productivityAgent(userId,question)):null)):null
   let result: AssistantAnswer
-  let source:'gemini-tools'|'gemini-router'|'deterministic'='deterministic'
+  let source:'gemini-tools'|'gemini-chat'|'deterministic'='deterministic'
   let toolsUsed:string[]=[]
   if (localResult) {
     result=localResult
@@ -115,9 +104,18 @@ export async function askAssistant(req:Request,res:Response){
     result={intent:'action.clarify',answer:'Ainda não entendi todos os dados para preparar essa ação. Nada foi alterado. Tente um dos formatos abaixo ou use o formulário do módulo.',evidence:[],suggestions:['Crie uma tarefa para estudar amanhã às 18h.','Registre R$ 50 de mercado como despesa hoje.','Toda segunda e quarta às 18h me lembre de estudar.']}
   } else if (agentResult) {
     result=agentResult
-  } else if (hasUnsupportedPeriod(question)) {
+  } else if (personal && hasUnsupportedPeriod(question)) {
     result={intent:'query.clarify',answer:'Ainda não consigo comparar períodos anteriores com precisão pelo chat. Posso consultar seus registros de hoje, resumir os últimos 7 ou 30 dias ou abrir os relatórios.',evidence:[{label:'Relatórios',value:'Abrir',path:'/analytics'}],suggestions:['Como foi minha semana no geral?','Quanto gastei este mês?']}
+  } else if(intent.kind==='public'){
+    const generated=await generatePublicReply(intent.prompt)
+    if(generated)source='gemini-chat'
+    result={intent:'conversation.public',answer:generated??intent.fallback,evidence:[],suggestions:[]}
+  } else if(intent.kind==='local'){
+    result={intent:'conversation.calculation',answer:intent.answer,evidence:[],suggestions:[]}
+  } else if(!personal&&!planning){
+    result={intent:'conversation.clarify',answer:'Me conta um pouco mais do que você quer fazer. Quer conversar sobre o assunto, consultar seus registros ou organizar alguma atividade? ',evidence:[],suggestions:[]}
   } else {
+    if(/contas[?.!]*$/i.test(question)&&intent.kind==='personal')question='Resumo finanças semana'
     const multi=planQuery(question).prefersTools
     let toolResult=multi?await routeWithGeminiTools(userId,question):null
     if (toolResult) {
@@ -130,18 +128,7 @@ export async function askAssistant(req:Request,res:Response){
       }
     }
     if(toolResult){ source=toolResult.source; toolsUsed=toolResult.tools }
-    if(result.intent==='unknown'&&allowGeminiText&&!toolResult){
-      const interpreted=await interpretNaturalRequest(original,true)
-      if(interpreted?.kind==='plan_day'||interpreted?.kind==='plan_week'){
-        const plan=await planDay(userId,interpreted.kind==='plan_day'?'planeje meu dia':'planeje minha semana')
-        if(plan){result=plan;source='gemini-router'}
-      }else if(interpreted?.kind==='summary'&&interpreted.domains?.length){
-        const labels={finance:'finanças',workout:'treinos',habit:'hábitos',task:'tarefas',goal:'metas',nutrition:'nutrição',calendar:'calendário',library:'biblioteca',productivity:'produtividade'} as const
-        const period=interpreted.days===1?'hoje':interpreted.days===30?'mês':'semana'
-        const read=await routeWithGeminiTools(userId,'Resumo '+interpreted.domains.map(d=>labels[d]).join(' e ')+' '+period,false)
-        if(read){result={...read,answer:'Interpretei seu pedido como um resumo dos módulos abaixo. '+read.answer};source='gemini-router';toolsUsed=read.tools}
-      }
-    }
+
   }
   const presentation=makePresentation(result.answer,result.chart)
   const assistant=await prisma.assistantMessage.create({

@@ -8,7 +8,7 @@ import { AssistantChart } from '@/features/assistant/AssistantChart'
 import { Card } from '@/components/ui/Card'
 import { askAssistant, cancelAssistantAction, clearAssistantHistory, confirmAssistantAction, getAssistantHistory, getAssistantStatus, getAssistantConversations, getAssistantPreference, setAssistantPreference, type AssistantFocus, type AssistantConversation, type AssistantActionProposal, type AssistantEvidence, type AssistantHistoryMessage } from '@/features/assistant/assistant.service'
 
-type ChatMessage = AssistantHistoryMessage & { suggestions?: string[]; source?: 'gemini-action'|'gemini-tools'|'gemini-router'|'deterministic'; confidence?: number; toolsUsed?: string[]; actionProposal?:AssistantActionProposal; actionState?:'pending'|'confirmed'|'cancelled' }
+type ChatMessage = AssistantHistoryMessage & { suggestions?: string[]; source?: 'gemini-chat'|'gemini-action'|'gemini-tools'|'gemini-router'|'deterministic'; confidence?: number; toolsUsed?: string[]; actionProposal?:AssistantActionProposal; actionState?:'pending'|'confirmed'|'cancelled' }
 
 const starterQuestions = [
   'Sempre que eu ler 10 páginas, vou fazer 20 flexões',
@@ -38,7 +38,6 @@ export function AssistantPage(){
   const [conversationId,setConversationId]=useState('default')
   const [conversations,setConversations]=useState<AssistantConversation[]>([])
   const [useContext,setUseContext]=useState(true)
-  const [allowGeminiText,setAllowGeminiText]=useState(false)
   const [focus,setFocus]=useState<AssistantFocus>('balanced')
   const [copied,setCopied]=useState<string|null>(null)
   const [question,setQuestion]=useState('')
@@ -81,8 +80,7 @@ export function AssistantPage(){
     const tempId=`temp-${Date.now()}`
     setMessages(v=>[...v,{id:tempId,role:'user',content:value,evidence:[],createdAt:new Date().toISOString()}])
     try{
-      const consent=allowGeminiText;setAllowGeminiText(false)
-      const reply=await askAssistant(value,conversationId,useContext,consent)
+      const reply=await askAssistant(value,conversationId,useContext)
       setMessages(v=>[...v,{id:reply.messageId,role:'assistant',content:reply.answer,intent:reply.intent,evidence:reply.evidence,createdAt:new Date().toISOString(),suggestions:reply.suggestions,source:reply.source,presentation:reply.presentation,confidence:reply.ai?.confidence,toolsUsed:reply.toolsUsed,actionProposal:reply.actionProposal,actionState:reply.actionProposal?'pending':undefined}]);void refreshConversations()
     }catch(e){
       setQuestion(value);setMessages(v=>v.filter(m=>m.id!==tempId));setError(e instanceof Error?e.message:'Não foi possível consultar o assistente.')
@@ -117,7 +115,7 @@ export function AssistantPage(){
 
   return <div className="mx-auto flex min-h-[calc(100vh-9rem)] max-w-5xl flex-col gap-5">
     <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-      <div><div className="flex flex-wrap items-center gap-2"><p className="text-sm font-semibold text-app-primary">Dados reais, respostas verificáveis</p><span className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${aiStatus.enabled?'border-app-success/30 bg-app-success/10 text-app-success':'border-app-border bg-surface-muted text-app-muted'}`}>{aiStatus.enabled?`Gemini disponível • ${aiStatus.model}`:'Modo local'}</span></div><h1 className="mt-1 flex items-center gap-2 text-2xl font-bold text-app-text sm:text-3xl"><Sparkles className="text-app-primary"/>Assistente SnorksLife</h1><p className="mt-2 max-w-2xl text-sm text-app-muted">Peça uma explicação sobre o app, consulte seus registros ou solicite uma ação. Qualquer proposta de alteração precisa da sua confirmação.</p></div>
+      <div><div className="flex flex-wrap items-center gap-2"><p className="text-sm font-semibold text-app-primary">Dados reais, respostas verificáveis</p><span className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${aiStatus.enabled?'border-app-success/30 bg-app-success/10 text-app-success':'border-app-border bg-surface-muted text-app-muted'}`}>{aiStatus.enabled?`Gemini configurado • ${aiStatus.model}`:'Modo local'}</span></div><h1 className="mt-1 flex items-center gap-2 text-2xl font-bold text-app-text sm:text-3xl"><Sparkles className="text-app-primary"/>Assistente SnorksLife</h1><p className="mt-2 max-w-2xl text-sm text-app-muted">Converse sobre assuntos gerais, consulte seus registros ou solicite uma ação. Qualquer proposta de alteração precisa da sua confirmação.</p></div>
       {messages.length>0&&<button onClick={clear} className="flex items-center gap-2 self-start rounded-xl border border-app-border px-3 py-2 text-sm text-app-muted transition hover:bg-surface-muted hover:text-app-text"><Trash2 size={16}/>Limpar histórico</button>}
     </div>
 
@@ -144,7 +142,7 @@ export function AssistantPage(){
             <div className="space-y-3">{(message.presentation?.paragraphs??[message.content]).map((paragraph,index)=><p key={index} className="whitespace-pre-wrap text-sm leading-6">{paragraph}</p>)}</div>
             {message.presentation?.chart&&<AssistantChart chart={message.presentation.chart}/>}
             {message.role==='assistant'&&<button type="button" onClick={()=>void copyMessage(message.id,message.content)} className="mt-2 inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2 text-xs text-app-muted hover:bg-surface" aria-label="Copiar resposta"><Copy size={14}/>{copied===message.id?'Copiado':'Copiar'}</button>}{message.role==='assistant'&&message.source&&<div className="mt-2">
-              <p className="text-[10px] text-app-muted">{message.source==='gemini-action'?'Gemini interpretou a ação para revisão':message.actionProposal?'Ação preparada localmente para revisão':message.source==='gemini-tools'?'Gemini priorizou ferramentas seguras':message.source==='gemini-router'?`Gemini usado no fallback${message.confidence?` • ${Math.round(message.confidence*100)}%`:''}`:'Interpretado localmente • custo de IA zero'} • resposta calculada pelo backend</p>
+              <p className="text-[10px] text-app-muted">{message.source==='gemini-chat'?'Resposta gerada pelo Gemini • sem envio de dados pessoais':message.source==='gemini-action'?'Gemini interpretou a ação para revisão':message.actionProposal?'Ação preparada localmente para revisão':message.source==='gemini-tools'?'Gemini priorizou ferramentas seguras':message.source==='gemini-router'?`Gemini usado no fallback${message.confidence?` • ${Math.round(message.confidence*100)}%`:''}`:'Processado localmente • sem chamada de IA'}</p>
               {message.toolsUsed&&message.toolsUsed.length>0&&<div className="mt-2 flex flex-wrap gap-1">{message.toolsUsed.map(tool=><span key={tool} className="rounded-full border border-app-border bg-surface px-2 py-0.5 text-[9px] text-app-muted">{tool.replace('get_','').replace('_summary','').replaceAll('_',' ')}</span>)}</div>}
             </div>}
             {message.role==='assistant'&&message.actionProposal&&<div className="mt-4 rounded-2xl border border-app-primary/30 bg-app-primary-soft/50 p-4">
@@ -180,7 +178,7 @@ export function AssistantPage(){
           <VoiceInput key={conversationId} disabled={sending} onTranscript={text=>setQuestion(current=>((current.trim()?current.trim()+' ':'')+text).slice(0,500))}/>
           <button disabled={sending||!question.trim()} className="grid size-11 shrink-0 place-items-center rounded-xl bg-app-primary text-white transition disabled:opacity-40" aria-label="Enviar pergunta"><Send size={18}/></button>
         </div>
-        {aiStatus.enabled&&<label className="mt-2 flex items-start gap-2 text-xs text-app-muted"><input type="checkbox" checked={allowGeminiText} disabled={sending} onChange={e=>setAllowGeminiText(e.target.checked)}/>Autorizar Gemini a interpretar apenas a próxima mensagem se o motor local não entender. O texto poderá ser processado externamente; evite dados sensíveis.</label>}
+        <p className="mt-2 text-xs text-app-muted">O Gemini recebe apenas tópicos públicos predefinidos, nunca suas mensagens ou registros pessoais. Consultas privadas são processadas no servidor.</p>
         <p className="mt-2 px-1 text-[11px] text-app-muted">Consultas usam seus registros reais. Ações de escrita exigem pré-visualização e confirmação explícita antes de alterar o banco.</p>
       </form>
     </Card>

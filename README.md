@@ -106,7 +106,7 @@ O processo inclui pesquisa em referências OWASP, revisão de cenários de abuso
 
 Cookie HTTP-only, Secure/Strict em produção; sessão vinculada à senha; filtros por conta; origem, Zod e rate limits. Código de recuperação é guardado como hash e usado uma vez. Sem senha e sem o código previamente guardado, não há recuperação automática garantida.
 
-Gemini, quando usado, pode receber o texto livre da pergunta; a chave fica no servidor. Propostas exigem confirmação. A API pessoal não entra no cache do service worker. [Fluxos e limites](docs/ARCHITECTURE.md).
+Gemini recebe apenas sinais e tópicos públicos de uma lista fixa; mensagens originais e dados pessoais nunca são enviados. A chave fica no servidor. Propostas exigem confirmação. A API pessoal não entra no cache do service worker. [Fluxos e limites](docs/ARCHITECTURE.md).
 
 <details><summary>Configuração do ambiente e limites operacionais</summary>
 
@@ -161,4 +161,7 @@ Fundação do assistente local-first: cliente Gemini centralizado com sinais gen
 Na branch de desenvolvimento do assistente, as fases 1–13 introduzem roteamento local, conversas separadas, consultas financeiras, treino, nutrição, leitura, produtividade, planejamento consultivo, gráficos, briefing e ditado opcional. O Gemini recebe somente sinais genéricos permitidos e opera com limites conservadores, sem enviar dados pessoais ou o texto original. Ações que alteram registros exigem confirmação. Consulte [AI_ASSISTANT.md](AI_ASSISTANT.md) para arquitetura, configuração, migrações e limitações. A publicação depende da fase 14 de validação integrada.
 
 ### Intelligence 3.0 (experimental)
-Interpretação de frases informais e regras de leitura → tarefa com confirmação, registro de páginas reais, gestão de regras, preferência de planejamento persistente e fallback Gemini opt-in para interpretar a mensagem atual. A execução das regras não usa IA. Veja [AI_ASSISTANT.md](AI_ASSISTANT.md) para limites e migração.
+Interpretação de frases informais e regras de leitura → tarefa com confirmação, registro de páginas reais, gestão de regras, preferência de planejamento persistente e fallback local (o envio de texto foi desativado na versão 4.0). A execução das regras não usa IA. Veja [AI_ASSISTANT.md](AI_ASSISTANT.md) para limites e migração.
+
+### Intelligence 4.0
+Separação de conversa, consulta e ação antes de qualquer ferramenta. Saudações e perguntas públicas reconhecidas podem receber respostas naturais do Gemini; consultas pessoais continuam locais, com confirmação de escrita e regras de leitura preservadas. Veja [AI_ASSISTANT.md](AI_ASSISTANT.md) para limites.
