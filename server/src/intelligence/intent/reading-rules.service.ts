@@ -1,3 +1,4 @@
+import { recordActivity } from '../rules/service.js'
 import { prisma } from '../../config/prisma.js'
 import { readingRuleSchema, ruleProgress, type ReadingRuleInput } from './intent.js'
 
@@ -31,6 +32,7 @@ export async function logPages(userId:string,requestId:string,pages:number){
     await tx.$queryRaw`SELECT 1 AS locked FROM pg_advisory_xact_lock(hashtext(${userId}))`
     const old=await tx.readingPageLog.findUnique({where:{userId_requestId:{userId,requestId}}})
     if(old){if(old.pages!==pages)throw Error('READING_LOG_CONFLICT');return {pages:old.pages,tasksCreated:old.tasksCreated,duplicate:true}}
+    await recordActivity(tx,userId,'pages:'+requestId,{pages})
     const rules=await tx.readingRule.findMany({where:{userId,isEnabled:true},take:20})
     let tasksCreated=0
     for(const rule of rules){

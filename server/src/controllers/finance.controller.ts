@@ -1,3 +1,5 @@
+import { recordActivity } from '../intelligence/rules/service.js'
+import { normalizeQuestion } from '../intelligence/context/safe-query.js'
 import type { Request, Response } from 'express'
 import { prisma } from '../config/prisma.js'
 import type { AuthenticatedRequest } from '../middleware/auth.middleware.js'
@@ -39,7 +41,8 @@ export async function createTransaction(req: Request, res: Response) {
   if (!parsed.success) return res.status(400).json({ message: parsed.error.issues[0]?.message ?? 'Dados inválidos.' })
 
   const input = parsed.data
-  const transaction = await prisma.financialTransaction.create({
+  const transaction = await prisma.$transaction(async tx=>{
+  const created=await tx.financialTransaction.create({
     data: {
       userId,
       type: input.type,
@@ -51,6 +54,11 @@ export async function createTransaction(req: Request, res: Response) {
     },
   })
 
+  if(created.type==='income'&&[created.category,created.description].some(v=>v&&normalizeQuestion(v)==='salario')){
+    await recordActivity(tx,userId,'salary:'+created.id,{salary:1},created.amountCents)
+  }
+  return created
+  })
   return res.status(201).json({ transaction: serializeTransaction(transaction) })
 }
 

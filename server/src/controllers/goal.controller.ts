@@ -1,3 +1,4 @@
+import { recordActivity,lockRules } from '../intelligence/rules/service.js'
 import { routeId } from '../utils/request-params.js'
 import type { Request, Response } from 'express'
 import { prisma } from '../config/prisma.js'
@@ -62,7 +63,10 @@ export async function updateGoal(req: Request, res: Response) {
   if (!existing) return res.status(404).json({ message: 'Meta não encontrada.' })
   const data = parsed.data
   const completed = data.status === 'completed' || data.progress === 100
-  const goal = await prisma.goal.update({ where: { id: existing.id }, data: {
+  const goal = await prisma.$transaction(async tx=>{
+    await lockRules(tx,userId)
+    const before=await tx.goal.findUniqueOrThrow({where:{id:existing.id,userId}})
+    const updated=await tx.goal.update({ where: { id: existing.id }, data: {
     title: data.title,
     description: data.description || null,
     progress: completed ? 100 : data.progress,
@@ -70,6 +74,11 @@ export async function updateGoal(req: Request, res: Response) {
     targetDate: data.targetDate ? new Date(data.targetDate) : null,
     completedAt: completed ? existing.completedAt ?? new Date() : null,
   } })
+    if(completed&&before.status!=='completed'){
+      await recordActivity(tx,userId,'goal:'+existing.id+':'+updated.updatedAt.getTime(),{goal:1})
+    }
+    return updated
+  })
   return res.json(serializeGoal(goal))
 }
 
@@ -80,11 +89,19 @@ export async function updateGoalProgress(req: Request, res: Response) {
   const existing = await prisma.goal.findFirst({ where: { id: routeId(req), userId } })
   if (!existing) return res.status(404).json({ message: 'Meta não encontrada.' })
   const completed = parsed.data.progress === 100
-  const goal = await prisma.goal.update({ where: { id: existing.id }, data: {
+  const goal = await prisma.$transaction(async tx=>{
+    await lockRules(tx,userId)
+    const before=await tx.goal.findUniqueOrThrow({where:{id:existing.id,userId}})
+    const updated=await tx.goal.update({ where: { id: existing.id }, data: {
     progress: parsed.data.progress,
     status: completed ? 'completed' : existing.status === 'completed' ? 'active' : existing.status,
     completedAt: completed ? existing.completedAt ?? new Date() : null,
   } })
+    if(completed&&before.status!=='completed'){
+      await recordActivity(tx,userId,'goal:'+existing.id+':'+updated.updatedAt.getTime(),{goal:1})
+    }
+    return updated
+  })
   return res.json(serializeGoal(goal))
 }
 
@@ -95,11 +112,19 @@ export async function updateGoalStatus(req: Request, res: Response) {
   const existing = await prisma.goal.findFirst({ where: { id: routeId(req), userId } })
   if (!existing) return res.status(404).json({ message: 'Meta não encontrada.' })
   const completed = parsed.data === 'completed'
-  const goal = await prisma.goal.update({ where: { id: existing.id }, data: {
+  const goal = await prisma.$transaction(async tx=>{
+    await lockRules(tx,userId)
+    const before=await tx.goal.findUniqueOrThrow({where:{id:existing.id,userId}})
+    const updated=await tx.goal.update({ where: { id: existing.id }, data: {
     status: parsed.data,
     progress: completed ? 100 : existing.progress,
     completedAt: completed ? existing.completedAt ?? new Date() : null,
   } })
+    if(completed&&before.status!=='completed'){
+      await recordActivity(tx,userId,'goal:'+existing.id+':'+updated.updatedAt.getTime(),{goal:1})
+    }
+    return updated
+  })
   return res.json(serializeGoal(goal))
 }
 

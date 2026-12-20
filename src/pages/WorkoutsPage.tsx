@@ -78,6 +78,7 @@ export function WorkoutsPage() {
   if (error && workouts.length === 0) return <ErrorState title="Não foi possível carregar os treinos" description={error} onRetry={() => void load()} />
 
   return <div className="space-y-6">
+    <a className="inline-flex text-sm font-semibold text-app-primary underline" href="/automations">Ver progresso e confirmar recompensas</a>
     <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div><p className="text-xs font-bold tracking-[0.18em] text-app-primary">ATIVIDADE FÍSICA</p><h1 className="mt-2 text-3xl font-bold tracking-tight">Treinos</h1><p className="mt-2 max-w-2xl text-sm text-app-muted">Registre o que realmente foi feito e acompanhe volume, duração e consistência.</p></div>
       <div className="flex flex-wrap gap-2"><Button variant="secondary" onClick={() => openWorkout('manual')}><Plus size={17}/>Registrar treino</Button><Button onClick={() => openWorkout('guided')}><Dumbbell size={17}/>Iniciar treino</Button></div>

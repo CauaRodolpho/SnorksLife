@@ -56,3 +56,12 @@ Preferência de foco persistida em UserSettings (equilibrado, leitura, treino, e
 - Function calling fica restrito à função **select_modules**, retornando somente categorias previamente permitidas. Nenhuma escrita nem consulta individual é executada pelo provedor.
 - Mantidos limites por processo, cache de classificação, timeout e cooldown. A presença de GEMINI_API_KEY indica configuração, não confirma disponibilidade nem cota. Sem chave, a saudação funciona localmente e perguntas públicas exibem indisponibilidade. Sem cobrança ativada por esta atualização.
 - Não há nova migration. O gatilho condicional implementado continua sendo páginas lidas → tarefa; novos gatilhos exigem implementação e validação própria.
+
+## Regras de atividade • 5.0
+O assistente prepara uma proposta por 15 minutos. Exemplo: “A cada 30 flexões e 10 páginas, guardar R$ 10 no cofrinho”. Confirme a regra e acompanhe em Automações. Também é possível montar regras por formulário. O reconhecimento usa gramática local, com uma resposta complementar na mesma conversa. Não há chamadas externas para essas regras.
+
+Novos treinos contam séries concluídas de flexões ou agachamentos reconhecidos. Páginas manuais e minutos inteiros de sessões de estudo encerradas podem ser combinados. Uma regra consome todas as condições de cada ciclo e preserva sobras. Registros editados ou excluídos não têm efeito retroativo. Editar a regra reinicia a contagem. Pausar conserva o progresso. Excluir mantém o histórico e as pendências.
+
+Entre os resultados estão tarefas agrupadas por registro e sugestões de economia. Apenas a confirmação explícita em Automações incrementa o valor guardado de uma meta escolhida. Sem transferência bancária e sem lançamento de despesa. Até 20 regras, 50 pendências por vez e 30 resultados recentes. O histórico completo está na exportação JSON. A migração aditiva 20261220160000_activity_rules exige PostgreSQL e Prisma atualizado.
+
+Também estão disponíveis conclusão de livros e metas, nova meta com título definido e indicação de outra obra do catálogo local ainda fora da estante. Reabrir e concluir novamente gera outro evento. Para reservar uma porcentagem, use como única condição um salário. O gatilho considera uma nova entrada pelo formulário financeiro com categoria ou descrição igual a “Salário”. Valores são arredondados para centavos. Alterações, recorrências e lançamentos por outras rotas não disparam esse gatilho.

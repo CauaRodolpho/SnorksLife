@@ -1,3 +1,4 @@
+import { recordActivity,lockRules } from '../intelligence/rules/service.js'
 import { logPages } from '../intelligence/intent/reading-rules.service.js'
 import { rateLimit } from '../middleware/security.middleware.js'
 import { Router } from 'express'
@@ -76,7 +77,15 @@ libraryRoutes.patch('/:id/audio',authenticatedHandler(async(req,res)=>{
 libraryRoutes.patch('/:id/reading',authenticatedHandler(async(req,res)=>{
   const data=readingUpdate.safeParse(req.body);if(!data.success)return res.status(400).json({message:'Registro de leitura inválido.'})
   const {progress,position,format,seconds}=data.data
-  const result=await prisma.libraryBook.updateMany({where:{id:String(req.params.id),userId:req.userId},data:{progress,readerPosition:position,readerFormat:format,readingSeconds:{increment:seconds},lastReadAt:new Date()}})
+  const result=await prisma.$transaction(async tx=>{
+    const userId=req.userId,id=String(req.params.id)
+    const complete=progress===100
+    if(complete)await lockRules(tx,userId)
+    const previous=complete?await tx.libraryBook.findFirst({where:{userId,id},select:{progress:true}}):null
+    const changed=await tx.libraryBook.updateMany({where:{id,userId},data:{progress,readerPosition:position,readerFormat:format,readingSeconds:{increment:seconds},lastReadAt:new Date()}})
+    if(changed.count&&previous&&previous.progress<100)await recordActivity(tx,userId,'book:'+id+':'+crypto.randomUUID(),{book:1})
+    return changed
+  })
   return result.count?res.status(204).send():res.status(404).json({message:'Livro não encontrado.'})
 }))
 libraryRoutes.post('/',authenticatedHandler(async(req,res)=>{
@@ -93,7 +102,15 @@ libraryRoutes.post('/',authenticatedHandler(async(req,res)=>{
 libraryRoutes.put('/:id',authenticatedHandler(async(req,res)=>{
   const parsed=libraryUpdate.safeParse(req.body)
   if(!parsed.success)return res.status(400).json({message:'Progresso ou anotações inválidos.'})
-  const result=await prisma.libraryBook.updateMany({where:{id:String(req.params.id),userId:req.userId},data:parsed.data})
+  const result=await prisma.$transaction(async tx=>{
+    const userId=req.userId,id=String(req.params.id)
+    const complete=parsed.data.progress===100
+    if(complete)await lockRules(tx,userId)
+    const previous=complete?await tx.libraryBook.findFirst({where:{userId,id},select:{progress:true}}):null
+    const changed=await tx.libraryBook.updateMany({where:{id,userId},data:parsed.data})
+    if(changed.count&&previous&&previous.progress<100)await recordActivity(tx,userId,'book:'+id+':'+crypto.randomUUID(),{book:1})
+    return changed
+  })
   if(!result.count)return res.status(404).json({message:'Livro não encontrado.'})
   return res.status(204).send()
 }))

@@ -165,3 +165,6 @@ Interpretação de frases informais e regras de leitura → tarefa com confirma�
 
 ### Intelligence 4.0
 Separação de conversa, consulta e ação antes de qualquer ferramenta. Saudações e perguntas públicas reconhecidas podem receber respostas naturais do Gemini; consultas pessoais continuam locais, com confirmação de escrita e regras de leitura preservadas. Veja [AI_ASSISTANT.md](AI_ASSISTANT.md) para limites.
+
+### Regras de atividade 5.0
+Combine séries concluídas de flexões e agachamentos, leitura e estudo com uma tarefa ou uma meta de economia. Acompanhe em **Automações** e confirme os valores já guardados. [Funcionamento e limites](AI_ASSISTANT.md).
