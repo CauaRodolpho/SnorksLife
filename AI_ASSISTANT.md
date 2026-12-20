@@ -20,3 +20,21 @@ A gramática local é deliberadamente limitada: comandos não reconhecidos retor
 
 ## Próximas fases
 Memória contextual e sessões, ferramentas de todos os módulos, planejamento integrado, visualização e sugestões proativas. Fase 1 preserva as rotas e contratos do assistente; melhorias de escopo avançam após testes de integração.
+
+
+# Evolução — fases 2 a 13
+- Consultas: registro de ferramentas permitidas, agentes por domínio, resultados parciais quando uma ferramenta falha.
+- Conversas: histórico separado por sessão, continuação contextual curta e opção para desativar contexto. Limpeza cancela propostas pendentes da conversa.
+- Finanças e saúde: períodos explícitos, comparação mês atual parcial/mês anterior completo, orçamentos, registros de treino e nutrição. Nenhuma dieta ou prescrição é gerada.
+- Biblioteca: métricas de leitura e descoberta por catálogo externo, sem armazenar conteúdo dos livros no código.
+- Produtividade: foco concluído sem duplicar intervalos sobrepostos, tarefas e planejamento semanal consultivo.
+- Apresentação: respostas estruturadas, gráfico financeiro, evidências e cópia de resposta.
+- Briefing: resumo sob demanda de registros reais, sem chamadas do Gemini.
+- Ditado: reconhecimento opcional do navegador, mediante confirmação, com edição antes de enviar. O navegador pode usar reconhecimento remoto; o app não envia diretamente áudio ao Gemini.
+- Segurança: limites por IP e conta, validação estrita, cache temporário de até 100 classificações genéricas (5 minutos) e orçamento de chamadas por processo.
+
+## Configuração do orçamento
+`GEMINI_MAX_REQUESTS_PER_MINUTE=5` (0–60) e `GEMINI_MAX_REQUESTS_PER_DAY=100` (0–10000). Janelas móveis, por processo; zero impede novas chamadas, mas não é garantia de custo zero para outros serviços ou instâncias. O cache não armazena identificação, mensagens ou registros pessoais. A API mantém o fallback determinístico.
+
+## Migrações e limitações
+Migrações aditivas `20261220030000_assistant_conversations` e `20261220031000_assistant_presentation`. Aplicar apenas após validação final em ambiente de teste. Não há memória persistente de preferências pessoais, streaming de tokens ou novas notificações agendadas por IA. O ditado depende de suporte e permissão no navegador.

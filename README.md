@@ -155,3 +155,7 @@ O shell da aplicação e a demonstração usam `src/styles/soft-glass.css`, com 
 ### SnorksLife Intelligence 2.0 — Fase 1
 
 Fundação do assistente local-first: cliente Gemini centralizado com sinais genéricos, consultas verificáveis ao PostgreSQL, comandos locais com confirmação e fallback sem IA. Veja [AI_ASSISTANT.md](AI_ASSISTANT.md).
+
+
+## SnorksLife Intelligence — evolução experimental
+Na branch de desenvolvimento do assistente, as fases 1–13 introduzem roteamento local, conversas separadas, consultas financeiras, treino, nutrição, leitura, produtividade, planejamento consultivo, gráficos, briefing e ditado opcional. O Gemini recebe somente sinais genéricos permitidos e opera com limites conservadores, sem enviar dados pessoais ou o texto original. Ações que alteram registros exigem confirmação. Consulte [AI_ASSISTANT.md](AI_ASSISTANT.md) para arquitetura, configuração, migrações e limitações. A publicação depende da fase 14 de validação integrada.

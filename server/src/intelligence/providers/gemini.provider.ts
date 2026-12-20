@@ -1,4 +1,5 @@
 import { GoogleGenAI } from '@google/genai'
+import { RequestBudget } from './request-budget.js'
 import { z } from 'zod'
 import { env } from '../../config/env.js'
 import { domainNames, type SafeQuery } from '../context/safe-query.js'
@@ -17,7 +18,8 @@ const resultSchema = z.object({
 
 let client: GoogleGenAI | null = null
 let blockedUntil = 0
-const requestTimes: number[] = []
+const budget = new RequestBudget(env.GEMINI_MAX_REQUESTS_PER_MINUTE ?? 5, env.GEMINI_MAX_REQUESTS_PER_DAY ?? 100)
+const cache = new Map<string, { domains: SafeQuery['domains']; expires: number }>()
 
 export function getGeminiStatus() {
   const enabled = Boolean(env.GEMINI_API_KEY)
@@ -28,11 +30,11 @@ export async function classifySafeQuery(query: SafeQuery) {
   const parsed = safeQuerySchema.safeParse(query)
   if (!parsed.success || !env.GEMINI_API_KEY || !parsed.data.domains.length) return null
   const now = Date.now()
-  if (now < blockedUntil) return null
-  while (requestTimes.length && requestTimes[0]! <= now - 60_000) requestTimes.shift()
-  // Conservative, process-local limiter; not a guarantee of provider quota.
-  if (requestTimes.length >= 5) return null
-  requestTimes.push(now)
+  const key = JSON.stringify({ ...parsed.data, domains: [...parsed.data.domains].sort() })
+  const cached = cache.get(key)
+  if (cached && cached.expires > now) return [...cached.domains]
+  if (cached) cache.delete(key)
+  if (now < blockedUntil || !budget.acquire(now)) return null
   try {
     client ??= new GoogleGenAI({ apiKey: env.GEMINI_API_KEY, httpOptions: { timeout: 8_000 } })
     const response = await client.models.generateContent({
@@ -52,7 +54,12 @@ export async function classifySafeQuery(query: SafeQuery) {
     if (!result.success || result.data.confidence < 0.65) return null
     // The model may narrow a projected category but may never introduce one.
     const allowed = new Set(parsed.data.domains)
-    return [...new Set(result.data.domains)].filter(domain => allowed.has(domain))
+    const domains = [...new Set(result.data.domains)].filter(domain => allowed.has(domain))
+    if (domains.length) {
+      if (cache.size >= 100) cache.delete(cache.keys().next().value!)
+      cache.set(key, { domains, expires: now + 300_000 })
+    }
+    return domains
   } catch (error) {
     // Avoid cascades when the provider is unavailable or quota is exhausted.
     blockedUntil = Date.now() + 30_000
@@ -60,3 +67,4 @@ export async function classifySafeQuery(query: SafeQuery) {
     return null
   }
 }
+

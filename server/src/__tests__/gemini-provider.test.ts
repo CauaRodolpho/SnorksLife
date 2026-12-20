@@ -15,6 +15,11 @@ describe('Gateway Gemini', () => {
     expect(sent).not.toMatch(/Maria|1\.000|123\.456|CPF/)
     expect(sent).toContain('"domains":["finance","workout"]')
   })
+  it('reuse generic classification without transmitting another question', async () => {
+    const result = await classifySafeQuery(projectSafeQuery('finanças e treinos'))
+    expect(result).toEqual(['finance'])
+    expect(mocks.generate).not.toHaveBeenCalled()
+  })
   it('rejeita entradas não previstas antes de chamar API', async () => {
     expect(await classifySafeQuery({ domains: ['nome pessoal'], period: 'today', overview: false } as unknown as SafeQuery)).toBeNull()
     expect(mocks.generate).not.toHaveBeenCalled()
@@ -27,3 +32,4 @@ describe('Gateway Gemini', () => {
     expect(mocks.generate).toHaveBeenCalledTimes(1)
   })
 })
+

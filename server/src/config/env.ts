@@ -25,6 +25,8 @@ const schema = z.object({
   VAPID_SUBJECT: z.string().default('mailto:admin@example.com'),
   PUSH_SYNC_INTERVAL_MS: z.coerce.number().int().min(60_000).default(300_000),
   GEMINI_API_KEY: z.string().optional(),
+  GEMINI_MAX_REQUESTS_PER_MINUTE: z.coerce.number().int().min(0).max(60).default(5),
+  GEMINI_MAX_REQUESTS_PER_DAY: z.coerce.number().int().min(0).max(10000).default(100),
   GEMINI_MODEL: z.string().default('gemini-3.1-flash-lite'),
 })
 
@@ -58,3 +60,4 @@ if (parsed.NODE_ENV === 'production') {
 }
 
 export const env = parsed
+

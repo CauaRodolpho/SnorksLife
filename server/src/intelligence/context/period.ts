@@ -25,6 +25,7 @@ export function queryPeriod(question:string, now=new Date()):Period {
   else if(/\b(semana passada|semana anterior)\b/.test(q)){const monday=(new Date(Date.UTC(year,month-1,day)).getUTCDay()+6)%7;start=boundary(year,month,day-monday-7);end=boundary(year,month,day-monday);label='semana anterior'}
   else if(/\bontem\b/.test(q)){start=boundary(year,month,day-1);end=boundary(year,month,day);label='ontem'}
   else if(/\bhoje\b/.test(q)){start=boundary(year,month,day);label='hoje'}
+  else if(/\bultimos 30 dias\b/.test(q)){start=boundary(year,month,day-29);label='últimos 30 dias'}
   else if(/\b(semana|semanal)\b/.test(q)){start=boundary(year,month,day-6);label='últimos 7 dias'}
   else {start=boundary(year,month,1);label='mês atual'}
   return {start,end,label,month:monthKey(start)}

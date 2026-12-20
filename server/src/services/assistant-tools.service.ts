@@ -32,7 +32,7 @@ function range(days:number){
 
 export async function runAssistantTool(userId:string,name:ToolName,args:Record<string,unknown>={}):Promise<ToolResult>{
   if(name==='get_library_summary')return librarySummary(userId)
-  if(name==='get_productivity_summary')return productivitySummary(userId,args.days===1?'hoje':args.days===30?'este mês':'esta semana')
+  if(name==='get_productivity_summary')return productivitySummary(userId,args.days===1?'hoje':args.days===30?'últimos 30 dias':'esta semana')
   const days=typeof args.days==='number'?Math.max(1,Math.min(Math.trunc(args.days),90)):7
   const {start,end}=range(days)
 

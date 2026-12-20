@@ -16,7 +16,7 @@ export async function financeAgent(userId:string,question:string):Promise<Assist
   if(projection.domains.length!==1||projection.domains[0]!=='finance')return null
   const comparison=/\b(compare|comparar|comparacao|em relacao)\b/.test(q)
   const previous=/\b(mes passado|mes anterior|semana passada|semana anterior|ontem)\b/.test(q)
-  const budget=/\b(orcamento|limite|categoria|categorias)\b/.test(q)
+  const budget=/\b(orcamentos?|limites?|categorias?)\b/.test(q)
   if(!comparison&&!previous&&!budget)return null
   // Explicit month comparison only: do not reinterpret arbitrary periods.
   if(comparison&&!/\bmes\b/.test(q))return null
