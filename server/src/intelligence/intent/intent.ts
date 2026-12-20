@@ -32,5 +32,7 @@ export function ruleProgress(remainder:number,pages:number,threshold:number){
   return {cycles:Math.floor(total/threshold),remainder:total%threshold}
 }
 export function canonicalAction(input:string){
-  return input.replace(/^(?:eu\s+)?(?:quero que (?:voc[eê]|vc|c[eê])\s+|quero\s+|voc[eê] consegue\s+|vc consegue\s+|me ajuda a\s+)(criar|crie|adicionar|adicione|registrar|registre|agendar|agende)\b/i,'$1')
+  const stripped=input.replace(/^(?:eu\s+)?(?:quero que (?:voc[eê]|vc|c[eê])\s+|quero\s+|voc[eê] consegue\s+|vc consegue\s+|me ajuda a\s+)(criar|crie|cria|adicionar|adicione|adiciona|registrar|registre|registra|agendar|agende|agenda)\b/i, '$1')
+  if(stripped===input&&/^agenda\b/i.test(stripped)&&!/^agenda\s+(?:um\s+)?(?:evento|compromisso)\b/i.test(stripped))return stripped
+  return stripped.replace(/^(cria|adiciona|registra|agenda)\b/i,verb=>({cria:'crie',adiciona:'adicione',registra:'registre',agenda:'agende'}[verb.toLowerCase()]??verb))
 }

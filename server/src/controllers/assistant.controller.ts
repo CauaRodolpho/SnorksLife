@@ -103,7 +103,7 @@ export async function askAssistant(req:Request,res:Response){
   }
   const agentResult=!localResult&&!actionRequested?(await planDay(userId,question)??await financeAgent(userId,question)??await fitnessAgent(userId,question)??await nutritionAgent(userId,question)??await libraryAgent(userId,question)??await productivityAgent(userId,question)):null
   let result: AssistantAnswer
-  let source:'gemini-tools'|'deterministic'='deterministic'
+  let source:'gemini-tools'|'gemini-router'|'deterministic'='deterministic'
   let toolsUsed:string[]=[]
   if (localResult) {
     result=localResult
@@ -126,6 +126,18 @@ export async function askAssistant(req:Request,res:Response){
       }
     }
     if(toolResult){ source=toolResult.source; toolsUsed=toolResult.tools }
+    if(result.intent==='unknown'&&allowGeminiText&&!toolResult){
+      const interpreted=await interpretNaturalRequest(original,true)
+      if(interpreted?.kind==='plan_day'||interpreted?.kind==='plan_week'){
+        const plan=await planDay(userId,interpreted.kind==='plan_day'?'planeje meu dia':'planeje minha semana')
+        if(plan){result=plan;source='gemini-router'}
+      }else if(interpreted?.kind==='summary'&&interpreted.domains?.length){
+        const labels={finance:'finanças',workout:'treinos',habit:'hábitos',task:'tarefas',goal:'metas',nutrition:'nutrição',calendar:'calendário',library:'biblioteca',productivity:'produtividade'} as const
+        const period=interpreted.days===1?'hoje':interpreted.days===30?'mês':'semana'
+        const read=await routeWithGeminiTools(userId,'Resumo '+interpreted.domains.map(d=>labels[d]).join(' e ')+' '+period,false)
+        if(read){result={...read,answer:'Interpretei seu pedido como um resumo dos módulos abaixo. '+read.answer};source='gemini-router';toolsUsed=read.tools}
+      }
+    }
   }
   const presentation=makePresentation(result.answer,result.chart)
   const assistant=await prisma.assistantMessage.create({

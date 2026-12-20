@@ -3,11 +3,11 @@ import { hasUnsupportedPeriod } from '../intelligence/context/safe-query.js'
 import { planQuery, resolveTools } from '../intelligence/orchestrator/query-plan.js'
 import { composeToolAnswer, runAssistantTool, type ToolResult } from './assistant-tools.service.js'
 
-export async function routeWithGeminiTools(userId: string, question: string) {
+export async function routeWithGeminiTools(userId: string, question: string, allowClassification = true) {
   if (hasUnsupportedPeriod(question)) return null
   const { query, domains, days } = planQuery(question)
   if (!domains.length) return null
-  const selected = query.domains.length > 1 && !query.overview ? await classifySafeQuery(query) : null
+  const selected = allowClassification && query.domains.length > 1 && !query.overview ? await classifySafeQuery(query) : null
   const names = resolveTools(domains, selected ?? [])
   const outcomes = await Promise.allSettled(names.map(name => runAssistantTool(userId, name, { days })))
   const results = outcomes.flatMap(result => result.status === 'fulfilled' ? [result.value] : []) as ToolResult[]

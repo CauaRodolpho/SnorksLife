@@ -18,6 +18,7 @@ vi.mock('../intelligence/agents/nutrition.agent.js', () => ({ nutritionAgent: vi
 vi.mock('../intelligence/agents/library.agent.js', () => ({ libraryAgent: vi.fn() }))
 vi.mock('../intelligence/agents/productivity.agent.js', () => ({ productivityAgent: vi.fn() }))
 vi.mock('../intelligence/planning/plan.service.js', () => ({ planDay: vi.fn() }))
+import { interpretNaturalRequest } from '../intelligence/providers/gemini.provider.js'
 import { askAssistant } from '../controllers/assistant.controller.js'
 
 beforeEach(() => {
@@ -42,6 +43,21 @@ describe('assistant local-first', () => {
     await askAssistant({userId:'user',body:{question:'quero que voce monte um noegocio para min quando eu ler 10 pagian eu vou fazer 20 flexão'}} as unknown as Request,res)
     expect(res.json).toHaveBeenCalledWith(expect.objectContaining({intent:'automation.reading.preview'}))
     expect(mocks.answer).not.toHaveBeenCalled()
+  })
+  it('usa interpretação de resumo somente com consentimento e sem nova classificação Gemini',async()=>{
+    mocks.answer.mockResolvedValue({intent:'unknown',answer:'Não entendi',evidence:[],suggestions:[]})
+    vi.mocked(interpretNaturalRequest).mockResolvedValue({kind:'summary',domains:['finance'],days:7,pages:0,taskTitle:'',confidence:0.95})
+    mocks.tools.mockImplementation(async(_user,q)=>q.startsWith('Resumo')?{answer:'Total calculado',evidence:[],intent:'tools.combined',suggestions:[],source:'deterministic',tools:[]}:null)
+    const res={json:vi.fn()} as unknown as Response
+    await askAssistant({userId:'user',body:{question:'me diz como andam as contas',allowGeminiText:true}} as unknown as Request,res)
+    expect(mocks.tools).toHaveBeenCalledWith('user','Resumo finanças semana',false)
+    expect(res.json).toHaveBeenCalledWith(expect.objectContaining({source:'gemini-router',answer:expect.stringContaining('Total calculado')}))
+  })
+  it('não transmite texto desconhecido sem consentimento',async()=>{
+    mocks.answer.mockResolvedValue({intent:'unknown',answer:'Não entendi',evidence:[],suggestions:[]})
+    const res={json:vi.fn()} as unknown as Response
+    await askAssistant({userId:'user',body:{question:'me diz como andam as contas'}} as unknown as Request,res)
+    expect(interpretNaturalRequest).not.toHaveBeenCalled()
   })
   it('pergunta sobre a semana continua consultando os dados', async () => {
     const res = { json: vi.fn() } as unknown as Response
