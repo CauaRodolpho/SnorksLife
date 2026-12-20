@@ -58,6 +58,8 @@ export async function exportUserData(req: AuthenticatedRequest, res: Response) {
       cardioEntries:true,
       workoutPlans: { orderBy: { createdAt: 'asc' } },
       bodyWeightEntries: { orderBy: { createdAt: 'asc' } },
+      readingRules: true,
+      readingPageLogs: true,
       libraryBooks: { orderBy: { createdAt: 'asc' } },
       financeBudgets: { orderBy: { createdAt: 'asc' } },
       recurringPlans: { orderBy: { createdAt: 'asc' } },
@@ -104,6 +106,8 @@ export async function exportUserData(req: AuthenticatedRequest, res: Response) {
       cardioEntries:user.cardioEntries,
       bodyWeightEntries: user.bodyWeightEntries,
       libraryBooks: user.libraryBooks,
+      readingRules: user.readingRules,
+      readingPageLogs: user.readingPageLogs,
       financeBudgets: user.financeBudgets,
       recurringPlans: user.recurringPlans,
       recurringPostings: user.recurringPostings,
@@ -192,3 +196,4 @@ export async function deleteAccount(req: AuthenticatedRequest, res: Response) {
   })
   return res.status(204).send()
 }
+

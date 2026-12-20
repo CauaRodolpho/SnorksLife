@@ -4,6 +4,8 @@ import type { Request, Response } from 'express'
 const mocks = vi.hoisted(() => ({
   answer: vi.fn(), action: vi.fn(), automation: vi.fn(), message: vi.fn(), tools: vi.fn(), interpret: vi.fn(),
 }))
+vi.mock('../intelligence/providers/gemini.provider.js',()=>({interpretNaturalRequest:vi.fn()}))
+vi.mock('../intelligence/intent/reading-rules.service.js',()=>({prepareReadingRule:vi.fn().mockResolvedValue({id:'reading-rule'}),executeReadingRule:vi.fn()}))
 vi.mock('../config/prisma.js', () => ({ prisma: { assistantMessage: { create: mocks.message } } }))
 vi.mock('../services/assistant.service.js', () => ({ answerAssistant: mocks.answer }))
 vi.mock('../services/assistant-ai.service.js', () => ({ getAssistantAiStatus: vi.fn(), interpretAssistantQuestion: mocks.interpret }))
@@ -34,6 +36,12 @@ describe('assistant local-first', () => {
     expect(mocks.automation).not.toHaveBeenCalled()
     expect(mocks.tools).not.toHaveBeenCalled()
     expect(mocks.interpret).not.toHaveBeenCalled()
+  })
+  it('não consulta a estante para pedido de automação com erros de digitação',async()=>{
+    const res={json:vi.fn()} as unknown as Response
+    await askAssistant({userId:'user',body:{question:'quero que voce monte um noegocio para min quando eu ler 10 pagian eu vou fazer 20 flexão'}} as unknown as Request,res)
+    expect(res.json).toHaveBeenCalledWith(expect.objectContaining({intent:'automation.reading.preview'}))
+    expect(mocks.answer).not.toHaveBeenCalled()
   })
   it('pergunta sobre a semana continua consultando os dados', async () => {
     const res = { json: vi.fn() } as unknown as Response
@@ -75,4 +83,5 @@ describe('assistant local-first', () => {
     expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ actionProposal: { id: 'proposal' } }))
   })
 })
+
 

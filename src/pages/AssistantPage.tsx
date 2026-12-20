@@ -6,11 +6,12 @@ import { AssistantBriefing } from '@/features/assistant/AssistantBriefing'
 import { VoiceInput } from '@/features/assistant/VoiceInput'
 import { AssistantChart } from '@/features/assistant/AssistantChart'
 import { Card } from '@/components/ui/Card'
-import { askAssistant, cancelAssistantAction, clearAssistantHistory, confirmAssistantAction, getAssistantHistory, getAssistantStatus, getAssistantConversations, type AssistantConversation, type AssistantActionProposal, type AssistantEvidence, type AssistantHistoryMessage } from '@/features/assistant/assistant.service'
+import { askAssistant, cancelAssistantAction, clearAssistantHistory, confirmAssistantAction, getAssistantHistory, getAssistantStatus, getAssistantConversations, getAssistantPreference, setAssistantPreference, type AssistantFocus, type AssistantConversation, type AssistantActionProposal, type AssistantEvidence, type AssistantHistoryMessage } from '@/features/assistant/assistant.service'
 
 type ChatMessage = AssistantHistoryMessage & { suggestions?: string[]; source?: 'gemini-action'|'gemini-tools'|'gemini-router'|'deterministic'; confidence?: number; toolsUsed?: string[]; actionProposal?:AssistantActionProposal; actionState?:'pending'|'confirmed'|'cancelled' }
 
 const starterQuestions = [
+  'Sempre que eu ler 10 páginas, vou fazer 20 flexões',
   'Planeje minha semana',
   'Compare meus gastos deste mês com o mês passado.',
   'Quais livros estou lendo?',
@@ -37,6 +38,8 @@ export function AssistantPage(){
   const [conversationId,setConversationId]=useState('default')
   const [conversations,setConversations]=useState<AssistantConversation[]>([])
   const [useContext,setUseContext]=useState(true)
+  const [allowGeminiText,setAllowGeminiText]=useState(false)
+  const [focus,setFocus]=useState<AssistantFocus>('balanced')
   const [copied,setCopied]=useState<string|null>(null)
   const [question,setQuestion]=useState('')
   const [loading,setLoading]=useState(true)
@@ -50,6 +53,7 @@ export function AssistantPage(){
       getAssistantHistory().then(r=>setMessages(r.messages)),
       getAssistantConversations().then(r=>setConversations(r.conversations)).catch(()=>undefined),
       getAssistantStatus().then(setAiStatus).catch(()=>undefined),
+      getAssistantPreference().then(r=>setFocus(r.focus)).catch(()=>undefined),
     ]).catch((e:Error)=>setError(e.message)).finally(()=>setLoading(false))
   },[])
   useEffect(()=>{bottomRef.current?.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})},[messages,sending])
@@ -77,7 +81,8 @@ export function AssistantPage(){
     const tempId=`temp-${Date.now()}`
     setMessages(v=>[...v,{id:tempId,role:'user',content:value,evidence:[],createdAt:new Date().toISOString()}])
     try{
-      const reply=await askAssistant(value,conversationId,useContext)
+      const consent=allowGeminiText;setAllowGeminiText(false)
+      const reply=await askAssistant(value,conversationId,useContext,consent)
       setMessages(v=>[...v,{id:reply.messageId,role:'assistant',content:reply.answer,intent:reply.intent,evidence:reply.evidence,createdAt:new Date().toISOString(),suggestions:reply.suggestions,source:reply.source,presentation:reply.presentation,confidence:reply.ai?.confidence,toolsUsed:reply.toolsUsed,actionProposal:reply.actionProposal,actionState:reply.actionProposal?'pending':undefined}]);void refreshConversations()
     }catch(e){
       setQuestion(value);setMessages(v=>v.filter(m=>m.id!==tempId));setError(e instanceof Error?e.message:'Não foi possível consultar o assistente.')
@@ -112,7 +117,7 @@ export function AssistantPage(){
 
   return <div className="mx-auto flex min-h-[calc(100vh-9rem)] max-w-5xl flex-col gap-5">
     <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-      <div><div className="flex flex-wrap items-center gap-2"><p className="text-sm font-semibold text-app-primary">Dados reais, respostas verificáveis</p><span className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${aiStatus.enabled?'border-app-success/30 bg-app-success/10 text-app-success':'border-app-border bg-surface-muted text-app-muted'}`}>{aiStatus.enabled?`Gemini disponível (consultas genéricas) • ${aiStatus.model}`:'Modo local'}</span></div><h1 className="mt-1 flex items-center gap-2 text-2xl font-bold text-app-text sm:text-3xl"><Sparkles className="text-app-primary"/>Assistente SnorksLife</h1><p className="mt-2 max-w-2xl text-sm text-app-muted">Peça uma explicação sobre o app, consulte seus registros ou solicite uma ação. Qualquer proposta de alteração precisa da sua confirmação.</p></div>
+      <div><div className="flex flex-wrap items-center gap-2"><p className="text-sm font-semibold text-app-primary">Dados reais, respostas verificáveis</p><span className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${aiStatus.enabled?'border-app-success/30 bg-app-success/10 text-app-success':'border-app-border bg-surface-muted text-app-muted'}`}>{aiStatus.enabled?`Gemini disponível • ${aiStatus.model}`:'Modo local'}</span></div><h1 className="mt-1 flex items-center gap-2 text-2xl font-bold text-app-text sm:text-3xl"><Sparkles className="text-app-primary"/>Assistente SnorksLife</h1><p className="mt-2 max-w-2xl text-sm text-app-muted">Peça uma explicação sobre o app, consulte seus registros ou solicite uma ação. Qualquer proposta de alteração precisa da sua confirmação.</p></div>
       {messages.length>0&&<button onClick={clear} className="flex items-center gap-2 self-start rounded-xl border border-app-border px-3 py-2 text-sm text-app-muted transition hover:bg-surface-muted hover:text-app-text"><Trash2 size={16}/>Limpar histórico</button>}
     </div>
 
@@ -121,6 +126,7 @@ export function AssistantPage(){
       <label className="flex min-w-0 flex-1 items-center gap-2 text-sm text-app-muted"><MessageSquare size={17} className="shrink-0"/><select aria-label="Selecionar conversa" className="min-h-11 min-w-0 flex-1 rounded-xl border border-app-border bg-surface px-3 text-app-text" disabled={sending} value={conversationId} onChange={e=>void switchConversation(e.target.value)}>{!conversations.some(c=>c.id===conversationId)&&<option value={conversationId}>{conversationId==='default'?'Conversa inicial':'Nova conversa'}</option>}{conversations.map(c=><option key={c.id} value={c.id}>{c.title}</option>)}</select></label>
       <label className="flex min-h-11 items-center gap-2 text-sm text-app-muted"><input type="checkbox" checked={useContext} onChange={e=>setUseContext(e.target.checked)}/>Usar contexto desta conversa</label>
     </div>
+    <label className="flex flex-wrap items-center gap-2 rounded-xl border border-app-border bg-surface p-3 text-sm text-app-muted">Foco do planejamento <select value={focus} disabled={sending} onChange={e=>{const value=e.target.value as AssistantFocus;void setAssistantPreference(value).then(r=>setFocus(r.focus)).catch(()=>setError('Não foi possível salvar o foco.'))}} className="min-h-10 rounded-lg border border-app-border bg-app-bg px-2 text-app-text"><option value="balanced">Equilibrado</option><option value="reading">Leitura</option><option value="fitness">Treinos</option><option value="study">Estudos</option><option value="organization">Organização</option></select></label>
     <Link to="/guide"  className="inline-flex min-h-11 items-center self-start rounded-xl border border-app-primary/30 bg-app-primary-soft px-4 text-sm font-semibold text-app-primary">Me apresente o app passo a passo →</Link>
     <AssistantBriefing/>
     <Card className="flex min-h-0 flex-1 flex-col overflow-hidden">
@@ -174,6 +180,7 @@ export function AssistantPage(){
           <VoiceInput key={conversationId} disabled={sending} onTranscript={text=>setQuestion(current=>((current.trim()?current.trim()+' ':'')+text).slice(0,500))}/>
           <button disabled={sending||!question.trim()} className="grid size-11 shrink-0 place-items-center rounded-xl bg-app-primary text-white transition disabled:opacity-40" aria-label="Enviar pergunta"><Send size={18}/></button>
         </div>
+        {aiStatus.enabled&&<label className="mt-2 flex items-start gap-2 text-xs text-app-muted"><input type="checkbox" checked={allowGeminiText} disabled={sending} onChange={e=>setAllowGeminiText(e.target.checked)}/>Autorizar Gemini a interpretar apenas a próxima mensagem se o motor local não entender. O texto poderá ser processado externamente; evite dados sensíveis.</label>}
         <p className="mt-2 px-1 text-[11px] text-app-muted">Consultas usam seus registros reais. Ações de escrita exigem pré-visualização e confirmação explícita antes de alterar o banco.</p>
       </form>
     </Card>

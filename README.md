@@ -159,3 +159,6 @@ Fundação do assistente local-first: cliente Gemini centralizado com sinais gen
 
 ## SnorksLife Intelligence — evolução experimental
 Na branch de desenvolvimento do assistente, as fases 1–13 introduzem roteamento local, conversas separadas, consultas financeiras, treino, nutrição, leitura, produtividade, planejamento consultivo, gráficos, briefing e ditado opcional. O Gemini recebe somente sinais genéricos permitidos e opera com limites conservadores, sem enviar dados pessoais ou o texto original. Ações que alteram registros exigem confirmação. Consulte [AI_ASSISTANT.md](AI_ASSISTANT.md) para arquitetura, configuração, migrações e limitações. A publicação depende da fase 14 de validação integrada.
+
+### Intelligence 3.0 (experimental)
+Interpretação de frases informais e regras de leitura → tarefa com confirmação, registro de páginas reais, gestão de regras, preferência de planejamento persistente e fallback Gemini opt-in para interpretar a mensagem atual. A execução das regras não usa IA. Veja [AI_ASSISTANT.md](AI_ASSISTANT.md) para limites e migração.

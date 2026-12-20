@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Bot, CalendarClock, CheckCircle2, Clock3, Plus, Power, Trash2 } from 'lucide-react'
+import { ReadingRulesPanel } from '@/features/library/ReadingRulesPanel'
 import { Card } from '@/components/ui/Card'
 import { createAutomation, deleteAutomation, listAutomations, toggleAutomation, type Automation, type AutomationAction } from '@/features/automations/automation.service'
 
@@ -51,6 +52,7 @@ export function AutomationsPage(){
 
     {error&&<div className="rounded-xl border border-app-danger/30 bg-app-danger/10 p-3 text-sm text-app-danger">{error}</div>}
 
+    <ReadingRulesPanel manage/>
     <Card>
       <form onSubmit={submit} className="grid gap-4 p-5 lg:grid-cols-2">
         <div className="lg:col-span-2"><label className="text-sm font-medium text-app-text">Nome da automação</label><input required value={form.name} onChange={e=>setForm(v=>({...v,name:e.target.value}))} className="mt-2 w-full rounded-xl border border-app-border bg-app-bg px-3 py-2.5 text-app-text outline-none focus:border-app-primary" placeholder="Ex.: Revisar hábitos pela manhã"/></div>
@@ -79,3 +81,4 @@ export function AutomationsPage(){
     </div>
   </div>
 }
+

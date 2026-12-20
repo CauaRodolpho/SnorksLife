@@ -1,3 +1,5 @@
+import { logPages } from '../intelligence/intent/reading-rules.service.js'
+import { rateLimit } from '../middleware/security.middleware.js'
 import { Router } from 'express'
 import { prisma } from '../config/prisma.js'
 import { requireAuth, authenticatedHandler } from '../middleware/auth.middleware.js'
@@ -15,6 +17,33 @@ libraryRoutes.use(requireAuth)
 libraryRoutes.get('/',authenticatedHandler(async(req,res)=>{
   const books=await prisma.libraryBook.findMany({where:{userId:req.userId},orderBy:{updatedAt:'desc'},take:500})
   return res.json({books})
+}))
+const readingLogLimit=rateLimit({windowMs:60_000,limit:12,prefix:'reading-log',identity:'user'})
+libraryRoutes.get('/reading-rules',authenticatedHandler(async(req,res)=>{
+  const [rules,summary]=await Promise.all([prisma.readingRule.findMany({where:{userId:req.userId},orderBy:{createdAt:'desc'},take:20}),prisma.readingPageLog.aggregate({where:{userId:req.userId},_sum:{pages:true}})])
+  return res.json({rules,totalPages:summary._sum.pages??0})
+}))
+libraryRoutes.post('/reading-pages',readingLogLimit,authenticatedHandler(async(req,res)=>{
+  const input=z.object({requestId:z.uuid(),pages:z.number().int().min(1).max(500)}).strict().safeParse(req.body)
+  if(!input.success)return res.status(400).json({message:'Informe entre 1 e 500 páginas.'})
+  try{return res.json(await logPages(req.userId,input.data.requestId,input.data.pages))}
+  catch(error){if(error instanceof Error&&error.message==='READING_LOG_CONFLICT')return res.status(409).json({message:'Registro já usado com outro total.'});throw error}
+}))
+libraryRoutes.patch('/reading-rules/:id',authenticatedHandler(async(req,res)=>{
+  const input=z.object({isEnabled:z.boolean()}).strict().safeParse(req.body)
+  if(!input.success)return res.status(400).json({message:'Estado inválido.'})
+  const count=await prisma.$transaction(async tx=>{
+    await tx.$queryRaw`SELECT 1 AS locked FROM pg_advisory_xact_lock(hashtext(${req.userId}))`
+    return tx.readingRule.updateMany({where:{id:String(req.params.id),userId:req.userId},data:input.data})
+  })
+  return count.count?res.status(204).send():res.status(404).json({message:'Regra não encontrada.'})
+}))
+libraryRoutes.delete('/reading-rules/:id',authenticatedHandler(async(req,res)=>{
+  const count=await prisma.$transaction(async tx=>{
+    await tx.$queryRaw`SELECT 1 AS locked FROM pg_advisory_xact_lock(hashtext(${req.userId}))`
+    return tx.readingRule.deleteMany({where:{id:String(req.params.id),userId:req.userId}})
+  })
+  return count.count?res.status(204).send():res.status(404).json({message:'Regra não encontrada.'})
 }))
 libraryRoutes.get('/catalog',authenticatedHandler(async(req,res)=>{
   const parsed=catalogQuery.safeParse(req.query)
@@ -72,3 +101,4 @@ libraryRoutes.delete('/:id',authenticatedHandler(async(req,res)=>{
   const result=await prisma.libraryBook.deleteMany({where:{id:String(req.params.id),userId:req.userId}})
   return result.count?res.status(204).send():res.status(404).json({message:'Livro não encontrado.'})
 }))
+

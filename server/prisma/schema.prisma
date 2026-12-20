@@ -16,6 +16,8 @@ model User {
   cardioEntries CardioEntry[]
   bodyWeightEntries BodyWeightEntry[]
   libraryBooks LibraryBook[]
+  readingRules ReadingRule[]
+  readingPageLogs ReadingPageLog[]
   financeBudgets FinanceBudget[]
   recurringPlans RecurringPlan[]
   recurringPostings RecurringPosting[]
@@ -268,6 +270,7 @@ model UserSettings {
   onboardingAreas     String  @default("[]")
   onboardingGoals     String  @default("[]")
   onboardingFocus     String?
+  assistantFocus      String @default("balanced")
   createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt
   user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -530,3 +533,27 @@ model FocusSession {
  @@index([userId,startedAt])
 }
 
+
+
+model ReadingRule {
+  id String @id @default(cuid())
+  userId String
+  pages Int
+  taskTitle String
+  remainder Int @default(0)
+  isEnabled Boolean @default(true)
+  createdAt DateTime @default(now())
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  @@index([userId, isEnabled])
+}
+model ReadingPageLog {
+  id String @id @default(cuid())
+  userId String
+  requestId String
+  pages Int
+  tasksCreated Int @default(0)
+  createdAt DateTime @default(now())
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  @@unique([userId, requestId])
+  @@index([userId, createdAt])
+}

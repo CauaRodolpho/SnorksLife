@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 const mocks = vi.hoisted(() => ({ generate: vi.fn(), config: { GEMINI_API_KEY: 'test-placeholder', GEMINI_MODEL: 'test-model' } }))
 vi.mock('@google/genai', () => ({ GoogleGenAI: class { models = { generateContent: mocks.generate } } }))
 vi.mock('../config/env.js', () => ({ env: mocks.config }))
-import { classifySafeQuery } from '../intelligence/providers/gemini.provider.js'
+import { classifySafeQuery, interpretNaturalRequest } from '../intelligence/providers/gemini.provider.js'
 import { projectSafeQuery, type SafeQuery } from '../intelligence/context/safe-query.js'
 
 beforeEach(() => mocks.generate.mockReset())
@@ -23,6 +23,15 @@ describe('Gateway Gemini', () => {
   it('rejeita entradas não previstas antes de chamar API', async () => {
     expect(await classifySafeQuery({ domains: ['nome pessoal'], period: 'today', overview: false } as unknown as SafeQuery)).toBeNull()
     expect(mocks.generate).not.toHaveBeenCalled()
+  })
+  it('não envia texto de usuário sem consentimento explícito',async()=>{
+    expect(await interpretNaturalRequest('Meu pedido particular',false)).toBeNull()
+    expect(mocks.generate).not.toHaveBeenCalled()
+  })
+  it('valida intenção estruturada e envia apenas a mensagem autorizada',async()=>{
+    mocks.generate.mockResolvedValue({text:JSON.stringify({kind:'reading_rule',pages:10,taskTitle:'20 flexões',confidence:0.98})})
+    expect(await interpretNaturalRequest('A cada 10 páginas vou fazer 20 flexões',true)).toEqual({kind:'reading_rule',pages:10,taskTitle:'20 flexões',confidence:0.98})
+    expect(mocks.generate.mock.calls[0]![0].contents).toBe(JSON.stringify({request:'A cada 10 páginas vou fazer 20 flexões'}))
   })
   it('resposta malformada falha de forma segura e aciona cooldown', async () => {
     mocks.generate.mockResolvedValue({ text: '{malformed-json' })

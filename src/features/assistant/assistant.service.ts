@@ -7,7 +7,7 @@ export interface AssistantEvidence {
 }
 
 export interface AssistantActionPreviewItem {
-  actionType:'create_task'|'create_financial_transaction'|'create_calendar_event'|'create_automation'
+  actionType:'create_task'|'create_financial_transaction'|'create_calendar_event'|'create_automation'|'create_reading_rule'
   title:string
   description:string
   fields:{label:string;value:string}[]
@@ -15,7 +15,7 @@ export interface AssistantActionPreviewItem {
 
 export interface AssistantActionProposal {
   id:string
-  actionType:'create_task'|'create_financial_transaction'|'create_calendar_event'|'create_automation'|'composite'
+  actionType:'create_task'|'create_financial_transaction'|'create_calendar_event'|'create_automation'|'create_reading_rule'|'composite'
   title:string
   description:string
   fields:{label:string;value:string}[]
@@ -51,8 +51,8 @@ export interface AssistantHistoryMessage {
   presentation?: AssistantPresentation
 }
 
-export const askAssistant = (question:string,conversationId='default',useContext=true) =>
-  http<AssistantReply>('/assistant/ask',{method:'POST',body:JSON.stringify({question,conversationId,useContext})})
+export const askAssistant = (question:string,conversationId='default',useContext=true,allowGeminiText=false) =>
+  http<AssistantReply>('/assistant/ask',{method:'POST',body:JSON.stringify({question,conversationId,useContext,allowGeminiText})})
 
 export const getAssistantHistory = (conversationId='default') =>
   http<{messages:AssistantHistoryMessage[]}>(`/assistant/history?conversationId=${encodeURIComponent(conversationId)}`)
@@ -73,3 +73,7 @@ export const cancelAssistantAction = (id:string) =>
 
 export type BriefingPeriod='day'|'week'|'month'
 export const getAssistantBriefing=(period:BriefingPeriod)=>http<{period:BriefingPeriod;days:number;generatedAt:string;items:{id:string;title:string;description:string;path:string}[]}>(`/assistant/briefing?period=${period}`)
+
+export type AssistantFocus='balanced'|'reading'|'fitness'|'study'|'organization'
+export const getAssistantPreference=()=>http<{focus:AssistantFocus}>('/assistant/preference')
+export const setAssistantPreference=(focus:AssistantFocus)=>http<{focus:AssistantFocus}>('/assistant/preference',{method:'PUT',body:JSON.stringify({focus})})
