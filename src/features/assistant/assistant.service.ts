@@ -34,7 +34,7 @@ export interface AssistantReply {
   evidence: AssistantEvidence[]
   suggestions: string[]
   messageId: string
-  source: 'gemini-action' | 'gemini-tools' | 'gemini-router' | 'deterministic'
+  source: 'gemini-chat' | 'gemini-action' | 'gemini-tools' | 'gemini-router' | 'deterministic'
   ai: { confidence:number } | null
   toolsUsed: string[]
   actionProposal?: AssistantActionProposal
@@ -51,8 +51,8 @@ export interface AssistantHistoryMessage {
   presentation?: AssistantPresentation
 }
 
-export const askAssistant = (question:string,conversationId='default',useContext=true,allowGeminiText=false) =>
-  http<AssistantReply>('/assistant/ask',{method:'POST',body:JSON.stringify({question,conversationId,useContext,allowGeminiText})})
+export const askAssistant = (question:string,conversationId='default',useContext=true) =>
+  http<AssistantReply>('/assistant/ask',{method:'POST',body:JSON.stringify({question,conversationId,useContext})})
 
 export const getAssistantHistory = (conversationId='default') =>
   http<{messages:AssistantHistoryMessage[]}>(`/assistant/history?conversationId=${encodeURIComponent(conversationId)}`)

@@ -1,14 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 const mocks = vi.hoisted(() => ({ generate: vi.fn(), config: { GEMINI_API_KEY: 'test-placeholder', GEMINI_MODEL: 'test-model' } }))
-vi.mock('@google/genai', () => ({ GoogleGenAI: class { models = { generateContent: mocks.generate } } }))
+vi.mock('@google/genai', () => ({ Type:{OBJECT:'OBJECT',ARRAY:'ARRAY',STRING:'STRING',NUMBER:'NUMBER'},FunctionCallingConfigMode:{ANY:'ANY'},GoogleGenAI: class { models = { generateContent: mocks.generate } } }))
 vi.mock('../config/env.js', () => ({ env: mocks.config }))
-import { classifySafeQuery, interpretNaturalRequest } from '../intelligence/providers/gemini.provider.js'
+import { classifySafeQuery, generatePublicReply } from '../intelligence/providers/gemini.provider.js'
 import { projectSafeQuery, type SafeQuery } from '../intelligence/context/safe-query.js'
 
 beforeEach(() => mocks.generate.mockReset())
 describe('Gateway Gemini', () => {
   it('envia sinais fixos e rejeita domínio inventado pelo modelo', async () => {
-    mocks.generate.mockResolvedValue({ text: JSON.stringify({ domains: ['finance','calendar'], confidence: 0.9 }) })
+    mocks.generate.mockResolvedValue({ functionCalls:[{name:'select_modules',args:{domains:['finance','calendar'],confidence:0.9}}] })
     const result = await classifySafeQuery(projectSafeQuery('Finanças de Maria: R$ 1.000, CPF 123.456.789-01 e treinos'))
     expect(result).toEqual(['finance'])
     const sent = mocks.generate.mock.calls[0]![0].contents
@@ -24,21 +24,17 @@ describe('Gateway Gemini', () => {
     expect(await classifySafeQuery({ domains: ['nome pessoal'], period: 'today', overview: false } as unknown as SafeQuery)).toBeNull()
     expect(mocks.generate).not.toHaveBeenCalled()
   })
-  it('não envia texto de usuário sem consentimento explícito',async()=>{
-    expect(await interpretNaturalRequest('Meu pedido particular',false)).toBeNull()
+  it('rejeita texto arbitrário antes da API',async()=>{
+    expect(await generatePublicReply({style:'explain',topic:'Nome particular'} as never)).toBeNull()
     expect(mocks.generate).not.toHaveBeenCalled()
   })
-  it('valida intenção estruturada e envia apenas a mensagem autorizada',async()=>{
-    mocks.generate.mockResolvedValue({text:JSON.stringify({kind:'reading_rule',pages:10,taskTitle:'20 flexões',confidence:0.98})})
-    expect(await interpretNaturalRequest('A cada 10 páginas vou fazer 20 flexões',true)).toEqual({kind:'reading_rule',pages:10,taskTitle:'20 flexões',confidence:0.98})
-    expect(mocks.generate.mock.calls[0]![0].contents).toBe(JSON.stringify({request:'A cada 10 páginas vou fazer 20 flexões'}))
+  it('gera resposta natural somente sobre tópico público',async()=>{
+    mocks.generate.mockResolvedValue({text:'React é uma biblioteca.'})
+    expect(await generatePublicReply({style:'explain',topic:'React'})).toBe('React é uma biblioteca.')
+    expect(mocks.generate.mock.calls[0]![0].contents).toBe(JSON.stringify({style:'explain',topic:'React'}))
   })
-  it('resposta malformada falha de forma segura e aciona cooldown', async () => {
-    mocks.generate.mockResolvedValue({ text: '{malformed-json' })
-    const query = projectSafeQuery('finanças e tarefas')
-    expect(await classifySafeQuery(query)).toBeNull()
-    expect(await classifySafeQuery(query)).toBeNull()
-    expect(mocks.generate).toHaveBeenCalledTimes(1)
+  it('falha sem executar ferramenta ou inventar dado',async()=>{
+    mocks.generate.mockResolvedValue({functionCalls:[{name:'delete_account',args:{}}]})
+    expect(await classifySafeQuery(projectSafeQuery('finanças e tarefas'))).toBeNull()
   })
 })
-

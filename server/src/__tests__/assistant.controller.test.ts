@@ -4,7 +4,7 @@ import type { Request, Response } from 'express'
 const mocks = vi.hoisted(() => ({
   answer: vi.fn(), action: vi.fn(), automation: vi.fn(), message: vi.fn(), tools: vi.fn(), interpret: vi.fn(),
 }))
-vi.mock('../intelligence/providers/gemini.provider.js',()=>({interpretNaturalRequest:vi.fn()}))
+vi.mock('../intelligence/providers/gemini.provider.js',()=>({generatePublicReply:vi.fn()}))
 vi.mock('../intelligence/intent/reading-rules.service.js',()=>({prepareReadingRule:vi.fn().mockResolvedValue({id:'reading-rule'}),executeReadingRule:vi.fn()}))
 vi.mock('../config/prisma.js', () => ({ prisma: { assistantMessage: { create: mocks.message } } }))
 vi.mock('../services/assistant.service.js', () => ({ answerAssistant: mocks.answer }))
@@ -17,8 +17,8 @@ vi.mock('../intelligence/agents/fitness.agent.js', () => ({ fitnessAgent: vi.fn(
 vi.mock('../intelligence/agents/nutrition.agent.js', () => ({ nutritionAgent: vi.fn() }))
 vi.mock('../intelligence/agents/library.agent.js', () => ({ libraryAgent: vi.fn() }))
 vi.mock('../intelligence/agents/productivity.agent.js', () => ({ productivityAgent: vi.fn() }))
-vi.mock('../intelligence/planning/plan.service.js', () => ({ planDay: vi.fn() }))
-import { interpretNaturalRequest } from '../intelligence/providers/gemini.provider.js'
+vi.mock('../intelligence/planning/plan.service.js', () => ({ planDay: vi.fn(), isPlanningRequest: vi.fn().mockReturnValue(false) }))
+import { generatePublicReply } from '../intelligence/providers/gemini.provider.js'
 import { askAssistant } from '../controllers/assistant.controller.js'
 
 beforeEach(() => {
@@ -44,20 +44,34 @@ describe('assistant local-first', () => {
     expect(res.json).toHaveBeenCalledWith(expect.objectContaining({intent:'automation.reading.preview'}))
     expect(mocks.answer).not.toHaveBeenCalled()
   })
-  it('usa interpretação de resumo somente com consentimento e sem nova classificação Gemini',async()=>{
-    mocks.answer.mockResolvedValue({intent:'unknown',answer:'Não entendi',evidence:[],suggestions:[]})
-    vi.mocked(interpretNaturalRequest).mockResolvedValue({kind:'summary',domains:['finance'],days:7,pages:0,taskTitle:'',confidence:0.95})
-    mocks.tools.mockImplementation(async(_user,q)=>q.startsWith('Resumo')?{answer:'Total calculado',evidence:[],intent:'tools.combined',suggestions:[],source:'deterministic',tools:[]}:null)
+  it.each(['salve mn','eai mn','oi','valeu','fala mano'])('conversa sem acessar nenhum módulo: %s',async question=>{
+    vi.mocked(generatePublicReply).mockResolvedValue('Fala, mano!')
     const res={json:vi.fn()} as unknown as Response
-    await askAssistant({userId:'user',body:{question:'me diz como andam as contas',allowGeminiText:true}} as unknown as Request,res)
-    expect(mocks.tools).toHaveBeenCalledWith('user','Resumo finanças semana',false)
-    expect(res.json).toHaveBeenCalledWith(expect.objectContaining({source:'gemini-router',answer:expect.stringContaining('Total calculado')}))
+    await askAssistant({userId:'user',body:{question}} as unknown as Request,res)
+    expect(res.json).toHaveBeenCalledWith(expect.objectContaining({intent:'conversation.public',source:'gemini-chat',evidence:[]}))
+    expect(mocks.answer).not.toHaveBeenCalled()
+    expect(mocks.tools).not.toHaveBeenCalled()
   })
-  it('não transmite texto desconhecido sem consentimento',async()=>{
-    mocks.answer.mockResolvedValue({intent:'unknown',answer:'Não entendi',evidence:[],suggestions:[]})
+  it.each(['gosto de ler livros','dinheiro','estou pensando em treinos','oi Maria, meu CPF é 123'])('não força consulta nem envia texto: %s',async question=>{
+    const res={json:vi.fn()} as unknown as Response
+    await askAssistant({userId:'user',body:{question,allowGeminiText:true}} as unknown as Request,res)
+    expect(res.json).toHaveBeenCalledWith(expect.objectContaining({intent:'conversation.clarify'}))
+    expect(generatePublicReply).not.toHaveBeenCalled()
+    expect(mocks.answer).not.toHaveBeenCalled()
+    expect(mocks.tools).not.toHaveBeenCalled()
+  })
+  it('responde pergunta pública com projeção fixa',async()=>{
+    vi.mocked(generatePublicReply).mockResolvedValue('React é uma biblioteca.')
+    const res={json:vi.fn()} as unknown as Response
+    await askAssistant({userId:'user',body:{question:'O que é React?'}} as unknown as Request,res)
+    expect(generatePublicReply).toHaveBeenCalledWith({style:'explain',topic:'React'})
+    expect(mocks.answer).not.toHaveBeenCalled()
+  })
+  it('faz consulta explícita de contas por linguagem informal',async()=>{
     const res={json:vi.fn()} as unknown as Response
     await askAssistant({userId:'user',body:{question:'me diz como andam as contas'}} as unknown as Request,res)
-    expect(interpretNaturalRequest).not.toHaveBeenCalled()
+    expect(mocks.tools).toHaveBeenCalledWith('user','Resumo finanças semana')
+    expect(generatePublicReply).not.toHaveBeenCalled()
   })
   it('pergunta sobre a semana continua consultando os dados', async () => {
     const res = { json: vi.fn() } as unknown as Response
