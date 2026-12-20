@@ -3,7 +3,7 @@ import type { ToolName } from '../../services/assistant-tools.service.js'
 
 const registry: Record<Domain, ToolName> = {
   finance:'get_finance_summary', workout:'get_workout_summary', habit:'get_habit_summary',
-  task:'get_task_summary', goal:'get_goal_summary', nutrition:'get_nutrition_summary', calendar:'get_calendar_summary', library:'get_library_summary',
+  task:'get_task_summary', goal:'get_goal_summary', nutrition:'get_nutrition_summary', calendar:'get_calendar_summary', library:'get_library_summary', productivity:'get_productivity_summary',
 }
 
 export function planQuery(question: string) {
