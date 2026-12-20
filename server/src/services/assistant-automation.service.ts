@@ -1,19 +1,6 @@
-import { GoogleGenAI } from '@google/genai'
-import { env } from '../config/env.js'
+import { parseLocalAutomation } from '../intelligence/tools/local-actions.js'
 import { prisma } from '../config/prisma.js'
 import { automationInputSchema, normalizeAutomationPayload } from '../validators/automation.validators.js'
-
-let client:GoogleGenAI|null=null
-function getClient(){
-  if(!env.GEMINI_API_KEY)return null
-  client??=new GoogleGenAI({apiKey:env.GEMINI_API_KEY,httpOptions:{timeout:10_000}})
-  return client
-}
-
-const dayMap:Record<string,number>={
-  domingo:0,segunda:1,'segunda-feira':1,terca:2,'terça':2,'terça-feira':2,quarta:3,'quarta-feira':3,
-  quinta:4,'quinta-feira':4,sexta:5,'sexta-feira':5,sabado:6,'sábado':6,
-}
 
 export interface AutomationProposal {
   id:string
@@ -24,45 +11,9 @@ export interface AutomationProposal {
 }
 
 export async function detectAutomationProposal(userId:string,question:string){
-  const ai=getClient()
-  if(!ai)return null
   try{
-    const interaction=await ai.interactions.create({
-      model:env.GEMINI_MODEL,
-      input:[
-        'Você detecta pedidos para CRIAR AUTOMAÇÕES recorrentes no SnorksLife.',
-        'Só chame a função se o usuário usar recorrência: todo dia, toda semana, segunda/quarta/sexta, diariamente, semanalmente etc.',
-        'Não crie automação para ações pontuais.',
-        'Tipos permitidos: create_task, weekly_summary, habit_reminder, custom_reminder.',
-        'Dias da semana são números: domingo=0 ... sábado=6.',
-        'Se o usuário disser "segunda, quarta e sexta", use frequency=weekly e daysOfWeek=[1,3,5].',
-        'Se disser "todo dia", use frequency=daily e daysOfWeek=[].',
-        'Use o fuso America/Sao_Paulo se não houver outro.',
-        `Pergunta: ${question}`,
-      ].join('\n'),
-      tools:[{
-        type:'function',
-        name:'propose_automation',
-        description:'Propõe uma automação recorrente.',
-        parameters:{
-          type:'object',
-          properties:{
-            name:{type:'string'},
-            actionType:{type:'string',enum:['create_task','weekly_summary','habit_reminder','custom_reminder']},
-            frequency:{type:'string',enum:['daily','weekly']},
-            daysOfWeek:{type:'array',items:{type:'number'}},
-            hour:{type:'number'},
-            minute:{type:'number'},
-            timezone:{type:'string'},
-            payload:{type:'object'},
-          },
-          required:['name','actionType','frequency','daysOfWeek','hour','minute','timezone','payload'],
-        },
-      }],
-    })
-    const call=(interaction.steps??[]).find((step:any)=>step?.type==='function_call' && step.name==='propose_automation')
-    if(!call || call.type!=='function_call')return null
-    const args=(call.arguments??{}) as Record<string,unknown>
+    const args=parseLocalAutomation(question)
+    if(!args)return null
     const parsed=automationInputSchema.safeParse({...args,isEnabled:true})
     if(!parsed.success)return null
     const payload=normalizeAutomationPayload(parsed.data.actionType,parsed.data.payload)

@@ -150,3 +150,8 @@ Consulte os arquivos de licença e os créditos deste repositório antes de reut
 ### Identidade visual — Soft Glass
 
 O shell da aplicação e a demonstração usam `src/styles/soft-glass.css`, com tokens centralizados em `src/styles/palette.css`. O dashboard destaca hábitos concluídos, tarefas e eventos do dia, além de atalhos para os módulos. O indicador circular deriva exclusivamente das atividades registradas; contas sem registros começam em zero. A rota `/demo` exibe exemplos fictícios, sem persistência nem acesso aos dados da conta. Os temas claro/escuro e o layout responsivo mantêm as funcionalidades existentes.
+
+
+### SnorksLife Intelligence 2.0 — Fase 1
+
+Fundação do assistente local-first: cliente Gemini centralizado com sinais genéricos, consultas verificáveis ao PostgreSQL, comandos locais com confirmação e fallback sem IA. Veja [AI_ASSISTANT.md](AI_ASSISTANT.md).

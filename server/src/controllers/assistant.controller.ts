@@ -4,11 +4,13 @@ import type { Request, Response } from 'express'
 import { z } from 'zod'
 import { prisma } from '../config/prisma.js'
 import type { AuthenticatedRequest } from '../middleware/auth.middleware.js'
-import { answerAssistant } from '../services/assistant.service.js'
-import { getAssistantAiStatus, interpretAssistantQuestion } from '../services/assistant-ai.service.js'
+import { answerAssistant, type AssistantAnswer } from '../services/assistant.service.js'
+import { getAssistantAiStatus } from '../services/assistant-ai.service.js'
 import { routeWithGeminiTools } from '../services/assistant-tool-router.service.js'
 import { cancelProposal, detectActionProposal, executeProposal } from '../services/assistant-actions.service.js'
 import { detectAutomationProposal, executeAutomationProposal } from '../services/assistant-automation.service.js'
+
+import { isExplicitAction, isRecurringRequest, hasUnsupportedPeriod, projectSafeQuery } from '../intelligence/context/safe-query.js'
 
 const questionSchema=z.object({question:z.string().trim().min(2).max(500)})
 
@@ -18,11 +20,10 @@ export async function askAssistant(req:Request,res:Response){
   if(!parsed.success)return res.status(400).json({message:parsed.error.issues[0]?.message??'Pergunta inválida.'})
 
   await prisma.assistantMessage.create({data:{userId,role:'user',content:parsed.data.question}})
-  const normalized=parsed.data.question.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
   const help = findGuide(parsed.data.question)
-  const actionRequested=!help && /\b(crie|criar|adicione|adicionar|registre|registrar|agende|agendar|lembre|lembrar|diariamente|semanalmente)\b|\btod[oa]s?\s+(dia|semana|segunda|terca|quarta|quinta|sexta|sabado|domingo)/.test(normalized)
-  const localResult=help ? { intent: 'app.help', answer: `${help.description} ${help.example}`, evidence: [{ label: help.name, value: 'Abrir explicação', path: help.path }], suggestions: ['Como começar no SnorksLife?', 'Como usar os hábitos?', 'Qual a diferença entre tarefas e metas?'] } : actionRequested?null:await answerAssistant(userId,parsed.data.question)
-  const automationProposal=actionRequested?await detectAutomationProposal(userId,parsed.data.question):null
+  const actionRequested=!help && isExplicitAction(parsed.data.question)
+  const localResult=help ? { intent: 'app.help', answer: `${help.description} ${help.example}`, evidence: [{ label: help.name, value: 'Abrir explicação', path: help.path }], suggestions: ['Como começar no SnorksLife?', 'Como usar os hábitos?', 'Qual a diferença entre tarefas e metas?'] } : null
+  const automationProposal=actionRequested && isRecurringRequest(parsed.data.question)?await detectAutomationProposal(userId,parsed.data.question):null
   if(automationProposal){
     const content='Revise a automação abaixo antes de confirmar. Ela ainda não foi criada.'
     const assistant=await prisma.assistantMessage.create({
@@ -30,12 +31,12 @@ export async function askAssistant(req:Request,res:Response){
     })
     return res.json({
       answer:content,intent:'automation.preview',evidence:[],suggestions:[],
-      messageId:assistant.id,source:'gemini-action',toolsUsed:[],ai:null,
+      messageId:assistant.id,source:'deterministic',toolsUsed:[],ai:null,
       actionProposal:{...automationProposal,actionType:'create_automation',items:[{actionType:'create_automation',title:automationProposal.title,description:automationProposal.description,fields:automationProposal.fields}]},
     })
   }
 
-  const actionProposal=actionRequested?await detectActionProposal(userId,parsed.data.question):null
+  const actionProposal=actionRequested && !isRecurringRequest(parsed.data.question)?await detectActionProposal(userId,parsed.data.question):null
   if(actionProposal){
     const content=`Revise os dados abaixo antes de confirmar. Nada foi gravado ainda.`
     const assistant=await prisma.assistantMessage.create({
@@ -47,42 +48,41 @@ export async function askAssistant(req:Request,res:Response){
       evidence:[],
       suggestions:[],
       messageId:assistant.id,
-      source:'gemini-action',
+      source:'deterministic',
       toolsUsed:[],
       ai:null,
       actionProposal,
     })
   }
-  let result=localResult??await answerAssistant(userId,parsed.data.question)
-  let source:'gemini-tools'|'gemini-router'|'deterministic'='deterministic'
-  let aiInterpretation:null|Awaited<ReturnType<typeof interpretAssistantQuestion>>=null
+  let result: AssistantAnswer
+  let source:'gemini-tools'|'deterministic'='deterministic'
   let toolsUsed:string[]=[]
-
-  // Gratuito primeiro: perguntas simples continuam 100% locais.
-  if(result.intent==='unknown'){
-    const toolResult=await routeWithGeminiTools(userId,parsed.data.question)
-    if(toolResult){
-      result={
-        answer:toolResult.answer,
-        evidence:toolResult.evidence,
-        intent:toolResult.intent,
-        suggestions:toolResult.suggestions,
-      }
-      source='gemini-tools'
-      toolsUsed=toolResult.tools
-    }else{
-      // Fallback mais barato/simples para uma única intenção conhecida.
-      aiInterpretation=await interpretAssistantQuestion(parsed.data.question)
-      if(aiInterpretation?.canonicalQuestion){
-        result=await answerAssistant(userId,aiInterpretation.canonicalQuestion)
-        source='gemini-router'
+  if (localResult) {
+    result=localResult
+  } else if (actionRequested) {
+    result={intent:'action.clarify',answer:'Ainda não entendi todos os dados para preparar essa ação. Nada foi alterado. Tente um dos formatos abaixo ou use o formulário do módulo.',evidence:[],suggestions:['Crie uma tarefa para estudar amanhã às 18h.','Registre R$ 50 de mercado como despesa hoje.','Toda segunda e quarta às 18h me lembre de estudar.']}
+  } else if (hasUnsupportedPeriod(parsed.data.question)) {
+    result={intent:'query.clarify',answer:'Ainda não consigo comparar períodos anteriores com precisão pelo chat. Posso consultar seus registros de hoje, resumir os últimos 7 ou 30 dias ou abrir os relatórios.',evidence:[{label:'Relatórios',value:'Abrir',path:'/analytics'}],suggestions:['Como foi minha semana no geral?','Quanto gastei este mês?']}
+  } else {
+    const query=projectSafeQuery(parsed.data.question)
+    // Explicit overview/multiple domains must not be swallowed by the first keyword.
+    const multi=query.overview || query.domains.length>1 || ((query.period==='today' || query.period==='week') && query.domains.some(domain=>domain==='finance'||domain==='workout'))
+    let toolResult=multi?await routeWithGeminiTools(userId,parsed.data.question):null
+    if (toolResult) {
+      result={answer:toolResult.answer,intent:toolResult.intent,evidence:toolResult.evidence,suggestions:toolResult.suggestions}
+    } else {
+      result=await answerAssistant(userId,parsed.data.question)
+      if (result.intent==='unknown' && !multi) {
+        toolResult=await routeWithGeminiTools(userId,parsed.data.question)
+        if(toolResult)result=toolResult
       }
     }
+    if(toolResult){ source=toolResult.source; toolsUsed=toolResult.tools }
   }
   const assistant=await prisma.assistantMessage.create({
     data:{userId,role:'assistant',content:result.answer,intent:result.intent,evidenceJson:JSON.stringify(result.evidence)}
   })
-  return res.json({...result,messageId:assistant.id,source,toolsUsed,ai:aiInterpretation?{confidence:aiInterpretation.confidence}:null})
+  return res.json({...result,messageId:assistant.id,source,toolsUsed,ai:null})
 }
 
 export async function assistantHistory(req:Request,res:Response){

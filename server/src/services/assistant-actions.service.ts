@@ -1,16 +1,8 @@
-import { GoogleGenAI } from '@google/genai'
-import { env } from '../config/env.js'
+import { parseLocalActions, type LocalCall } from '../intelligence/tools/local-actions.js'
 import { prisma } from '../config/prisma.js'
 import { taskInputSchema } from '../validators/task.validators.js'
 import { transactionInputSchema } from '../validators/finance.validators.js'
 import { calendarEventInputSchema } from '../validators/calendar.validators.js'
-
-let client:GoogleGenAI|null=null
-function getClient(){
-  if(!env.GEMINI_API_KEY)return null
-  client??=new GoogleGenAI({apiKey:env.GEMINI_API_KEY,httpOptions:{timeout:10_000}})
-  return client
-}
 
 export type AtomicActionType='create_task'|'create_financial_transaction'|'create_calendar_event'
 export type ActionType=AtomicActionType|'composite'
@@ -33,56 +25,6 @@ export interface ActionProposalView {
 }
 
 type StoredAction={actionType:AtomicActionType;payload:any}
-
-const actionTools=[
-  {
-    type:'function',
-    name:'propose_create_task',
-    description:'Propõe criar uma tarefa. Use apenas quando o usuário pedir explicitamente para criar/adicionar/agendar uma tarefa.',
-    parameters:{
-      type:'object',
-      properties:{
-        title:{type:'string'},
-        description:{type:'string'},
-        priority:{type:'string',enum:['low','medium','high']},
-        dueAt:{type:'string',description:'ISO 8601 completo com timezone/offset. Omita se não houver prazo.'},
-      },
-      required:['title'],
-    },
-  },
-  {
-    type:'function',
-    name:'propose_create_financial_transaction',
-    description:'Propõe registrar uma receita ou despesa quando o usuário pedir explicitamente um lançamento financeiro.',
-    parameters:{
-      type:'object',
-      properties:{
-        type:{type:'string',enum:['income','expense']},
-        amount:{type:'number'},
-        description:{type:'string'},
-        category:{type:'string'},
-        occurredAt:{type:'string',description:'ISO 8601 completo. Use agora se a pessoa disser hoje/agora.'},
-        notes:{type:'string'},
-      },
-      required:['type','amount','description','occurredAt'],
-    },
-  },
-  {
-    type:'function',
-    name:'propose_create_calendar_event',
-    description:'Propõe criar um evento/compromisso no calendário quando o usuário pedir explicitamente.',
-    parameters:{
-      type:'object',
-      properties:{
-        title:{type:'string'},
-        description:{type:'string'},
-        startsAt:{type:'string',description:'ISO 8601 completo com timezone/offset.'},
-        endsAt:{type:'string',description:'ISO 8601 completo com timezone/offset, opcional.'},
-      },
-      required:['title','startsAt'],
-    },
-  },
-] as const
 
 function formatPreview(action:StoredAction):ActionPreviewItem{
   const {actionType:type,payload}=action
@@ -133,7 +75,7 @@ function proposalView(id:string,actions:StoredAction[],expiresAt:Date):ActionPro
   }
 }
 
-function parseCall(call:any):StoredAction|null{
+function parseCall(call:LocalCall):StoredAction|null{
   const args=(call.arguments??{}) as Record<string,unknown>
   if(call.name==='propose_create_task'){
     const payload=taskInputSchema.parse({
@@ -156,31 +98,8 @@ function parseCall(call:any):StoredAction|null{
 }
 
 export async function detectActionProposal(userId:string,question:string){
-  const ai=getClient()
-  if(!ai)return null
-
   try{
-    const now=new Date()
-    const interaction=await ai.interactions.create({
-      model:env.GEMINI_MODEL,
-      input:[
-        'Você detecta pedidos de AÇÃO do SnorksLife.',
-        'Só chame funções se o usuário estiver explicitamente pedindo para CRIAR/REGISTRAR/ADICIONAR algo.',
-        'Você pode chamar VÁRIAS funções quando o pedido tiver várias ações.',
-        'Exemplo: "crie uma tarefa para treinar amanhã e coloque no calendário" = uma tarefa + um evento.',
-        'Perguntas de consulta NÃO são ações.',
-        'Nunca escolha delete, update ou qualquer ação não disponível.',
-        'Resolva hoje/amanhã usando a data atual fornecida.',
-        'Mantenha títulos e valores fiéis ao pedido; não invente detalhes desnecessários.',
-        `Agora no servidor: ${now.toISOString()}.`,
-        `Pergunta: ${question}`,
-      ].join('\n'),
-      tools:[...actionTools],
-    })
-
-    const calls=(interaction.steps??[])
-      .filter((step:any)=>step?.type==='function_call')
-      .slice(0,5)
+    const calls=parseLocalActions(question).slice(0,5)
 
     if(calls.length===0)return null
 

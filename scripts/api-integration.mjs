@@ -263,6 +263,19 @@ try {
     assert.equal(reply.data.source, 'deterministic')
     assert.ok((await request('/assistant/history', { cookie: a.cookie })).data.messages.length >= 2)
   })
+  await check('assistente local propõe tarefa sem Gemini e respeita isolamento de contas', async () => {
+    const title = 'Revisar relatorio ' + randomUUID()
+    const reply = await request('/assistant/ask', { cookie: a.cookie, method: 'POST', body: { question: 'Crie uma tarefa para ' + title } })
+    assert.equal(reply.status, 200)
+    assert.equal(reply.data.source, 'deterministic')
+    assert.equal(reply.data.intent, 'action.preview')
+    const id = reply.data.actionProposal.id
+    assert.equal(await prisma.task.count({ where: { userId: a.id, title } }), 0)
+    assert.equal((await request('/assistant/actions/' + id + '/confirm', { cookie: b.cookie, method: 'POST' })).status, 404)
+    assert.equal((await request('/assistant/actions/' + id + '/confirm', { cookie: a.cookie, method: 'POST' })).status, 200)
+    assert.equal(await prisma.task.count({ where: { userId: a.id, title } }), 1)
+    assert.equal(await prisma.task.count({ where: { userId: b.id, title } }), 0)
+  })
   await check('confirmação concorrente executa uma única tarefa', async () => {
     const title = `Atomic-${randomUUID()}`
     const proposal = await prisma.assistantActionProposal.create({ data: { userId: a.id, actionType: 'create_task', payloadJson: JSON.stringify({ title }), expiresAt: new Date(Date.now() + 60_000) } })

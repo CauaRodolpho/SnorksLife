@@ -32,6 +32,7 @@ describe('assistant local-first', () => {
   it('pergunta sobre a semana continua consultando os dados', async () => {
     const res = { json: vi.fn() } as unknown as Response
     await askAssistant({ userId: 'user', body: { question: 'Como foi minha semana no geral?' } } as unknown as Request, res)
+    expect(mocks.tools).toHaveBeenCalledOnce()
     expect(mocks.answer).toHaveBeenCalledOnce()
     expect(res.json).not.toHaveBeenCalledWith(expect.objectContaining({ intent: 'app.help' }))
   })
@@ -44,10 +45,26 @@ describe('assistant local-first', () => {
     expect(mocks.tools).not.toHaveBeenCalled()
     expect(mocks.interpret).not.toHaveBeenCalled()
   })
+  it('não envia comandos desconhecidos ao provedor', async () => {
+    mocks.action.mockResolvedValue(null)
+    const res = { json: vi.fn() } as unknown as Response
+    await askAssistant({ userId: 'user', body: { question: 'Registre uma operação desconhecida' } } as unknown as Request, res)
+    expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ intent: 'action.clarify' }))
+    expect(mocks.tools).not.toHaveBeenCalled()
+    expect(mocks.answer).not.toHaveBeenCalled()
+  })
+  it('não apresenta o mês atual como se fosse o anterior', async () => {
+    const res = { json: vi.fn() } as unknown as Response
+    await askAssistant({ userId: 'user', body: { question: 'Quanto gastei no mês passado?' } } as unknown as Request, res)
+    expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ intent: 'query.clarify' }))
+    expect(mocks.answer).not.toHaveBeenCalled()
+    expect(mocks.tools).not.toHaveBeenCalled()
+  })
   it('pedido explícito de tarefa continua propondo confirmação', async () => {
     const res = { json: vi.fn() } as unknown as Response
     await askAssistant({ userId: 'user', body: { question: 'Crie uma tarefa para conferir meu saldo' } } as unknown as Request, res)
     expect(mocks.action).toHaveBeenCalledOnce()
+    expect(mocks.automation).not.toHaveBeenCalled()
     expect(mocks.answer).not.toHaveBeenCalled()
     expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ actionProposal: { id: 'proposal' } }))
   })
