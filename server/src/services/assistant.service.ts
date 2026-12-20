@@ -1,3 +1,4 @@
+import type { AssistantChart } from '../intelligence/presentation/response.js'
 import { prisma } from '../config/prisma.js'
 
 const money = (cents:number) => new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(cents/100)
@@ -18,6 +19,7 @@ export interface AssistantAnswer {
   intent:string
   evidence:AssistantEvidence[]
   suggestions:string[]
+  chart?:AssistantChart
 }
 
 function includesAny(q:string, terms:string[]) { return terms.some(t=>q.includes(t)) }
@@ -174,3 +176,4 @@ export async function answerAssistant(userId:string, question:string):Promise<As
     suggestions:['Quanto gastei este mês?','Qual é meu saldo?','Quantas vezes treinei este mês?','O que tenho para hoje?'],
   }
 }
+

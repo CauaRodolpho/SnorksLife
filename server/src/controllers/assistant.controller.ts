@@ -12,6 +12,7 @@ import { detectAutomationProposal, executeAutomationProposal } from '../services
 
 import { isExplicitAction, isRecurringRequest, hasUnsupportedPeriod } from '../intelligence/context/safe-query.js'
 
+import { makePresentation, readPresentation } from '../intelligence/presentation/response.js'
 import { planDay } from '../intelligence/planning/plan.service.js'
 import { productivityAgent } from '../intelligence/agents/productivity.agent.js'
 import { libraryAgent } from '../intelligence/agents/library.agent.js'
@@ -96,10 +97,11 @@ export async function askAssistant(req:Request,res:Response){
     }
     if(toolResult){ source=toolResult.source; toolsUsed=toolResult.tools }
   }
+  const presentation=makePresentation(result.answer,result.chart)
   const assistant=await prisma.assistantMessage.create({
-    data:{userId,conversationId,role:'assistant',content:result.answer,intent:result.intent,evidenceJson:JSON.stringify(result.evidence)}
+    data:{userId,conversationId,role:'assistant',content:result.answer,intent:result.intent,evidenceJson:JSON.stringify(result.evidence),presentationJson:JSON.stringify(presentation)}
   })
-  return res.json({...result,messageId:assistant.id,source,toolsUsed,ai:null})
+  return res.json({...result,presentation,messageId:assistant.id,source,toolsUsed,ai:null})
 }
 
 export async function assistantConversations(req:Request,res:Response){
@@ -117,7 +119,7 @@ export async function assistantHistory(req:Request,res:Response){
   const session=conversationSchema.safeParse(req.query.conversationId)
   if(!session.success)return res.status(400).json({message:'Conversa inválida.'})
   const messages=(await prisma.assistantMessage.findMany({where:{userId,conversationId:session.data},orderBy:{createdAt:'desc'},take:100})).reverse()
-  return res.json({messages:messages.map(m=>({id:m.id,role:m.role,content:m.content,intent:m.intent,evidence:m.evidenceJson?JSON.parse(m.evidenceJson):[],createdAt:m.createdAt}))})
+  return res.json({messages:messages.map(m=>({id:m.id,role:m.role,content:m.content,intent:m.intent,evidence:m.evidenceJson?JSON.parse(m.evidenceJson):[],createdAt:m.createdAt,presentation:readPresentation(m.presentationJson)}))})
 }
 
 export async function clearAssistantHistory(req:Request,res:Response){

@@ -24,7 +24,7 @@ export async function financeAgent(userId:string,question:string):Promise<Assist
     const [current,prior]=comparablePeriods()
     const [a,b]=await Promise.all([read(userId,current),read(userId,prior)])
     const t=financeTotals(a),p=financeTotals(b)
-    return {intent:'finance.compare',answer:`Despesas no mês atual até agora: ${money(t.expense)}. No mês anterior completo: ${money(p.expense)}. Diferença: ${money(t.expense-p.expense)}. Os períodos têm durações diferentes; isso não é uma previsão.`,evidence:[{label:'Mês atual',value:money(t.expense),path:'/finance'},{label:'Mês anterior',value:money(p.expense),path:'/finance'}],suggestions:['Quanto gastei no mês passado?','Como estão meus orçamentos?']}
+    return {intent:'finance.compare',chart:{title:'Despesas registradas',unit:'BRL',points:[{label:'Mês atual',value:t.expense/100},{label:'Mês anterior',value:p.expense/100}]},answer:`Despesas no mês atual até agora: ${money(t.expense)}. No mês anterior completo: ${money(p.expense)}. Diferença: ${money(t.expense-p.expense)}. Os períodos têm durações diferentes; isso não é uma previsão.`,evidence:[{label:'Mês atual',value:money(t.expense),path:'/finance'},{label:'Mês anterior',value:money(p.expense),path:'/finance'}],suggestions:['Quanto gastei no mês passado?','Como estão meus orçamentos?']}
   }
   const period=queryPeriod(question)
   const rows=await read(userId,period),totals=financeTotals(rows)
