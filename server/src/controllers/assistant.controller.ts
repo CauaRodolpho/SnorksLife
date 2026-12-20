@@ -13,6 +13,7 @@ import { detectAutomationProposal, executeAutomationProposal } from '../services
 import { isExplicitAction, isRecurringRequest, hasUnsupportedPeriod } from '../intelligence/context/safe-query.js'
 
 import { makePresentation, readPresentation } from '../intelligence/presentation/response.js'
+import { getBriefing } from '../intelligence/insights/briefing.service.js'
 import { planDay } from '../intelligence/planning/plan.service.js'
 import { productivityAgent } from '../intelligence/agents/productivity.agent.js'
 import { libraryAgent } from '../intelligence/agents/library.agent.js'
@@ -104,6 +105,12 @@ export async function askAssistant(req:Request,res:Response){
   return res.json({...result,presentation,messageId:assistant.id,source,toolsUsed,ai:null})
 }
 
+export async function assistantBriefing(req:Request,res:Response){
+  const {userId}=req as AuthenticatedRequest
+  const period=z.enum(['day','week','month']).default('day').safeParse(req.query.period)
+  if(!period.success)return res.status(400).json({message:'Período inválido.'})
+  return res.json(await getBriefing(userId,period.data))
+}
 export async function assistantConversations(req:Request,res:Response){
   const {userId}=req as AuthenticatedRequest
   const groups=await prisma.assistantMessage.groupBy({by:['conversationId'],where:{userId},_max:{createdAt:true},orderBy:{_max:{createdAt:'desc'}},take:50})

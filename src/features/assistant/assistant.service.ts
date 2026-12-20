@@ -70,3 +70,6 @@ export const confirmAssistantAction = (id:string) =>
 export const cancelAssistantAction = (id:string) =>
   http<void>(`/assistant/actions/${id}/cancel`,{method:'POST'})
 
+
+export type BriefingPeriod='day'|'week'|'month'
+export const getAssistantBriefing=(period:BriefingPeriod)=>http<{period:BriefingPeriod;days:number;generatedAt:string;items:{id:string;title:string;description:string;path:string}[]}>(`/assistant/briefing?period=${period}`)

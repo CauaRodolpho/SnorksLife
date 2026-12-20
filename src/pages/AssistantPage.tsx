@@ -2,6 +2,7 @@ import { Link } from 'react-router'
 import { useEffect, useRef, useState } from 'react'
 import { Bot, Check, Copy, Plus, MessageSquare, ExternalLink, LoaderCircle, Send, Sparkles, Trash2, UserRound, X } from 'lucide-react'
 import { useNavigate } from 'react-router'
+import { AssistantBriefing } from '@/features/assistant/AssistantBriefing'
 import { AssistantChart } from '@/features/assistant/AssistantChart'
 import { Card } from '@/components/ui/Card'
 import { askAssistant, cancelAssistantAction, clearAssistantHistory, confirmAssistantAction, getAssistantHistory, getAssistantStatus, getAssistantConversations, type AssistantConversation, type AssistantActionProposal, type AssistantEvidence, type AssistantHistoryMessage } from '@/features/assistant/assistant.service'
@@ -120,6 +121,7 @@ export function AssistantPage(){
       <label className="flex min-h-11 items-center gap-2 text-sm text-app-muted"><input type="checkbox" checked={useContext} onChange={e=>setUseContext(e.target.checked)}/>Usar contexto desta conversa</label>
     </div>
     <Link to="/guide"  className="inline-flex min-h-11 items-center self-start rounded-xl border border-app-primary/30 bg-app-primary-soft px-4 text-sm font-semibold text-app-primary">Me apresente o app passo a passo →</Link>
+    <AssistantBriefing/>
     <Card className="flex min-h-0 flex-1 flex-col overflow-hidden">
       <div aria-live="polite" className="flex-1 space-y-5 overflow-y-auto p-4 sm:p-6">
         {messages.length===0&&<div className="mx-auto grid max-w-2xl place-items-center py-10 text-center">
