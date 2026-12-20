@@ -296,6 +296,16 @@ try {
   })
   await check('regra condicional de leitura: confirmação, contagem, idempotência e isolamento', async()=>{
     const opts={cookie:a.cookie}, other={cookie:b.cookie}
+    // The full suite performs hundreds of requests from one loopback IP.
+    // Respect the unchanged application-wide limit before this new group.
+    const budget=await request('/library/reading-rules',opts)
+    assert.equal(budget.status,200)
+    const remaining=Number(budget.headers.get('ratelimit-remaining'))
+    const reset=Number(budget.headers.get('ratelimit-reset'))
+    if(remaining<55&&reset>0){
+      const wait=Math.min(61_000,Math.max(0,reset*1000-Date.now()+250))
+      await new Promise(resolve=>setTimeout(resolve,wait))
+    }
     const title='20 flexões'
     const followupId=randomUUID()
     const clarification=await request('/assistant/ask',{...opts,method:'POST',body:{question:'Quando eu ler 10 páginas',conversationId:followupId}})
@@ -365,6 +375,8 @@ try {
     assert.equal(exported.status, 200)
     assert.equal(JSON.stringify(exported.data).includes('passwordHash'), false)
     const csv = await request('/privacy/export?format=csv&module=finance', { cookie: a.cookie })
+    assert.equal(csv.status,200)
+    assert.equal(typeof csv.data,'string')
     assert.ok(csv.data.includes("'=1+1"))
   })
   await check('automação atrasada recupera uma única execução do dia', async () => {
