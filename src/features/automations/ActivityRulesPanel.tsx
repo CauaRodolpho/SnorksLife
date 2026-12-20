@@ -4,17 +4,17 @@ import { Card } from '@/components/ui/Card'
 import { http } from '@/services/http'
 
 const path='/assistant/activity-rules'
-const labels={pushup:'Flexões',squat:'Agachamentos',study:'Minutos de estudo',pages:'Páginas'}
+const labels={pushup:'Flexões',squat:'Agachamentos',study:'Minutos de estudo',pages:'Páginas',book:'Livros concluídos',goal:'Metas concluídas',salary:'Salários'}
 type Metric=keyof typeof labels
-type Spec={conditions:{metric:Metric;target:number}[];reward:{kind:'task';title:string}|{kind:'save';cents:number}}
+type Spec={conditions:{metric:Metric;target:number}[];reward:{kind:'task';title:string}|{kind:'save';cents:number}|{kind:'goal';title:string}|{kind:'recommend'}|{kind:'percent';percent:number}}
 type Rule={id:string;enabled:boolean;spec:Spec;progress:Partial<Record<Metric,number>>;when:string;then:string}
-type Reward={id:string;description:string;cycles:number;cents:number;status:'pending'|'confirmed'|'dismissed'|'task';destination:string|null;createdAt:string}
+type Reward={id:string;description:string;cycles:number;cents:number;status:'pending'|'confirmed'|'dismissed'|'task'|'goal'|'recommend';destination:string|null;createdAt:string}
 type Data={rules:Rule[];rewards:Reward[];goals:{id:string;name:string;savedCents:number}[]}
 const money=(n:number)=>(n/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})
 const button='rounded-xl border border-app-border px-3 py-2 text-sm font-medium text-app-text disabled:opacity-50'
 const primary='rounded-xl bg-app-primary px-4 py-2 text-sm font-semibold text-white disabled:opacity-50'
 const field='w-full min-w-0 rounded-xl border border-app-border bg-app-bg p-2 text-app-text'
-const statuses={confirmed:'Economia registrada',dismissed:'Dispensado',task:'Tarefa criada',pending:'Aguardando confirmação'}
+const statuses={confirmed:'Economia registrada',dismissed:'Dispensado',task:'Tarefa criada',goal:'Meta criada',recommend:'Livro sugerido',pending:'Aguardando confirmação'}
 
 export function ActivityRulesPanel(){
   const [data,setData]=useState<Data>()
@@ -41,7 +41,7 @@ export function ActivityRulesPanel(){
   return <Card className="space-y-4 p-4 sm:p-6">
     <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-lg font-bold text-app-text">Atividades e recompensas</h2>
       <button className={primary} disabled={busy} onClick={()=>setEdit('new')}>Nova regra</button></div>
-    <p className="text-sm text-app-muted">Contam séries concluídas ao salvar um novo treino, páginas registradas na Biblioteca e minutos completos de sessões de estudo encerradas. Editar ou excluir um registro anterior não recalcula o progresso.</p>
+    <p className="text-sm text-app-muted">Contam séries concluídas ao salvar um novo treino, páginas registradas na Biblioteca e minutos completos de sessões de estudo encerradas. Para salários, registre uma entrada em Finanças com a categoria “Salário”. Livros e metas contam ao passar para concluído. Editar ou excluir um treino anterior não recalcula o progresso.</p>
     {error&&<p role="alert" className="text-sm text-app-danger">{error} <button onClick={()=>void refresh()} className="underline">Atualizar</button></p>}
     {edit&&<form key={edit==='new'?'new':edit.id} className="grid gap-3 rounded-2xl border border-app-border p-4 text-sm text-app-text" onSubmit={e=>{
       e.preventDefault()
@@ -49,9 +49,13 @@ export function ActivityRulesPanel(){
       const conditions=(Object.keys(labels) as Metric[]).map(metric=>({metric,target:Number(form.get(metric))})).filter(c=>c.target>0)
       const title=String(form.get('title')??'').trim()
       const cents=Math.round(Number(form.get('value'))*100)
-      if(!conditions.length||Boolean(title)===Boolean(cents)){setError('Preencha ao menos uma condição e escolha apenas uma recompensa.');return}
-      const spec:Spec={conditions,reward:title?{kind:'task',title}:{kind:'save',cents}}
-      const summary=conditions.map(c=>c.target+' '+labels[c.metric]).join(' + ')+' → '+(title||'Confirmar '+money(cents))
+      const percent=Number(form.get('percent'))
+      const goalTitle=String(form.get('goalTitle')??'').trim()
+      const recommend=form.has('recommend')
+      if(percent&&(conditions.length!==1||conditions[0]?.metric!=='salary'||conditions[0].target!==1)){setError('Para usar porcentagem, preencha apenas Salários com 1.');return}
+      if(!conditions.length||[title,cents,percent,goalTitle,recommend].filter(Boolean).length!==1){setError('Preencha ao menos uma condição e escolha apenas uma recompensa.');return}
+      const spec:Spec={conditions,reward:percent?{kind:'percent',percent}:goalTitle?{kind:'goal',title:goalTitle}:recommend?{kind:'recommend'}:title?{kind:'task',title}:{kind:'save',cents}}
+      const summary=conditions.map(c=>c.target+' '+labels[c.metric]).join(' + ')+' → '+(title||(goalTitle?'Criar meta '+goalTitle:recommend?'Recomendar livro':percent?'Reservar '+percent+'%':'Confirmar '+money(cents)))
       if(window.confirm(summary+(edit==='new'?'\nAtivar regra?':'\nSalvar e reiniciar a contagem? Pendências anteriores serão mantidas.'))){
         if(edit==='new')void send('','POST',spec)
         else void send('/'+edit.id,'PATCH',{spec})
@@ -62,6 +66,9 @@ export function ActivityRulesPanel(){
       <strong>Escolha uma recompensa</strong>
       <label>Valor para guardar (R$)<input name="value" className={field} type="number" min="0.01" max="100000" step="0.01" defaultValue={edit!=='new'&&edit.spec.reward.kind==='save'?edit.spec.reward.cents/100:undefined}/></label>
       <label>Ou título da tarefa<input className={field} name="title" minLength={2} maxLength={120} defaultValue={edit!=='new'&&edit.spec.reward.kind==='task'?edit.spec.reward.title:undefined}/></label>
+      <label>Ou porcentagem por salário (1 a 100%)<input type="number" min="1" max="100" className={field} name="percent" defaultValue={edit!=='new'&&edit.spec.reward.kind==='percent'?edit.spec.reward.percent:undefined}/></label>
+      <label>Ou título da próxima meta<input name="goalTitle" className={field} minLength={2} maxLength={100} defaultValue={edit!=='new'&&edit.spec.reward.kind==='goal'?edit.spec.reward.title:undefined}/></label>
+      <label><input type="checkbox" name="recommend" defaultChecked={edit!=='new'&&edit.spec.reward.kind==='recommend'}/> Ou recomendar um livro</label>
       <div className="flex flex-wrap gap-2"><button className={primary} disabled={busy}>Revisar regra</button><button className={button} type="button" onClick={()=>setEdit(null)}>Cancelar</button></div>
     </form>}
     {pending.map(r=><div key={r.id} className="space-y-3 rounded-2xl border border-app-primary/40 bg-app-primary-soft p-4 text-sm text-app-text">

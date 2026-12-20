@@ -19,3 +19,8 @@ describe('activity rules',()=>{
   it('counts only completed sets of supported exercises',()=>expect(workoutCounts([{name:'Flexão de braços',sets:[{completed:true,reps:20},{completed:false,reps:10}]},{name:'Flexão de joelho',sets:[{completed:true,reps:50}]}])).toEqual({pushup:20}))
   it.each(['não quero guardar a cada 30 flexões guardar 10 reais','a cada 0 flexões guardar 10 reais','quando fizer 30 flexões guardar -10 reais','a cada 30 flexões guardar 10 reais ou 20 reais','a cada 30 flexões guardar 0 reais','a cada 30 flexões guardar 10 reais e apagar tarefas'])('rejects %s',q=>expect(parseRule(q)).toBeNull())
 })
+it.each([
+ ['Quando eu receber o salário, guardar 20%','percent'],
+ ['Ao terminar um livro, recomende outro','recommend'],
+ ['Quando eu completar uma meta, crie outra meta chamada estudar SQL','goal'],
+] as const)('supports %s',(text,kind)=>expect(parseRule(text)?.reward.kind).toBe(kind))

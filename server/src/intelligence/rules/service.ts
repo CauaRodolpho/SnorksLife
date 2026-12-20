@@ -30,7 +30,7 @@ export async function executeActivityRule(userId:string,id:string){
 }
 
 // Called only within the transaction that creates a workout/page log or closes an active session.
-export async function recordActivity(tx:Tx,userId:string,eventId:string,counts:Counts){
+export async function recordActivity(tx:Tx,userId:string,eventId:string,counts:Counts,salaryCents=0){
   if(!Object.values(counts).some(n=>n>0))return
   await lockRules(tx,userId)
   const rules=await tx.activityRule.findMany({where:{userId,enabled:true},take:20})
@@ -41,9 +41,19 @@ export async function recordActivity(tx:Tx,userId:string,eventId:string,counts:C
     await tx.activityRule.update({where:{id:rule.id},data:{progress:JSON.stringify(progress)}})
     if(!cycles)continue
     const {when,then}=describeRule(spec)
-    const cents=spec.reward.kind==='save'?cycles*spec.reward.cents:0
-    const entry=await tx.activityReward.create({data:{userId,eventId,ruleId:rule.id,description:when+' → '+then,cycles,cents:BigInt(cents),status:cents?'pending':'task'}})
-    if(spec.reward.kind==='task'){
+    const cents=spec.reward.kind==='save'?cycles*spec.reward.cents:spec.reward.kind==='percent'?Math.round(salaryCents*spec.reward.percent/100):0
+    if(spec.reward.kind==='percent'&&!cents)continue
+    const entry=await tx.activityReward.create({data:{userId,eventId,ruleId:rule.id,description:when+' → '+then,cycles,cents:BigInt(cents),status:cents?'pending':spec.reward.kind}})
+    if(spec.reward.kind==='goal'){
+      await tx.goal.create({data:{userId,title:spec.reward.title}})
+    }else if(spec.reward.kind==='recommend'){
+      const shelf=await tx.libraryBook.findMany({where:{userId},select:{gutenbergId:true}})
+      const {suggestUnread}=await import('../../services/library-reader.service.js')
+      const suggestion=suggestUnread(shelf.map(b=>b.gutenbergId))
+      const message=suggestion?suggestion.title+' — '+suggestion.author:'Explore mais títulos no catálogo da Biblioteca.'
+      await tx.activityReward.update({where:{id:entry.id},data:{description:when+' → '+message}})
+      await tx.notification.create({data:{userId,type:'automation',fingerprint:'reward:'+entry.id,title:'Próxima leitura',message,actionPath:'/library'}})
+    }else if(spec.reward.kind==='task'){
       await tx.task.create({data:{userId,title:spec.reward.title,description:cycles+' ciclo(s) de '+when+'. Ciclos agrupados nesta tarefa.'}})
     }else{
       await tx.notification.create({data:{userId,type:'automation',fingerprint:'reward:'+entry.id,title:'Cofrinho • confirmação pendente',message:cycles+' ciclo(s) de '+when+'. Guardou '+money(cents)+'? Confirme em Automações.',actionPath:'/automations'}})

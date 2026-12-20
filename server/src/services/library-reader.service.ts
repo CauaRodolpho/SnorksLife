@@ -55,3 +55,5 @@ export async function readLibraryEpub(id:number){
   }
   throw new Error('EPUB unavailable')
 }
+
+export function suggestUnread(ids:number[]){const shelf=new Set(ids);return approvedBooks.find(book=>!shelf.has(book.gutenbergId))}

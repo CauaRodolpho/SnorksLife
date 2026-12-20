@@ -1,22 +1,25 @@
 import { z } from 'zod'
 import { normalizeQuestion } from '../context/safe-query.js'
 
-export const labels={pushup:'flexões',squat:'agachamentos',pages:'páginas',study:'minutos de estudo'}
+export const labels={pushup:'flexões',squat:'agachamentos',pages:'páginas',study:'minutos de estudo',salary:'salários',book:'livros concluídos',goal:'metas concluídas'}
 export type Metric=keyof typeof labels
 export type Counts=Partial<Record<Metric,number>>
-const condition=z.object({metric:z.enum(['pushup','squat','pages','study']),target:z.number().int().min(1).max(10000)}).strict()
+const condition=z.object({metric:z.enum(['pushup','squat','pages','study','salary','book','goal']),target:z.number().int().min(1).max(10000)}).strict()
 export const definition=z.object({
   conditions:z.array(condition).min(1).max(4).refine(items=>new Set(items.map(i=>i.metric)).size===items.length),
   reward:z.discriminatedUnion('kind',[
     z.object({kind:z.literal('save'),cents:z.number().int().min(1).max(10000000)}).strict(),
+    z.object({kind:z.literal('percent'),percent:z.number().int().min(1).max(100)}).strict(),
+    z.object({kind:z.literal('recommend')}).strict(),
+    z.object({kind:z.literal('goal'),title:z.string().trim().min(2).max(100)}).strict(),
     z.object({kind:z.literal('task'),title:z.string().trim().min(2).max(120)}).strict()
   ])
-}).strict()
+}).strict().refine(d=>d.reward.kind!=='percent'||(d.conditions.length===1&&d.conditions[0]?.metric==='salary'&&d.conditions[0].target===1))
 export type Definition=z.infer<typeof definition>
 export const money=(value:number)=>(value/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})
 export function describeRule(d:Definition){
   const when=d.conditions.map(c=>c.target+' '+labels[c.metric]).join(' + ')
-  const then=d.reward.kind==='save'?'Solicitar confirmação de '+money(d.reward.cents)+' no cofrinho':'Criar tarefa “'+d.reward.title+'”'
+  const then=d.reward.kind==='save'?'Solicitar confirmação de '+money(d.reward.cents)+' no cofrinho':d.reward.kind==='percent'?'Sugerir reserva de '+d.reward.percent+'% do salário':d.reward.kind==='recommend'?'Recomendar outro livro':d.reward.kind==='goal'?'Criar meta “'+d.reward.title+'”':'Criar tarefa “'+d.reward.title+'”'
   return {when,then}
 }
 export function advance(d:Definition,previous:Counts,event:Counts){
@@ -43,8 +46,19 @@ export function workoutCounts(exercises:{name:string;sets:{completed:boolean;rep
 export function parseRule(input:string):Definition|null{
   const q=normalizeQuestion(input).replace(/\bq\b/g,'que').replace(/\bpagian\b/g,'paginas')
   if(/\b(nao|nunca|talvez|apenas uma vez|ou|menos|exceto|sem|so hoje)\b/.test(q))return null
-  const trigger=q.match(/\b(?:a cada vez que|toda vez que|sempre que|quando|assim que|se eu|a cada)\s+(.+)$/)
+  const trigger=q.replace(/^ao /,'quando ').match(/\b(?:a cada vez que|toda vez que|sempre que|quando|assim que|se eu|a cada)\s+(.+)$/)
   if(!trigger)return null
+  const special=trigger[1]!.match(/^(?:eu )?(?:(?:receber|recebo) (?:o |meu )?(salario)|(?:terminar|concluir|finalizar|completar) (?:uma? |a |o )?(meta|livro))[,;:]?\s+(.+)$/)
+  if(special){
+    const metric=special[1]?'salary':special[2]==='meta'?'goal':'book'
+    const action=special[3]!.replace(/^(?:eu )?(?:vou |quero )?/,'').replace(/[.!?]+$/,'')
+    const pct=action.match(/^(?:(?:sugira|sugerir) )?(?:guardar|guarde|reservar|reserve|separar|separe|poupar) (\d{1,3})\s*%(?: no cofrinho)?$/)
+    const goal=action.match(/^(?:crie|criar|cria) (?:uma |outra )?(?:nova )?meta(?: chamada|:| de| para)? (.+)$/)
+    const task=action.match(/^(?:crie|criar|cria) (?:uma )?tarefa(?: para|:)? (.+)$/)
+    const reward=pct?{kind:'percent',percent:Number(pct[1])}:goal?{kind:'goal',title:goal[1]}:task?{kind:'task',title:task[1]}:/^(?:me )?(?:recomende|recomendar|indique|sugira) (?:outro|um novo)(?: livro)?$/.test(action)?{kind:'recommend'}:null
+    const parsed=definition.safeParse({conditions:[{metric,target:1}],reward})
+    return parsed.success?parsed.data:null
+  }
   const conditions:Definition['conditions']=[]
   let rest=trigger[1]!
   for(let i=0;i<4;i++){
@@ -68,7 +82,7 @@ export function parseRule(input:string):Definition|null{
 }
 export function looksLikeRule(input:string){
   const q=normalizeQuestion(input)
-  return /\b(a cada|sempre que|toda vez|quando|assim que|se eu)\b/.test(q)&&/\b(flexao|flexoes|agachamentos?|cofrinho|poupanca|estudar|de estudo|depositar|guardar|economizar)\b/.test(q)
+  return /\b(a cada|sempre que|toda vez|quando|assim que|se eu)\b/.test(q)&&/\b(flexao|flexoes|agachamentos?|cofrinho|poupanca|salario|meta|livro|estudar|de estudo|depositar|guardar|economizar)\b/.test(q)
 }
 
 export function isRewardReply(text:string){

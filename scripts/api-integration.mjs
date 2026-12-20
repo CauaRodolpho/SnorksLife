@@ -374,6 +374,25 @@ try {
     assert.equal((await prisma.savingsGoal.findUniqueOrThrow({where:{id:goal.id}})).savedCents,1000)
     assert.equal((await request('/privacy/export',opts)).data.activityRewards[0].status,'confirmed')
   })
+  await check('salário, conclusão de livro e nova meta geram resultados isolados',async()=>{
+    const opts={cookie:a.cookie},path='/assistant/activity-rules'
+    for(const [metric,reward] of [['salary',{kind:'percent',percent:20}],['book',{kind:'recommend'}],['goal',{kind:'goal',title:'Próxima meta'}]]){
+      const created=await request(path,{...opts,method:'POST',body:{conditions:[{metric,target:1}],reward}})
+      assert.equal(created.status,201)
+    }
+    assert.equal((await request('/finance/transactions',{...opts,method:'POST',body:{type:'income',amount:100,description:'Salário',occurredAt:now}})).status,201)
+    const book=await request('/library',{...opts,method:'POST',body:{gutenbergId:55752}})
+    const goal=await prisma.goal.create({data:{userId:a.id,title:'Meta anterior'}})
+    for(let i=0;i<2;i++){
+      assert.equal((await request('/library/'+book.data.id,{...opts,method:'PUT',body:{progress:100,favorite:false,notes:''}})).status,204)
+      assert.equal((await request('/goals/'+goal.id,{...opts,method:'PUT',body:{title:goal.title,progress:100,status:'completed'}})).status,200)
+    }
+    const {rewards}=(await request(path,opts)).data
+    assert.equal(rewards.filter(r=>r.status==='recommend').length,1)
+    assert.equal(rewards.filter(r=>r.status==='goal').length,1)
+    assert.equal(rewards.find(r=>r.status==='pending').cents,2000)
+    assert.equal(await prisma.goal.count({where:{userId:a.id,title:'Próxima meta'}}),1)
+  })
   await check('confirmação concorrente executa uma única tarefa', async () => {
     const title = `Atomic-${randomUUID()}`
     const proposal = await prisma.assistantActionProposal.create({ data: { userId: a.id, actionType: 'create_task', payloadJson: JSON.stringify({ title }), expiresAt: new Date(Date.now() + 60_000) } })

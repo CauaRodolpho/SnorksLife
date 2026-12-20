@@ -57,9 +57,9 @@ export async function askAssistant(req:Request,res:Response){
   const spec=partial??parseRule(question)
   if(spec||(!parseReadingRule(question)&&looksLikeRule(question))){
     const actionProposal=spec?await prepareActivityRule(userId,conversationId,spec):undefined
-    const content=spec?(spec.reward.kind==='save'
+    const content=spec?(spec.reward.kind==='save'||spec.reward.kind==='percent'
       ?'Ao completar cada ciclo, vou pedir sua confirmação em Automações. Escolha uma meta de economia e confirme somente depois de guardar o dinheiro. Nenhum valor foi movimentado.'
-      :'Ao completar o ciclo, você receberá uma tarefa. Revise e confirme para ativar.')
+      :'Ao completar o ciclo, a ação indicada abaixo será executada. Revise e confirme para ativar.')
       :'Qual é a quantidade e o que deve acontecer depois? Posso combinar flexões, agachamentos, páginas e minutos de estudo para criar uma tarefa ou pedir a confirmação de uma economia. Nada foi alterado.'
     const intent=spec?'activity.preview':'activity.clarify'
     const assistant=await prisma.assistantMessage.create({data:{userId,conversationId,role:'assistant',content,intent,evidenceJson:'[]'}})
