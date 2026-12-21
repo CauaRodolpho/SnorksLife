@@ -10,6 +10,7 @@ export const exerciseCatalog = [
   'Rosca direta', 'Rosca martelo', 'Tríceps na polia', 'Tríceps francês',
   'Prancha', 'Abdominal', 'Remada no aparelho', 'Caminhada',
   "Supino com halteres", "Crossover na polia", "Supino inclinado com halteres", "Remada cavalinho", "Puxada com triângulo", "Elevação frontal com halteres", "Rosca concentrada", "Tríceps corda", "Prancha lateral", "Abdominal com polia", "Afundo com barra", "Elevação de pernas no banco",
+  'Agachamento', 'Avanço sem carga', 'Afundo lateral', 'Agachamento com salto', 'Ponte unilateral', 'Elevação de panturrilhas sem carga', 'Abdução de quadril deitado', 'Extensão de quadril em quatro apoios', 'Flexão com joelhos apoiados', 'Flexão na parede', 'Flexão aberta', 'Flexão diamante', 'Superman', 'Elevação em Y no chão', 'Elevação em T no chão', 'Flexão pike', 'Círculos com os braços', 'Abdominal bicicleta', 'Abdominal reverso', 'Prancha com toque nos ombros', 'Perdigueiro', 'Dead bug', 'Elevação de pernas no chão', 'Polichinelo', 'Corrida com joelhos altos', 'Escalador', 'Burpee', 'Passos laterais',
 ] as const
 
 export function normalizeExerciseName(name: string) {
