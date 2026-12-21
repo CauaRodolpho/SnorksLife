@@ -40,6 +40,7 @@
     "test:design": "node --test scripts/design-system.test.mjs"
   },
   "dependencies": {
+    "@bryllim/workout-guide": "1.0.0",
     "epubjs": "0.3.93",
     "firebase": "^13.5.0",
     "framer-motion": "^12.23.0",
