@@ -1,7 +1,22 @@
 /* Project palette primitives. Theme and component roles reference this source. */
 :root {
-  --ds-primary-light: #6558f5;
-  --ds-primary-dark: #8b80ff;
+  --ds-exercise: #202739;
+  --ds-cover-9: #536d9b;
+  --ds-cover-8: #293248;
+  --ds-cover-7: #5f8262;
+  --ds-cover-6: #283a2d;
+  --ds-cover-5: #997549;
+  --ds-cover-4: #36271b;
+  --ds-cover-3: #765270;
+  --ds-cover-2: #35273d;
+  --ds-cover-1: #346b78;
+  --ds-cover-0: #183247;
+  --ds-action-text: #ab2f1f;
+  --ds-pulse-lit: #ff8069;
+  --ds-pulse-muted: #8a6f77;
+  --ds-success-soft: #dff1e9;
+  --ds-primary-light: #cc3d2a;
+  --ds-primary-dark: #ff624d;
   --ds-success-light: #137a55;
   --ds-success-dark: #42c895;
   --ds-tone-001: #f5f3fd;
@@ -86,24 +101,24 @@
   --ds-tone-080: #d6c9f4;
   --ds-tone-081: #ffbdcc;
   --ds-tone-082: #ff819610;
-  --ds-tone-083: #f6f7fb;
+  --ds-tone-083: #f8f6f6;
   --ds-tone-084: #ffffff;
-  --ds-tone-085: #f0f2f7;
-  --ds-tone-086: #e2e5ec;
-  --ds-tone-087: #111318;
-  --ds-tone-088: #69707d;
-  --ds-tone-089: #eceafe;
+  --ds-tone-085: #f3eeee;
+  --ds-tone-086: #e8e3e4;
+  --ds-tone-087: #23151a;
+  --ds-tone-088: #6b6064;
+  --ds-tone-089: #fcebe7;
   --ds-tone-090: #916111;
-  --ds-tone-091: #c53b3b;
-  --ds-tone-092: #09090b;
-  --ds-tone-093: #111114;
-  --ds-tone-094: #18181c;
-  --ds-tone-095: #25252b;
-  --ds-tone-096: #f4f4f5;
-  --ds-tone-097: #9a9aa3;
-  --ds-tone-098: #211e45;
+  --ds-tone-091: #7a1733;
+  --ds-tone-092: #0d0d0f;
+  --ds-tone-093: #171719;
+  --ds-tone-094: #212124;
+  --ds-tone-095: #2a2a2e;
+  --ds-tone-096: #f5f5f5;
+  --ds-tone-097: #a1a1aa;
+  --ds-tone-098: #252528;
   --ds-tone-099: #f2b84b;
-  --ds-tone-100: #f06b6b;
+  --ds-tone-100: #ff9db5;
   --ds-glass-bg: #edf2f7;
   --ds-glass-surface: #fdfefe;
   --ds-glass-muted: #e8edf4;
@@ -132,4 +147,9 @@
   --ds-glass-pink-dark: #efa9da;
   --ds-library-feature-start: #192d45;
   --ds-library-feature-end: #365a70;
+}
+
+.dark {
+  --ds-library-feature-start: var(--ds-tone-093);
+  --ds-library-feature-end: var(--ds-tone-094);
 }

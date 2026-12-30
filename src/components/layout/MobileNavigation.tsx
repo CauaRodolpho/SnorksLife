@@ -1,60 +1,73 @@
-import { useEffect, useState } from 'react'
-import { NavLink, useLocation } from 'react-router'
-import {
-  ClipboardList, BookOpen, Wallet, Clock3, CalendarDays, CircleDollarSign, Dumbbell, Goal, LayoutDashboard, Lightbulb,
-  Link2, ListChecks, Menu, Repeat2, Salad, Sparkles, X, BarChart3, CalendarClock,
-  Settings, UserRound, Bell
-} from 'lucide-react'
+import { useState } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router'
+import { LogOut, Menu, Moon, Plus, UserRound, X } from 'lucide-react'
+import { navigation, secondaryNavigation, section } from '@/constants/navigation'
+import { logout } from '@/features/auth/auth.service'
+import { useAuthStore } from '@/store/auth.store'
+import { useThemeStore } from '@/store/theme.store'
+import { ModalDialog } from '@/components/ui/ModalDialog'
 
-const primaryItems = [
-  { label: 'Início', path: '/dashboard', icon: LayoutDashboard },
-  { label: 'Tarefas', path: '/tasks', icon: ListChecks },
-  { label: 'Agenda', path: '/calendar', icon: CalendarDays },
-  { label: 'Finanças', path: '/finance', icon: CircleDollarSign },
-  { label: 'Assistente', path: '/assistant', icon: Sparkles },
-]
-
-const moreItems = [
-  { label: 'Treinos', path: '/workouts', icon: Dumbbell },
-  { label: 'Fichas e evolução', path: '/fitness-plans', icon: ClipboardList },
-  { label: 'Biblioteca', path: '/library', icon: BookOpen },
-  { label: 'Planejamento financeiro', path: '/finance-planning', icon: Wallet },
-  { label: 'Produtividade', path: '/productivity', icon: Clock3 },
-  { label: 'Conhecer o app', path: '/guide', icon: Sparkles },
-  { label: 'Hábitos', path: '/habits', icon: Repeat2 },
-  { label: 'Alimentação e água', path: '/nutrition', icon: Salad },
-  { label: 'Metas', path: '/goals', icon: Goal },
-  { label: 'Relatórios', path: '/analytics', icon: BarChart3 },
-  { label: 'Sugestões', path: '/insights', icon: Lightbulb },
-  { label: 'Automações', path: '/automations', icon: CalendarClock },
-  { label: 'Vínculos', path: '/integrations', icon: Link2 },
-  { label: 'Notificações', path: '/notifications', icon: Bell },
+const primary = navigation.filter(item => ['/dashboard', '/calendar', '/finance'].includes(item.path))
+const more = [
+  ...navigation.filter(item => !primary.includes(item)),
+  ...secondaryNavigation,
   { label: 'Perfil', path: '/profile', icon: UserRound },
-  { label: 'Configurações', path: '/settings', icon: Settings },
 ]
+const actions = [
+  { label: 'Tarefa', path: '/tasks' },
+  { label: 'Gasto ou receita', path: '/finance' },
+  { label: 'Hábito', path: '/habits' },
+  { label: 'Treino', path: '/workouts' },
+  { label: 'Refeição', path: '/nutrition' },
+]
+const itemStyle = 'flex min-h-12 items-center gap-3 rounded-xl px-3 text-left text-sm hover:bg-surface-muted'
 
 export function MobileNavigation() {
-  const [open,setOpen]=useState(false)
-  const location=useLocation()
-  useEffect(()=>setOpen(false),[location.pathname])
+  const [panel, setPanel] = useState<'Mais' | 'Adicionar' | null>(null)
+  const { parent } = section(useLocation().pathname)
+  const navigate = useNavigate()
+  const toggle = useThemeStore(state => state.toggleTheme)
+  const setUser = useAuthStore(state => state.setUser)
+  const close = () => setPanel(null)
+
+  async function signOut() {
+    close()
+    try { await logout() } finally { setUser(null); navigate('/login', { replace: true }) }
+  }
 
   return <>
-    {open&&<div className="fixed inset-0 z-50 bg-black/45 backdrop-blur-sm lg:hidden" onClick={()=>setOpen(false)}>
-      <section onClick={e=>e.stopPropagation()} className="absolute inset-x-0 bottom-0 max-h-[78dvh] overflow-y-auto rounded-t-3xl border-t border-app-border bg-surface px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3 shadow-2xl">
-        <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-app-border"/>
-        <div className="mb-3 flex items-center justify-between px-1"><div><p className="text-sm font-bold text-app-text">Todos os módulos</p><p className="text-xs text-app-muted">Acesso rápido ao SnorksLife</p></div><button onClick={()=>setOpen(false)} className="grid size-11 place-items-center rounded-xl text-app-muted hover:bg-surface-muted" aria-label="Fechar menu"><X size={20}/></button></div>
-        <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">{moreItems.map(({label,path,icon:Icon})=><NavLink key={path} to={path} className={({isActive})=>`flex min-h-20 flex-col items-center justify-center gap-2 rounded-2xl border p-2 text-center text-xs font-semibold transition ${isActive?'border-app-primary bg-app-primary-soft text-app-primary':'border-app-border bg-app-bg text-app-muted'}`}><Icon size={21}/><span>{label}</span></NavLink>)}</div>
-      </section>
-    </div>}
-
-    <nav className="soft-mobile-nav mobile-safe-bottom fixed inset-x-2 bottom-0 z-40 grid grid-cols-6 border-t border-app-border bg-surface/95 px-1 pt-1.5 backdrop-blur-xl lg:hidden">
-      {primaryItems.map(({ label, path, icon: Icon }) => (
-        <NavLink key={path} to={path} className={({ isActive }) => `flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl text-[10px] font-semibold transition ${isActive ? 'bg-app-primary-soft text-app-primary' : 'text-app-muted active:bg-surface-muted'}`}>
-          <Icon size={19} />
-          <span className="max-w-full truncate px-1">{label}</span>
-        </NavLink>
+    {panel && <ModalDialog label={panel} onClose={close} onClick={close}
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/45">
+      <div onClick={event => event.stopPropagation()} className="mobile-safe-bottom w-full max-w-lg rounded-t-2xl bg-surface p-4 text-app-text">
+        <div className="flex items-center justify-between border-b border-app-border pb-2">
+          <h2 className="text-lg font-semibold">{panel}</h2>
+          <button onClick={close} className="grid size-11 place-items-center" aria-label="Fechar"><X size={20}/></button>
+        </div>
+        {panel === 'Adicionar' ? <div className="grid py-2">
+          {actions.map(({ label, path }) => (
+            <Link key={path} to={path + '?novo=1'} onClick={close} className={itemStyle}>
+              <Plus size={18} className="text-app-primary"/>{label}
+            </Link>
+          ))}
+        </div> : <div className="grid py-2 sm:grid-cols-2">
+          {more.map(({ label, path, icon: Icon }) => (
+            <Link key={path} to={path} onClick={close} className={itemStyle}><Icon size={18}/>{label}</Link>
+          ))}
+          <button onClick={toggle} className={itemStyle}><Moon size={18}/>Alternar tema</button>
+          <button onClick={signOut} className={itemStyle}><LogOut size={18}/>Sair da conta</button>
+        </div>}
+      </div>
+    </ModalDialog>}
+    <nav aria-label="Navegação principal" className="soft-mobile-nav mobile-safe-bottom fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 items-center border-t border-app-border bg-surface pt-1 lg:hidden">
+      {primary.map(({ label, path, icon: Icon }) => (
+        <Link key={path} to={path} aria-current={parent === path ? 'page' : undefined}>
+          <Icon size={20}/>{label}
+        </Link>
       ))}
-      <button onClick={()=>setOpen(true)} className={`flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl text-[9px] font-semibold transition ${moreItems.some(x=>location.pathname.startsWith(x.path))?'bg-app-primary-soft text-app-primary':'text-app-muted active:bg-surface-muted'}`} aria-label="Abrir mais módulos"><Menu size={19}/><span>Mais</span></button>
+      <button className="col-start-3 row-start-1" onClick={() => setPanel('Adicionar')} aria-label="Adicionar">
+        <span className="grid size-11 place-items-center rounded-[10px] bg-app-primary text-white"><Plus/></span>
+      </button>
+      <button onClick={() => setPanel('Mais')} data-active={more.some(item => item.path === parent)}><Menu size={20}/>Mais</button>
     </nav>
   </>
 }

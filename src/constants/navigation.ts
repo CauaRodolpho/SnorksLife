@@ -1,48 +1,36 @@
-import {
-  ClipboardList,
-  BookOpen,
-  Wallet,
-  Clock3,
-  CalendarDays,
-  ChartNoAxesCombined,
-  CircleDollarSign,
-  Dumbbell,
-  Goal,
-  LayoutDashboard,
-  ListChecks,
-  Salad,
-  Settings,
-  BarChart3,
-  Bell,
-  Sparkles,
-  CalendarClock,
-  Lightbulb,
-  Link2,
-  CircleHelp,
-} from 'lucide-react'
+import { BookOpen, CalendarDays, Wallet, Dumbbell, Sun, ListChecks, Salad, Settings, BarChart3, Sparkles, Repeat2 } from 'lucide-react'
 
 export const navigation = [
-  { label: 'Visão geral', path: '/dashboard', icon: LayoutDashboard },
-  { label: 'Finanças', path: '/finance', icon: CircleDollarSign },
-  { label: 'Planejamento financeiro', path: '/finance-planning', icon: Wallet },
-  { label: 'Treinos', path: '/workouts', icon: Dumbbell },
-  { label: 'Fichas e evolução', path: '/fitness-plans', icon: ClipboardList },
-  { label: 'Biblioteca', path: '/library', icon: BookOpen },
-  { label: 'Produtividade', path: '/productivity', icon: Clock3 },
-  { label: 'Alimentação e água', path: '/nutrition', icon: Salad },
-  { label: 'Hábitos', path: '/habits', icon: ChartNoAxesCombined },
+  { label: 'Hoje', path: '/dashboard', icon: Sun },
+  { label: 'Agenda', path: '/calendar', icon: CalendarDays },
   { label: 'Tarefas', path: '/tasks', icon: ListChecks },
-  { label: 'Metas', path: '/goals', icon: Goal },
-  { label: 'Calendário', path: '/calendar', icon: CalendarDays },
-  { label: 'Relatórios', path: '/analytics', icon: BarChart3 },
-  { label: 'Assistente', path: '/assistant', icon: Sparkles },
-  { label: 'Automações', path: '/automations', icon: CalendarClock },
-  { label: 'Sugestões', path: '/insights', icon: Lightbulb },
-  { label: 'Vínculos', path: '/integrations', icon: Link2 },
+  { label: 'Hábitos e metas', path: '/habits', icon: Repeat2 },
+  { label: 'Finanças', path: '/finance', icon: Wallet },
+  { label: 'Treinos', path: '/workouts', icon: Dumbbell },
+  { label: 'Alimentação', path: '/nutrition', icon: Salad },
+  { label: 'Biblioteca', path: '/library', icon: BookOpen },
 ] as const
 
 export const secondaryNavigation = [
-  { label: 'Conhecer o app', path: '/guide', icon: CircleHelp },
-  { label: 'Notificações', path: '/notifications', icon: Bell },
-  { label: 'Configurações', path: '/settings', icon: Settings },
+  { label: 'Relatórios', path: '/analytics', icon: BarChart3 },
+  { label: 'Assistente', path: '/assistant', icon: Sparkles },
+  { label: 'Ajustes', path: '/settings', icon: Settings },
 ] as const
+
+const groups = [
+  { '/tasks': 'Tarefas', '/productivity': 'Produtividade' },
+  { '/habits': 'Hábitos', '/goals': 'Metas', '/rewards': 'Recompensas' },
+  { '/finance': 'Movimentações', '/finance-planning': 'Planejamento', '/finance-planning#reservas': 'Metas de economia' },
+  { '/workouts': 'Treinos', '/fitness-plans': 'Fichas e evolução' },
+  { '/analytics': 'Relatórios', '/insights': 'Sugestões' },
+  { '/settings': 'Ajustes', '/automations': 'Automações', '/integrations': 'Vínculos', '/notifications': 'Notificações', '/guide': 'Guia' },
+]
+
+export function section(path: string, hash = '') {
+  const group = groups.find(item => Object.hasOwn(item, path))
+  return {
+    parent: group ? Object.keys(group)[0] : path,
+    tabs: Object.entries(group ?? {}),
+    active: group && Object.hasOwn(group, path + hash) ? path + hash : path,
+  }
+}

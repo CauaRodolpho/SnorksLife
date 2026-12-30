@@ -14,6 +14,7 @@ const DashboardPage = lazy(() => import('@/pages/DashboardPage').then(m => ({ de
 const FinancePage = lazy(() => import('@/pages/FinancePage').then(m => ({ default: m.FinancePage })))
 const WorkoutsPage = lazy(() => import('@/pages/WorkoutsPage').then(m => ({ default: m.WorkoutsPage })))
 const NutritionPage = lazy(() => import('@/pages/NutritionPage').then(m => ({ default: m.NutritionPage })))
+const Rewards = lazy(() => import('@/features/automations/ActivityRulesPanel').then(m => ({ default: m.ActivityRulesPanel })))
 const HabitsPage = lazy(() => import('@/pages/HabitsPage').then(m => ({ default: m.HabitsPage })))
 const TasksPage = lazy(() => import('@/pages/TasksPage').then(m => ({ default: m.TasksPage })))
 const GoalsPage = lazy(() => import('@/pages/GoalsPage').then(m => ({ default: m.GoalsPage })))
@@ -74,6 +75,7 @@ export function AppRoutes() {
               <Route path="/finance" element={<FinancePage />} />
               <Route path="/workouts" element={<WorkoutsPage />} />
               <Route path="/nutrition" element={<NutritionPage />} />
+              <Route path="/rewards" element={<><h1 className="mb-6">Recompensas</h1><Rewards /></>} />
               <Route path="/habits" element={<HabitsPage />} />
               <Route path="/tasks" element={<TasksPage />} />
               <Route path="/goals" element={<GoalsPage />} />

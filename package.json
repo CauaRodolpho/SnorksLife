@@ -41,6 +41,7 @@
   },
   "dependencies": {
     "@bryllim/workout-guide": "1.0.0",
+    "@fontsource-variable/onest": "^6.0.1",
     "epubjs": "0.3.93",
     "firebase": "^13.5.0",
     "framer-motion": "^12.23.0",

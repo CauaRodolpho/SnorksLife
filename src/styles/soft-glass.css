@@ -1,78 +1,37 @@
-/* Scoped app identity: public pages retain their existing visual language. */
-.soft-shell {
-  --background: var(--ds-glass-bg);
-  --surface: var(--ds-glass-surface);
-  --surface-muted: var(--ds-glass-muted);
-  --border: var(--ds-glass-border);
-  --text: var(--ds-glass-text);
-  --text-muted: var(--ds-glass-secondary);
-  --glass-shadow: var(--ds-glass-shadow);
-  --glass-shine: var(--ds-glass-shine);
-  --module-finance: var(--ds-glass-teal);
-  --module-fitness: var(--ds-glass-blue);
-  --module-nutrition: var(--ds-glass-orange);
-  --module-library: var(--ds-glass-violet);
-  --module-planning: var(--ds-glass-pink);
-  background: radial-gradient(ellipse at 88% 2%, color-mix(in srgb, var(--module-finance) 10%, transparent), transparent 40rem),
-              radial-gradient(ellipse at 15% 0%, color-mix(in srgb, var(--primary) 8%, transparent), transparent 38rem),
-              var(--background);
-}
-.dark .soft-shell {
-  --background: var(--ds-glass-dark-bg);
-  --surface: var(--ds-glass-dark-surface);
-  --surface-muted: var(--ds-glass-dark-muted);
-  --border: var(--ds-glass-dark-border);
-  --text: var(--ds-glass-dark-text);
-  --text-muted: var(--ds-glass-dark-secondary);
-  --glass-shadow: var(--ds-glass-dark-shadow);
-  --glass-shine: var(--ds-glass-dark-shine);
-}
-.dark .soft-shell {
-  --module-finance: var(--ds-glass-teal-dark);
-  --module-fitness: var(--ds-glass-blue-dark);
-  --module-nutrition: var(--ds-glass-orange-dark);
-  --module-library: var(--ds-glass-violet-dark);
-  --module-planning: var(--ds-glass-pink-dark);
-}
-.soft-shell .soft-card {
-  border-radius: 1.5rem;
-  border-color: color-mix(in srgb, var(--border) 60%, var(--glass-shine));
-  background-image: linear-gradient(145deg, var(--glass-shine), transparent 68%);
-  box-shadow: 0 8px 24px -14px var(--glass-shadow), inset 0 1px 0 var(--glass-shine);
-}
-.soft-shell .soft-button { border-radius: .9rem; min-height: 44px; }
-.soft-shell .soft-input { border-radius: .9rem; box-shadow: inset 0 2px 5px var(--glass-shadow); }
-.soft-shell .soft-header {
-  border-color: color-mix(in srgb, var(--border) 75%, transparent);
-  background: color-mix(in srgb, var(--background) 85%, transparent);
-}
-.soft-shell .soft-sidebar {
+body { --action-text: var(--ds-action-text); }
+.dark body, body.dark, .dark { --action-text: var(--ds-primary-dark); }
+.text-app-primary { color: var(--action-text); }
+.dark .bg-app-danger.text-white { color: var(--background); }
+.soft-card, .soft-metric, .soft-shortcut {
   border: 1px solid var(--border);
-  border-radius: 1.5rem;
-  box-shadow: 0 12px 32px -18px var(--glass-shadow), inset 0 1px 0 var(--glass-shine);
-  scrollbar-width: thin;
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: none;
 }
-.soft-shell .soft-mobile-nav {
-  border: 1px solid var(--border);
-  border-radius: 1.35rem;
-  bottom: max(.5rem, env(safe-area-inset-bottom));
-  padding-bottom: .35rem;
-  box-shadow: 0 12px 30px var(--glass-shadow);
+.soft-button, .soft-input { border-radius: 10px; min-height: 44px; }
+.soft-module-icon { color: var(--action-text); background: var(--primary-soft); }
+.soft-shortcut:hover { border-color: var(--primary); }
+.soft-module-page { overflow-wrap: anywhere; }
+.soft-module-page h1 { font-size: 32px; line-height: 1.2; font-weight: 650; }
+.soft-module-page p.text-app-primary:has(+ h1) { display: none; }
+.soft-module-page .text-xs { font-size: 13px; }
+.soft-header button { min-height: 44px; min-width: 44px; }
+.soft-mobile-nav > :is(a, button) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 550;
+  color: var(--text-muted);
 }
-.soft-tone { --module-accent: var(--primary); }
-.soft-tone[data-tone="finance"] { --module-accent: var(--module-finance); }
-.soft-tone[data-tone="fitness"] { --module-accent: var(--module-fitness); }
-.soft-tone[data-tone="nutrition"] { --module-accent: var(--module-nutrition); }
-.soft-tone[data-tone="library"] { --module-accent: var(--module-library); }
-.soft-tone[data-tone="planning"] { --module-accent: var(--module-planning); }
-.soft-module-icon {
-  color: var(--module-accent, var(--primary));
-  background: color-mix(in srgb, var(--module-accent, var(--primary)) 13%, var(--surface));
-  box-shadow: inset 0 1px 0 var(--glass-shine);
-}
-.soft-shell .soft-metric {
-  background: linear-gradient(145deg, var(--surface) 35%, color-mix(in srgb, var(--module-accent) 10%, var(--surface)));
-  color: var(--text);
+.soft-mobile-nav > :is([aria-current], [data-active=true]) { color: var(--action-text); }
+@media (max-width: 639px) {
+  .soft-module-page h1 { font-size: 26px; }
+  .soft-shell :is(button, summary, select) { min-height: 44px; }
+  .soft-shell button:has(svg:only-child) { min-width: 44px; }
 }
 .soft-ring {
   position: relative;
@@ -82,8 +41,7 @@
   aspect-ratio: 1;
   border-radius: 50%;
   flex-shrink: 0;
-  background: conic-gradient(var(--module-finance) 0%, var(--module-fitness) var(--ring-value), var(--surface-muted) var(--ring-value) 100%);
-  box-shadow: 0 8px 25px -13px var(--module-finance);
+  background: conic-gradient(var(--text) 0%, var(--text) var(--ring-value), var(--surface-muted) var(--ring-value) 100%);
 }
 .soft-ring::before {
   content: "";
@@ -91,27 +49,5 @@
   inset: .65rem;
   border-radius: 50%;
   background: var(--surface);
-  box-shadow: inset 0 3px 12px var(--glass-shadow);
 }
 .soft-ring > div { position: relative; z-index: 1; }
-.soft-shell .soft-overview {
-  background: linear-gradient(135deg, var(--surface), color-mix(in srgb, var(--module-finance) 9%, var(--surface)) 75%, color-mix(in srgb, var(--module-fitness) 9%, var(--surface)));
-}
-.soft-shortcut {
-  border: 1px solid var(--border);
-  background: color-mix(in srgb, var(--module-accent) 6%, var(--surface));
-  transition: border-color .2s, transform .2s;
-}
-.soft-shortcut:hover { border-color: var(--module-accent); transform: translateY(-2px); }
-@media (min-width: 640px) { .soft-ring { width: 10rem; } }
-@media (prefers-reduced-motion: reduce) { .soft-shortcut:hover { transform: none; } }
-
-/* Apply the module accent to native controls and links within its content only. */
-.soft-module-page[data-tone="finance"],
-.soft-module-page[data-tone="fitness"],
-.soft-module-page[data-tone="nutrition"],
-.soft-module-page[data-tone="library"],
-.soft-module-page[data-tone="planning"] {
-  --primary: var(--module-accent);
-  --primary-soft: color-mix(in srgb, var(--module-accent) 12%, var(--surface));
-}

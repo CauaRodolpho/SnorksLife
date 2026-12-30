@@ -1,3 +1,4 @@
+import { useQuickCreate } from '@/components/layout/useQuickCreate'
 import {TrainingPlacePicker} from '@/features/workouts/TrainingPlacePicker'
 import type {TrainingPlace} from '@/features/workouts/training-place'
 import {getFitness,type WorkoutPlan} from '@/features/workouts/fitness.service'
@@ -22,6 +23,7 @@ const fullDate = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'shor
 const emptySummary: WorkoutSummary = { workoutCount: 0, durationMinutes: 0, exerciseCount: 0, setCount: 0, volumeKg: 0, weekly: [] }
 
 export function WorkoutsPage() {
+  useQuickCreate(() => openWorkout('manual'))
   const [workouts, setWorkouts] = useState<Workout[]>([])
   const [summary, setSummary] = useState<WorkoutSummary>(emptySummary)
   const [loading, setLoading] = useState(true)

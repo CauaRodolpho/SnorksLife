@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { BookOpen } from 'lucide-react'
 import type { CatalogBook } from './library.service'
 import { hasReader } from './reader-books'
-const colors=['from-[#183247] to-[#346b78]','from-[#35273d] to-[#765270]','from-[#36271b] to-[#997549]','from-[#283a2d] to-[#5f8262]','from-[#293248] to-[#536d9b]']
+const colors=['from-(color:--ds-cover-0) to-(color:--ds-cover-1)','from-(color:--ds-cover-2) to-(color:--ds-cover-3)','from-(color:--ds-cover-4) to-(color:--ds-cover-5)','from-(color:--ds-cover-6) to-(color:--ds-cover-7)','from-(color:--ds-cover-8) to-(color:--ds-cover-9)']
 export function BookCover({book,coverId}:{book:CatalogBook;coverId?:number}){
  const [failed,setFailed]=useState(false)
  const src=hasReader(book.gutenbergId)?'/library/covers/'+book.gutenbergId+'.jpg':coverId?'https://covers.openlibrary.org/b/id/'+coverId+'-M.jpg?default=false':null

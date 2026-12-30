@@ -1,3 +1,4 @@
+import { useQuickCreate } from '@/components/layout/useQuickCreate'
 import { useEffect, useMemo, useState } from 'react'
 import { Droplets, Flame, Pencil, Plus, Salad, Search, Trash2, Wheat } from 'lucide-react'
 import { Card } from '@/components/ui/Card'
@@ -16,6 +17,7 @@ const total=(meal:Meal,key:'calories'|'proteinGrams'|'carbGrams'|'fatGrams')=>me
 function Progress({value,target}:{value:number;target:number}){const pct=target>0?Math.min(100,(value/target)*100):0;return <div className="h-2 overflow-hidden rounded-full bg-surface-muted"><div className="h-full rounded-full bg-app-primary" style={{width:`${pct}%`}}/></div>}
 
 export function NutritionPage(){
+  useQuickCreate(() => { setEditing(null); setModalOpen(true) })
  const [customWater,setCustomWater]=useState(''); const [waterBusy,setWaterBusy]=useState(false); const [waterError,setWaterError]=useState('');
  const [meals,setMeals]=useState<Meal[]>([]); const [summary,setSummary]=useState(emptySummary); const [loading,setLoading]=useState(true); const [error,setError]=useState(''); const [search,setSearch]=useState(''); const [modalOpen,setModalOpen]=useState(false); const [editing,setEditing]=useState<Meal|null>(null); const [goal,setGoal]=useState<NutritionGoal>(emptyGoal); const [savingGoal,setSavingGoal]=useState(false)
  async function load(){try{setLoading(true);setError('');const [m,s]=await Promise.all([listMeals(),getNutritionSummary()]);setMeals(m);setSummary(s);setGoal(s.goal)}catch(e){setError(e instanceof Error?e.message:'Não foi possível carregar a nutrição.')}finally{setLoading(false)}}

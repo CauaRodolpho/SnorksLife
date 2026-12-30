@@ -20,7 +20,7 @@ export function ExerciseVisual({exercise,compact=false}:{exercise:ExerciseMedia;
   },[playing,failed,cycle.length,speed])
   if(!images.length||failed)return <div className="grid min-h-24 place-items-center rounded-xl bg-surface-muted p-3 text-center text-app-muted"><div><Dumbbell className="mx-auto mb-2" size={22}/><span className="text-xs">Demonstração indisponível</span></div></div>
   return <div className="space-y-2">
-    <div className={'relative overflow-hidden rounded-xl '+(compact?'h-48 ':'aspect-square ')+(guide?'bg-[#202739]':'bg-white')}>
+    <div className={'relative overflow-hidden rounded-xl '+(compact?'h-48 ':'aspect-square ')+(guide?'bg-(color:--ds-exercise)':'bg-white')}>
       <img loading="lazy" decoding="async" alt={exercise.name+' — posição '+(position+1)} src={images[position]} onError={()=>setFailed(true)} className="size-full object-contain p-2"/>
       <span className="absolute bottom-2 right-2 rounded-lg bg-black/60 px-2 py-1 text-[10px] text-white">{position+1}/{images.length}</span>
     </div>

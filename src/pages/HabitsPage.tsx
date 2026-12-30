@@ -1,3 +1,4 @@
+import { useQuickCreate } from '@/components/layout/useQuickCreate'
 import { useSuggestionLaunch } from '@/features/getting-started/use-suggestion-launch'
 import { habitSuggestions } from '@/features/getting-started/suggestions'
 import { useEffect, useMemo, useState } from 'react'
@@ -15,6 +16,7 @@ const emptySummary: HabitSummary = { activeHabits: 0, completedToday: 0, average
 const frequencyLabel = (habit: Habit) => habit.frequency === 'daily' ? 'Todos os dias' : habit.frequency === 'weekdays' ? 'Dias úteis' : `${habit.targetPerWeek}x por semana`
 
 export function HabitsPage() {
+  useQuickCreate(() => { setEditing(null); setModalOpen(true) })
   const [habits,setHabits]=useState<Habit[]>([])
   const [summary,setSummary]=useState<HabitSummary>(emptySummary)
   const [loading,setLoading]=useState(true)

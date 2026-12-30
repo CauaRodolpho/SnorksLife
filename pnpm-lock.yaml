@@ -16,6 +16,9 @@ importers:
       '@bryllim/workout-guide':
         specifier: 1.0.0
         version: 1.0.0
+      '@fontsource-variable/onest':
+        specifier: ^6.0.1
+        version: 6.0.1
       epubjs:
         specifier: 0.3.93
         version: 0.3.93
@@ -669,6 +672,9 @@ packages:
 
   '@firebase/webchannel-wrapper@1.0.7':
     resolution: {integrity: sha512-phBFwieDLvkZGYN9CE9ZFNEIoBVksprzsnCzQejCmCHtgwCXReeuRpoEGN9C4EbhONztv8NRV1tau6Rb9pONwQ==}
+
+  '@fontsource-variable/onest@6.0.1':
+    resolution: {integrity: sha512-ymKWxa6+mKh7KUeYizYFyLdnNVj0NiM/QdaYMpHNOS/ePFyw5lw8uFesgjWZ7LZiCzRWQQFX0wR0khcVhlzCUw==}
 
   '@google-cloud/firestore-api@0.7.1':
     resolution: {integrity: sha512-CM6Xm8P/eU59AgH94whcJxA4jaUUgH8Lj4Ki425yFlICEsOaw7Sc6XuezvrZGoXec+W5iVsQgPrZHnwF5g98Kg==}
@@ -3660,6 +3666,8 @@ snapshots:
       tslib: 2.9.1
 
   '@firebase/webchannel-wrapper@1.0.7': {}
+
+  '@fontsource-variable/onest@6.0.1': {}
 
   '@google-cloud/firestore-api@0.7.1':
     dependencies:

@@ -1,7 +1,8 @@
+import { useQuickCreate } from '@/components/layout/useQuickCreate'
 import { useSuggestionLaunch } from '@/features/getting-started/use-suggestion-launch'
 import { taskSuggestions } from '@/features/getting-started/suggestions'
 import { useEffect, useMemo, useState } from 'react'
-import { AlertTriangle, CheckCircle2, Circle, Clock3, ListChecks, Pencil, Plus, Search, Trash2 } from 'lucide-react'
+import { CheckCircle2, Circle, Clock3, ListChecks, Pencil, Plus, Search, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { EmptyState } from '@/components/feedback/EmptyState'
@@ -21,6 +22,7 @@ function formatDate(value?: string | null) {
 }
 
 export function TasksPage() {
+  useQuickCreate(() => { setEditing(null); setModalOpen(true) })
   const [tasks,setTasks]=useState<Task[]>([])
   const [summary,setSummary]=useState<TaskSummary>(emptySummary)
   const [loading,setLoading]=useState(true)
@@ -52,16 +54,23 @@ export function TasksPage() {
   if(error&&tasks.length===0)return <ErrorState title="Não foi possível carregar as tarefas" description={error} onRetry={()=>void load()}/>
 
   const cards=[
-    {label:'Pendentes',value:summary.pending,icon:Circle},
+    {label:'Pendentes',value:summary.pending},
     {label:'Em andamento',value:summary.inProgress,icon:Clock3},
     {label:'Concluídas',value:summary.completed,icon:CheckCircle2},
-    {label:'Atrasadas',value:summary.overdue,icon:AlertTriangle},
+    {label:'Atrasadas',value:summary.overdue},
   ]
 
   return <div>
     <div className="mb-7 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"><div><p className="text-sm font-medium text-app-primary">PRODUTIVIDADE</p><h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">Tarefas</h1><p className="mt-2 max-w-2xl text-sm leading-6 text-app-muted">Organize prioridades, acompanhe prazos e conclua somente o que realmente foi feito.</p></div><Button onClick={()=>{setEditing(null);setModalOpen(true)}}><Plus size={16}/>Criar tarefa</Button></div>
 
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{cards.map(({label,value,icon:Icon})=><Card key={label} className="p-5"><div className="flex items-start justify-between"><div><p className="text-xs font-semibold uppercase tracking-wide text-app-muted">{label}</p><p className="mt-2 text-2xl font-bold">{value}</p></div><div className="grid size-10 place-items-center rounded-xl bg-app-primary-soft text-app-primary"><Icon size={18}/></div></div></Card>)}</div>
+    <dl className="grid grid-cols-2 gap-4 border-y border-app-border py-4 sm:grid-cols-4">
+      {cards.map(({label,value}) => (
+        <div key={label}>
+          <dt className="text-xs text-app-muted">{label}</dt>
+          <dd className="text-2xl font-semibold">{value}</dd>
+        </div>
+      ))}
+    </dl>
 
     <Card className="mt-6">
       <div className="flex flex-col gap-3 border-b border-app-border p-5 xl:flex-row xl:items-center xl:justify-between"><div><h2 className="font-semibold">Sua lista</h2><p className="mt-1 text-xs text-app-muted">{summary.dueToday} com prazo para hoje • {summary.total} no total</p></div><div className="flex flex-col gap-2 sm:flex-row"><div className="relative min-w-0 sm:w-64"><Search className="absolute left-3 top-1/2 -translate-y-1/2 text-app-muted" size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} aria-label="Buscar tarefa" placeholder="Buscar tarefa" className="w-full rounded-xl border border-app-border bg-surface py-2.5 pl-9 pr-3 text-sm outline-none focus:border-app-primary"/></div><select aria-label="Filtrar por status" value={statusFilter} onChange={e=>setStatusFilter(e.target.value as 'all'|TaskStatus)} className="rounded-xl border border-app-border bg-surface px-3 py-2.5 text-sm outline-none focus:border-app-primary"><option value="all">Todos os status</option><option value="pending">Pendentes</option><option value="in_progress">Em andamento</option><option value="completed">Concluídas</option></select><select aria-label="Filtrar por prioridade" value={priorityFilter} onChange={e=>setPriorityFilter(e.target.value as 'all'|TaskPriority)} className="rounded-xl border border-app-border bg-surface px-3 py-2.5 text-sm outline-none focus:border-app-primary"><option value="all">Todas prioridades</option><option value="high">Alta</option><option value="medium">Média</option><option value="low">Baixa</option></select></div></div>

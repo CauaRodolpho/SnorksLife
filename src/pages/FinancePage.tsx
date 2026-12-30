@@ -1,3 +1,4 @@
+import { useQuickCreate } from '@/components/layout/useQuickCreate'
 import { Link } from 'react-router'
 import { useEffect, useMemo, useState } from 'react'
 import { ArrowDownRight, ArrowUpRight, CircleDollarSign, Pencil, Plus, ReceiptText, Search, Trash2, WalletCards } from 'lucide-react'
@@ -19,6 +20,7 @@ const emptySummary: FinanceSummary = { balance: 0, totalIncome: 0, totalExpense:
 type Filter = 'all' | TransactionType
 
 export function FinancePage() {
+  useQuickCreate(() => { setEditing(null); setModalOpen(true) })
   const [transactions, setTransactions] = useState<FinancialTransaction[]>([])
   const [summary, setSummary] = useState<FinanceSummary>(emptySummary)
   const [status, setStatus] = useState<'loading' | 'success' | 'error'>('loading')
