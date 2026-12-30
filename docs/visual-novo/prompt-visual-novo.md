@@ -60,8 +60,10 @@ Regras de cor:
 - Fonte Onest, instalada pelo pacote `@fontsource-variable/onest` e servida pelo próprio app (a política de segurança do site não permite fonte de fora). Números com `font-variant-numeric: tabular-nums`.
 - Título de página: 32 px no computador, 25 a 27 px no celular, peso 650. Texto: 15 px. Apoio: 13 px. Valor principal de Finanças: 46 px e 42 px.
 - Botões com raio de 10 px, painéis com 16 px. Borda de 1 px, sem sombra.
-- Use painel branco só quando ele separa um assunto. Listas ficam direto no fundo, com linha divisória.
-- Sem etiqueta em maiúsculas acima dos títulos e sem cartão com ícone no canto.
+- **Sem cartão.** Conteúdo fica direto no fundo. O que separa um assunto do outro é espaço, tamanho de letra e uma linha fina. Painel fechado só existe em quatro casos: a linha do dia, o descanso do treino, janelas (diálogos) e campos de formulário.
+- Proibido: fileira de cartões de número no topo da página, cartão dentro de cartão, ícone dentro de quadradinho, etiqueta em maiúsculas acima do título, caixa "Como usar" fixa em toda página (vira um item de Ajuda).
+- Cada tela tem um elemento principal, bem maior que o resto. Um número só aparece uma vez por tela.
+- Formulário de criar não fica aberto na página. Ele abre pelo botão do topo.
 - Área de toque de pelo menos 44 px no celular, mesmo quando o desenho do botão for menor.
 
 ## Etapa 1: base e menu
@@ -88,7 +90,7 @@ Arquivos: `src/styles/*`, `src/components/ui/*`, `src/constants/navigation.ts`, 
 
 ## Etapa 2: tela Hoje (`/dashboard`)
 
-Referência: `2-hoje.png` e `1-antes-e-depois-celular.png`. Arquivos: `src/pages/DashboardPage.tsx`, `src/features/dashboard/*`, `server/src/controllers/dashboard.controller.ts`.
+Referência: `03-hoje.png` e `17-antes-e-depois-celular.png`. Arquivos: `src/pages/DashboardPage.tsx`, `src/features/dashboard/*`, `server/src/controllers/dashboard.controller.ts`.
 
 - Título: "Faltam N coisas para fechar o dia, {nome}". Trate singular e zero ("Dia fechado, {nome}"). Conte tarefas de hoje, eventos que ainda não acabaram, hábitos pendentes e o treino programado, se ainda não foi feito.
 - Linha do dia: componente próprio em SVG. Entram na parte acesa os hábitos feitos, as tarefas concluídas, os eventos passados, os treinos e os lançamentos de hoje, no horário de cada um. Na parte apagada entram tarefas com hora e eventos que faltam.
@@ -109,7 +111,7 @@ Referência: `2-hoje.png` e `1-antes-e-depois-celular.png`. Arquivos: `src/pages
 
 ## Etapa 3: Finanças (`/finance`)
 
-Referência: `3-financas.png` e `5-celular.png`. Arquivo: `src/pages/FinancePage.tsx` e `src/features/finance/*`.
+Referência: `07-financas.png` e `18-celular.png`. Arquivo: `src/pages/FinancePage.tsx` e `src/features/finance/*`.
 
 - Saldo grande, com a diferença desde o começo do mês, e troca de mês.
 - Gráfico em degraus do saldo dia a dia, calculado pelos lançamentos. Some em centavos para não errar arredondamento. O mês atual para no dia de hoje.
@@ -120,30 +122,63 @@ Referência: `3-financas.png` e `5-celular.png`. Arquivo: `src/pages/FinancePage
 
 ## Etapa 4: Hábitos e metas (`/habits`, `/goals`)
 
-Referência: `4-habitos-e-metas.png` e `5-celular.png`.
+Referência: `06-habitos.png`, `09-metas.png` e `18-celular.png`.
 
 - Cada hábito em uma linha com os últimos 30 dias, a sequência e o botão "Marcar". Os dias vêm de `completions`, que a API já entrega.
 - Em hábito de dias úteis, sábado e domingo ficam neutros, sem contar como falha. Em hábito semanal, mostre o progresso da semana (`thisWeekCount` de `targetPerWeek`).
 - Desmarcar o dia de hoje continua possível. Editar e excluir continuam no hábito.
 - No celular, os 30 dias viram duas fileiras de 15.
+- Metas: porcentagem grande, título, descrição, barra e prazo, uma embaixo da outra. "Atualizar" abre o controle de progresso; pausar, concluir, editar e excluir ficam no menu da meta. A descrição vem do campo que já existe.
 - Recompensa em andamento e metas aparecem embaixo, com os dados reais. Sem regra criada, mostre um convite para criar.
 
 ## Etapa 5: Treino (`/workouts`)
 
-Referência: terceiro celular de `5-celular.png`. Arquivos: `src/pages/WorkoutsPage.tsx`, `src/features/workouts/*`.
+Referência: `11-treinos.png` e o terceiro celular de `18-celular.png`. Arquivos: `src/pages/WorkoutsPage.tsx`, `src/pages/FitnessPlansPage.tsx`, `src/features/workouts/*`.
+
+- A entrada mostra a semana em uma linha, a ficha de hoje com os desenhos dos exercícios e um botão "Começar treino". Dia sem ficha mostra o próximo treino.
+- Exercício sem desenho mostra só nome e séries, sem figura genérica no lugar.
+- "Carga" usa o histórico real do exercício. Com menos de dois registros, o gráfico não aparece.
 
 - Durante o treino, a tela mostra um exercício por vez: desenho, série atual, peso, repetições e descanso.
 - Aproveite `ExerciseVisual`, `RestTimer`, o rascunho salvo e a sequência que já existem. Fechar e voltar não pode perder nada.
 - Mostre o último peso e repetições daquele exercício, quando houver histórico.
 - Mantenha os créditos das ilustrações (Everkinetic e Bryl Lim, CC BY-SA 4.0) e não edite os desenhos.
 
-## Etapa 6: página inicial, demonstração e restante
+## Etapa 6: Tarefas, Agenda e Alimentação
 
-Referência: `6-pagina-inicial.png`. Arquivos: `src/pages/LandingPage.tsx`, `DemoPage.tsx`, `AuthPage.*` e as outras páginas.
+Referências: `04-tarefas.png`, `05-agenda.png`, `10-alimentacao.png` e `19-celular.png`.
 
-- Página inicial com a linha do dia e o app de verdade (print da tela Hoje com dados fictícios). Mantenha os avisos de beta gratuito, funcionamento com internet e os links de privacidade, condições e ajuda.
+- Tarefas: agrupe por Atrasada, Hoje, Depois, Sem prazo e Concluídas (fechada). O círculo conclui. Iniciar, editar e excluir ficam no menu da linha, que também abre pelo teclado. Prioridade só aparece escrita quando é alta.
+- Foco: a sessão aberta (`/productivity`) aparece ao lado da lista com o tempo que falta. Sem sessão, mostre "Começar foco". A aba Foco tem o histórico.
+- Agenda: visões Dia, Semana e Mês. A semana é nova e usa os mesmos dados do calendário. Evento é bloco cheio, tarefa é contorno, treino fica em "dia todo" porque a ficha não guarda hora. No celular a visão inicial é Dia. Itens no mesmo horário dividem a largura.
+- Alimentação: calorias de hoje em destaque, macros em barras finas, refeições em linha do tempo e água em uma garrafa que enche. A garrafa para em 100%, mas o número continua. Sem meta definida, mostre só o consumido e um convite para definir. "Calorias na semana" sai das refeições registradas.
+
+## Etapa 7: Biblioteca e Planejamento financeiro
+
+Referências: `12-biblioteca.png`, `08-planejamento.png`.
+
+- Biblioteca: o livro aberto por último ocupa o topo, com a capa grande. A estante mostra as capas em uma prateleira. "Leitura conectada" vira o botão "Registrar páginas". Busca e catálogo ficam em Explorar, e os áudios em Ouvir. Mantenha créditos e fontes.
+- Planejamento: "Ainda pode gastar" é a soma dos limites menos o gasto nessas categorias. Limite estourado usa o principal e a palavra "passou". Contas que se repetem ficam em uma linha do mês, com o dia de cada uma. No celular essa linha vira lista por dia.
+
+## Etapa 8: Relatórios, Assistente e Ajustes
+
+Referências: `13-relatorios.png`, `14-assistente.png`, `15-ajustes.png`.
+
+- Relatórios: abre com uma frase montada com os dados reais. Se faltar algum dado, a frase omite aquela parte. Depois vêm os registros por semana e "O que mudou", que usa as sugestões que já existem.
+- Assistente: conversa no centro, sem moldura. No máximo três sugestões de pergunta. A ação proposta aparece com "Criar" e "Mudar", e nada é gravado sem confirmação, como hoje. "Ver quais" abre os registros usados na conta.
+- Ajustes: menu à esquerda e uma seção por vez. Automações e recompensas são escritas como frase, com a chave ao lado. Excluir conta continua em Conta e senha, com a mesma confirmação.
+
+## Etapa 9: página inicial, entrada, boas-vindas e restante
+
+Referências: `01-hero.jpg`, `02-pagina-inicial.jpg`, `16-entrar.jpg` e `20-boas-vindas.png`. Imagens prontas em `docs/visual-novo/arte/`: `hero`, `manha`, `dinheiro` e `treino`.
+
+- As quatro artes foram feitas para o SnorksLife. Use exatamente esses arquivos, não gere outras. Converta para AVIF e WebP em 2 larguras, carregue a da hero com prioridade e as outras só quando chegarem perto.
+- Os títulos são texto da página, nunca parte da imagem. No celular, o texto vem em cima e a arte embaixo, recortada no celular e na linha vermelha.
+- Troque o fundo roxo de ondas (`public/images/auth-waves-4k.jpg`) pela arte `manha`. No celular, a entrada mostra só o formulário.
+- Página inicial: hero, tela Hoje de verdade, recompensa, livros e treino, fechamento com o rodapé dentro da cena. Mantenha os avisos de beta gratuito, uso com internet e os links de privacidade, condições e ajuda.
+- Boas-vindas: lista de áreas para marcar, sem cartões. Use as sete áreas que o app já grava (`LifeArea`).
 - A demonstração usa a tela Hoje nova com dados fictícios, sem chamar a API. Hoje o saldo dela quebra em duas linhas no computador ("R$ 2.000,0" e "0"); corrija.
-- Passe as páginas que faltam para as cores e formas novas, sem redesenhar.
+- Perfil, notificações, vínculos, ajuda e páginas legais seguem as mesmas regras: sem cartões, listas com divisória, um elemento principal.
 - Atualize `theme-color` em `index.html` e `public/offline.html`, as cores do `manifest.webmanifest`, os ícones do app e o número de `CACHE_NAME` em `public/sw.js`, para quem já instalou receber o visual novo.
 - Atualize `docs/DESIGN-SYSTEM.md` com as cores, a fonte e as regras deste documento.
 
